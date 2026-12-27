@@ -34,54 +34,6 @@ export const CURATED_SECTIONS: CuratedSectionConfig[] = [
     filterParams: { sort_by: 'download_count', order_by: 'desc' }
   },
   {
-    id: 'top-imdb',
-    title: 'Top IMDb Masterpieces',
-    subtitle: 'Highest critically acclaimed cinema (Rating 8.0+)',
-    badge: 'Critically Acclaimed',
-    accentColor: 'from-amber-500/20 text-amber-400 border-amber-500/30',
-    filterParams: { minimum_rating: 8, sort_by: 'rating', order_by: 'desc' }
-  },
-  {
-    id: 'sci-fi',
-    title: 'Science Fiction & Mind-Benders',
-    subtitle: 'Interstellar voyages, dystopian futures & paradoxes',
-    badge: 'Futuristic',
-    accentColor: 'from-cyan-500/20 text-cyan-400 border-cyan-500/30',
-    filterParams: { genre: 'Sci-Fi', sort_by: 'rating', order_by: 'desc', minimum_rating: 7 }
-  },
-  {
-    id: 'superhero',
-    title: 'Superhero Universe & Action Sagas',
-    subtitle: 'Marvel, DC, and high-octane multiverse action',
-    badge: 'Epic Heroes',
-    accentColor: 'from-blue-500/20 text-blue-400 border-blue-500/30',
-    filterParams: { genre: 'Action', sort_by: 'like_count', order_by: 'desc', minimum_rating: 7 }
-  },
-  {
-    id: 'crime-thriller',
-    title: 'Crime & Mystery Thrillers',
-    subtitle: 'Gripping whodunits, noir investigations & psychological tension',
-    badge: 'High Suspense',
-    accentColor: 'from-violet-500/20 text-violet-400 border-violet-500/30',
-    filterParams: { genre: 'Thriller', minimum_rating: 7.2, sort_by: 'rating', order_by: 'desc' }
-  },
-  {
-    id: 'best-drama',
-    title: 'Best Drama Movies',
-    subtitle: 'Emotionally gripping stories & legendary character studies',
-    badge: 'Deep & Moving',
-    accentColor: 'from-rose-500/20 text-rose-400 border-rose-500/30',
-    filterParams: { genre: 'Drama', minimum_rating: 7.8, sort_by: 'rating', order_by: 'desc' }
-  },
-  {
-    id: 'best-comedy',
-    title: 'Top Comedy & Feel-Good Cinema',
-    subtitle: 'Laugh-out-loud favorites & witty adventures',
-    badge: 'Non-stop Laughs',
-    accentColor: 'from-lime-500/20 text-lime-400 border-lime-500/30',
-    filterParams: { genre: 'Comedy', sort_by: 'download_count', order_by: 'desc', minimum_rating: 6.8 }
-  },
-  {
     id: 'family-animation',
     title: 'Animation & Family Gems',
     subtitle: 'Timeless studio animation and heartwarming journeys',
@@ -179,7 +131,7 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
           onSelectMovie(movie);
         }
       }}
-      className="movie-card-contain group relative shrink-0 w-36 sm:w-44 md:w-48 snap-start rounded-2xl overflow-hidden cv-card-interactive border hover:-translate-y-1 hover:shadow-2xl flex flex-col cursor-pointer text-inherit select-none"
+      className="movie-card-contain group relative shrink-0 w-[44vw] max-w-[176px] sm:w-44 sm:max-w-none md:w-48 snap-start rounded-xl overflow-hidden cv-card-interactive border hover:shadow-xl transition-[transform,box-shadow,border-color] duration-200 flex flex-col cursor-pointer text-inherit select-none"
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-neutral-950">
         {!isLoaded && !hasAllFailed && (
@@ -187,9 +139,7 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
             aria-hidden="true"
             className="absolute inset-0 skeleton-shimmer z-0 flex items-center justify-center pointer-events-none"
           >
-            <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center cv-text-muted">
-              <Film className="w-4 h-4" />
-            </div>
+            <Film className="w-4 h-4 cv-text-muted opacity-50" />
           </div>
         )}
 
@@ -211,24 +161,25 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
               decoding="async"
               onLoad={() => setIsLoaded(true)}
               onError={handleImageError}
-              className="relative z-[1] w-full h-full object-cover group-hover:scale-105 group-hover:transition-transform group-hover:duration-500"
+              className={`relative z-[1] w-full h-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.04] ${
+                isLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
             />
           ) : null
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-neutral-900 text-neutral-300">
+          <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-neutral-900 text-neutral-300 gap-1.5">
+            <Film className="w-5 h-5 text-neutral-500" aria-hidden="true" />
             <span className="text-xs font-semibold text-neutral-200 line-clamp-2">{movie.title}</span>
           </div>
         )}
 
-        <div className="poster-badge absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/85 border border-white/15 text-[11px] font-bold text-amber-400">
-          <span className="cv-rating-overlay">{movie.rating ? movie.rating.toFixed(1) : '7.5'}</span>
-        </div>
+        {torrent?.quality && (
+          <span className="poster-badge absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[10px] font-bold text-neutral-100 pointer-events-none">
+            {torrent.quality}
+          </span>
+        )}
 
-        <div className="poster-badge absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/85 border border-white/15 text-[10px] font-semibold text-neutral-200">
-          {movie.year}
-        </div>
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 space-y-2 z-10">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2.5 z-10">
           <div className="flex items-center gap-1.5">
             {movie.yt_trailer_code && (
               <button
@@ -238,10 +189,10 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
                   e.stopPropagation();
                   onPlayTrailer(movie.yt_trailer_code, movie.title);
                 }}
-                className="cv-btn-playback flex-1 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-lg"
+                className="cv-btn-playback flex-1 h-8 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                 aria-label="Watch Trailer"
               >
-                <PlayIcon size={14} />
+                <PlayIcon size={13} />
                 <span>Trailer</span>
               </button>
             )}
@@ -250,15 +201,15 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
               <button
                 type="button"
                 onClick={handleCopy}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   copiedHash === torrent.hash
-                    ? 'cv-btn-magnet scale-105 shadow-md'
-                    : 'bg-[#047857]/90 hover:bg-[#065f46] border-emerald-400/50 text-white'
+                    ? 'cv-btn-magnet border-emerald-400'
+                    : 'bg-black/80 hover:bg-black border-white/20 text-white'
                 }`}
-                title={copiedHash === torrent.hash ? 'Copied Magnet Link!' : 'Copy Magnet Link'}
-                aria-label={copiedHash === torrent.hash ? 'Copied Magnet Link!' : 'Copy Magnet Link'}
+                title={copiedHash === torrent.hash ? 'Copied Magnet Link' : 'Copy Magnet Link'}
+                aria-label={copiedHash === torrent.hash ? 'Copied Magnet Link' : 'Copy Magnet Link'}
               >
-                <CopyIcon size={15} />
+                <CopyIcon size={14} />
               </button>
             )}
 
@@ -269,20 +220,26 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
                 e.stopPropagation();
                 onToggleWatchlist(movie);
               }}
-              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                isSaved ? 'cv-btn-primary' : 'bg-black/75 text-neutral-200 hover:text-white border-white/25'
+              className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                isSaved ? 'cv-btn-primary border-transparent' : 'bg-black/80 text-neutral-200 hover:text-white border-white/20'
               }`}
               title={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
               aria-label={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
             >
-              {isSaved ? <BookmarkIcon size={15} /> : <BookmarkPlusIcon size={15} />}
+              {isSaved ? <BookmarkIcon size={14} /> : <BookmarkPlusIcon size={14} />}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="p-2.5 flex-1 flex flex-col justify-between space-y-1">
-        <h3 className="text-xs sm:text-sm font-bold cv-text cv-group-hover-accent line-clamp-1 transition-colors">
+      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
+        <div className="flex items-center justify-between gap-1.5 text-[11px] cv-text-muted tabular-nums">
+          <span>{movie.year}</span>
+          {movie.rating > 0 && (
+            <span className="cv-rating font-semibold">★ {movie.rating.toFixed(1)}</span>
+          )}
+        </div>
+        <h3 className="text-xs sm:text-sm font-semibold cv-text cv-group-hover-accent line-clamp-1 transition-colors">
           <a
             href={getMoviePath(movie)}
             onClick={(e) => {
@@ -296,18 +253,15 @@ const MovieSectionCard: React.FC<MovieSectionCardProps> = ({
             {movie.title}
           </a>
         </h3>
-        <div className="flex items-center justify-between text-[10px] cv-text-muted">
-          <span className="line-clamp-1">{movie.genres?.[0] || 'Feature'}</span>
-          {torrent && (
-            <span className="cv-badge-neutral border font-mono px-1.5 py-0.5 rounded font-semibold">
-              {torrent.quality}
-            </span>
-          )}
-        </div>
+        <span className="text-[11px] cv-text-muted truncate">
+          {movie.genres?.[0] || 'Feature'}
+        </span>
       </div>
     </article>
   );
 };
+
+const MemoizedMovieSectionCard = React.memo(MovieSectionCard);
 
 export const MovieSectionRow: React.FC<MovieSectionRowProps> = ({
   section,
@@ -367,32 +321,32 @@ export const MovieSectionRow: React.FC<MovieSectionRowProps> = ({
   };
 
   return (
-    <section ref={sectionVisRef} className="movie-section-contain space-y-3.5 my-8" aria-labelledby={`${section.id}-heading`}>
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 id={`${section.id}-heading`} className="text-lg sm:text-xl font-bold cv-text tracking-tight">
+    <section ref={sectionVisRef} className="movie-section-contain space-y-4 my-8" aria-labelledby={`${section.id}-heading`}>
+      <div className="flex items-end justify-between gap-4 pb-2 border-b cv-border-subtle">
+        <div className="space-y-0.5 min-w-0">
+          <h2 id={`${section.id}-heading`} className="font-display text-lg sm:text-xl font-bold cv-text tracking-tight">
             {section.title}
           </h2>
-          <p className="text-xs cv-text-muted">
+          <p className="text-xs cv-text-muted truncate">
             {section.subtitle}
           </p>
         </div>
 
-        <nav aria-label={`${section.title} controls`} className="flex items-center gap-1.5">
+        <nav aria-label={`${section.title} controls`} className="flex items-center gap-1 shrink-0">
           {onViewAll && (
             <button
               type="button"
               onClick={onViewAll}
-              className="text-xs font-semibold cv-text-muted hover:text-[var(--cv-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer mr-1"
+              className="text-xs font-medium cv-text-muted hover:text-[var(--cv-text)] px-2.5 h-8 rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer whitespace-nowrap mr-1"
             >
-              Explore All
+              View all
             </button>
           )}
           <button
             type="button"
             onClick={() => scroll('left')}
             disabled={!canScrollLeft}
-            className="p-1.5 cv-text-muted hover:text-[var(--cv-text)] disabled:opacity-35 disabled:cursor-not-allowed rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer"
+            className="hidden sm:flex w-8 h-8 items-center justify-center cv-text-muted hover:text-[var(--cv-text)] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer"
             aria-label="Scroll left"
             title="Scroll left"
           >
@@ -402,7 +356,7 @@ export const MovieSectionRow: React.FC<MovieSectionRowProps> = ({
             type="button"
             onClick={() => scroll('right')}
             disabled={!canScrollRight}
-            className="p-1.5 cv-text-muted hover:text-[var(--cv-text)] disabled:opacity-35 disabled:cursor-not-allowed rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer"
+            className="hidden sm:flex w-8 h-8 items-center justify-center cv-text-muted hover:text-[var(--cv-text)] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer"
             aria-label="Scroll right"
             title="Scroll right"
           >
@@ -413,28 +367,25 @@ export const MovieSectionRow: React.FC<MovieSectionRowProps> = ({
 
       <div
         ref={rowRef}
-        className="flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-2 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
       >
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={`skeleton-${section.id}-${i}`}
-              className="movie-card-contain shrink-0 w-36 sm:w-44 md:w-48 snap-start rounded-2xl overflow-hidden cv-card border flex flex-col select-none"
+              className="movie-card-contain shrink-0 w-[44vw] max-w-[176px] sm:w-44 sm:max-w-none md:w-48 snap-start rounded-xl overflow-hidden cv-card border flex flex-col select-none"
             >
               <div className="aspect-[2/3] w-full skeleton-shimmer" />
               <div className="p-2.5 space-y-1.5">
+                <div className="h-3 w-16 rounded skeleton-shimmer" />
                 <div className="h-4 w-4/5 rounded skeleton-shimmer" />
-                <div className="flex items-center justify-between">
-                  <div className="h-3 w-14 rounded skeleton-shimmer" />
-                  <div className="h-3 w-10 rounded skeleton-shimmer" />
-                </div>
+                <div className="h-3 w-12 rounded skeleton-shimmer" />
               </div>
             </div>
           ))
         ) : (
           movies.map((movie) => (
-            <MovieSectionCard
+            <MemoizedMovieSectionCard
               key={`${section.id}-${movie.id}`}
               sectionId={section.id}
               movie={movie}

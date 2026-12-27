@@ -141,7 +141,7 @@ const ReleaseGridCard: React.FC<ReleaseGridCardProps> = ({
       ref={cardRef}
       onClick={() => onSelectRelease(torrent)}
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 340px' }}
-      className="group rounded-2xl border cv-card-interactive transition-all duration-300 flex flex-col overflow-hidden cursor-pointer shadow-md hover:shadow-xl relative"
+      className="group rounded-xl border cv-card-interactive transition-colors duration-200 flex flex-col overflow-hidden cursor-pointer relative"
     >
       {/* Poster */}
       <div className="aspect-[2/3] w-full cv-surface-muted relative overflow-hidden">
@@ -149,54 +149,44 @@ const ReleaseGridCard: React.FC<ReleaseGridCardProps> = ({
           <img
             src={currentPosterSrc}
             alt={cleanTitle}
-            loading="eager"
+            loading={isTopCard ? 'eager' : 'lazy'}
             {...(isTopCard ? { fetchPriority: 'high' } : {})}
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             referrerPolicy="no-referrer"
             onError={handleImageError}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity pointer-events-none" />
 
-        {/* Top Badges (Dark poster overlays stay high-contrast white/emerald/rose) */}
-        <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-          <span className="poster-badge px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-white font-mono font-bold text-[10px] border border-white/20">
-            {episodeBadge}
+        {/* Single subtle quality tag */}
+        <div className="absolute top-2 left-2 pointer-events-none">
+          <span className="poster-badge px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] font-mono font-bold text-white border border-white/15">
+            {quality}{isHevc ? ' · x265' : ''}
           </span>
-          {Number(torrent.seeds || 0) > 0 && (
-            <span className="poster-badge px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-emerald-400 font-mono font-bold text-[10px] border border-emerald-500/40 flex items-center gap-1">
-              <span>{torrent.seeds} seeds</span>
-            </span>
-          )}
         </div>
 
-        {/* Bottom Poster Info */}
-        <div className="absolute bottom-2 left-2 right-2 flex flex-wrap items-center gap-1">
-          <span className="poster-badge px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[10px] font-semibold text-white border border-white/15">
-            {quality}
-          </span>
-          {isHevc && (
-            <span className="poster-badge px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[10px] font-semibold text-sky-300 border border-sky-400/40">
-              x265
+        {/* Clean episode identifier bottom-left */}
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none text-[10px] font-mono text-white/95">
+          <span className="font-bold tracking-tight drop-shadow-sm truncate">{episodeBadge}</span>
+          {Number(torrent.seeds || 0) > 0 && (
+            <span className="text-emerald-300 font-semibold tabular-nums shrink-0 drop-shadow-sm">
+              {torrent.seeds}S
             </span>
           )}
-          <span className="poster-badge ml-auto text-[10px] font-mono text-white bg-black/75 px-1.5 py-0.5 rounded border border-white/15">
-            {formatEztvBytes(torrent.size_bytes)}
-          </span>
         </div>
       </div>
 
       {/* Content */}
-      <div className="p-3 flex-1 flex flex-col justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-bold cv-text cv-group-hover-accent transition-colors line-clamp-1 leading-snug">
+      <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold cv-text cv-group-hover-accent transition-colors line-clamp-1 leading-snug">
             {cleanTitle}
           </h3>
-          <div className="flex items-center gap-1.5 cv-text-muted mt-0.5 font-mono text-[11px]">
-            <span>{episodeBadge}</span>
-            <span>•</span>
-            <span>{formatEztvDate(torrent.date_released_unix)}</span>
+          <div className="flex items-center gap-1.5 cv-text-muted mt-0.5 font-mono text-[11px] tabular-nums truncate">
+            <span>{formatEztvBytes(torrent.size_bytes)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="truncate">{formatEztvDate(torrent.date_released_unix)}</span>
           </div>
         </div>
 
@@ -208,7 +198,7 @@ const ReleaseGridCard: React.FC<ReleaseGridCardProps> = ({
               e.stopPropagation();
               onLaunchMagnet(torrent);
             }}
-            className="flex-1 py-1.5 px-2.5 rounded-lg cv-btn-magnet text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            className="flex-1 py-1.5 px-2.5 rounded-lg cv-btn-magnet text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             title="Get Fast Magnet"
           >
             <Magnet size={13} />
@@ -930,17 +920,22 @@ export const EztvView: React.FC<EztvViewProps> = ({
   }, [selectedSeason, selectedQuality, sortBy, isSpecificShowQuery]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+    <div className="w-full space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Hero Header */}
-      <div className="relative z-20 rounded-2xl sm:rounded-3xl p-4 sm:p-10 border cv-card shadow-xl">
-        <div className="relative z-10 space-y-4 max-w-3xl">
-          <h1 className="text-xl sm:text-4xl font-black cv-text tracking-tight leading-tight">
-            TV Series, Seasons & Episode Releases
-          </h1>
+      <div className="relative z-20 rounded-2xl p-4 sm:p-7 border cv-card">
+        <div className="space-y-4 max-w-3xl">
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-3xl font-black font-display cv-text tracking-tight leading-tight">
+              TV Series & Episode Releases
+            </h1>
+            <p className="text-xs sm:text-sm cv-text-muted">
+              Search seasons, complete packs, and episode releases by show title or IMDb ID.
+            </p>
+          </div>
 
           {/* Search Form with Live Autocomplete */}
-          <div className="relative pt-2">
-            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative pt-1">
+            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 cv-text-muted pointer-events-none" />
                 <label htmlFor="eztv-series-search" className="sr-only">
@@ -957,7 +952,7 @@ export const EztvView: React.FC<EztvViewProps> = ({
                     if (suggestions.length > 0) setIsSuggestionsOpen(true);
                   }}
                   placeholder="Search TV series (e.g. Dark, Loki, Stranger Things) or IMDb ID..."
-                  className="w-full pl-10 pr-10 py-3 text-sm rounded-2xl border cv-input focus:outline-hidden transition-all shadow-inner"
+                  className="w-full pl-10 pr-10 py-2.5 text-sm rounded-lg border cv-input focus:outline-hidden transition-colors"
                 />
                 {searchInput && (
                   <button
@@ -975,31 +970,34 @@ export const EztvView: React.FC<EztvViewProps> = ({
                   </button>
                 )}
 
-                {/* Live Autocomplete Suggestions Dropdown - Cleanly anchored below the input */}
+                {/* Live Autocomplete Suggestions Dropdown */}
                 {isSuggestionsOpen && suggestions.length > 0 && (
                   <div
                     ref={suggestionsRef}
-                    className="absolute top-full left-0 right-0 mt-2 cv-surface-elevated border rounded-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute top-full left-0 right-0 mt-1.5 cv-surface-elevated border rounded-xl overflow-hidden z-50 animate-in fade-in duration-150 shadow-xl"
                   >
-                    <div className="p-2.5 cv-surface-muted border-b cv-border text-[11px] font-semibold cv-text-muted flex items-center justify-between">
+                    <div className="px-3 py-2 cv-surface-muted border-b cv-border text-[11px] font-semibold cv-text-muted flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <Tv className="w-3.5 h-3.5 cv-text-accent" />
                         Matching TV Series
                       </span>
-                      {isSearchingSuggestions && <span className="cv-text-accent animate-pulse">Searching...</span>}
+                      {isSearchingSuggestions && <span className="cv-text-accent">Searching...</span>}
                     </div>
                     <div className="divide-y divide-[var(--cv-border-subtle)] max-h-80 overflow-y-auto">
                       {suggestions.map((show) => (
                         <button
                           key={show.imdb_code || show.id}
+                          type="button"
                           onClick={() => handleSelectSuggestion(show)}
-                          className="w-full text-left p-3 hover:bg-[var(--cv-surface-hover)] flex items-center gap-3 transition-colors cursor-pointer group"
+                          className="w-full text-left p-2.5 hover:bg-[var(--cv-surface-hover)] flex items-center gap-3 transition-colors cursor-pointer group"
                         >
-                          <div className="w-10 h-14 cv-surface-muted rounded-lg overflow-hidden shrink-0 border cv-border relative">
+                          <div className="w-9 h-[52px] cv-surface-muted rounded-md overflow-hidden shrink-0 border cv-border relative">
                             <img
                               src={show.image || `/api/poster?imdb=${show.imdb_code}&title=${encodeURIComponent(show.name)}&type=tv&size=small`}
                               alt={show.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover"
                               referrerPolicy="no-referrer"
                               onError={(e) => {
                                 const target = e.currentTarget;
@@ -1011,36 +1009,31 @@ export const EztvView: React.FC<EztvViewProps> = ({
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-sm font-bold cv-text truncate cv-group-hover-accent transition-colors">
-                                {show.name}
-                              </h4>
-                              {show.year && (
-                                <span className="text-xs cv-text-muted font-mono">({show.year})</span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2 mt-1 text-[11px] cv-text-muted">
+                            <h4 className="text-sm font-semibold cv-text truncate cv-group-hover-accent transition-colors">
+                              {show.name}
+                            </h4>
+                            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] cv-text-muted tabular-nums truncate">
+                              {show.year && <span>{show.year}</span>}
                               {show.rating && (
-                                <span className="flex items-center gap-0.5 cv-rating font-semibold">
-                                  <Star className="w-3 h-3 fill-current" />
-                                  {show.rating}
-                                </span>
+                                <>
+                                  {show.year && <span aria-hidden="true">·</span>}
+                                  <span className="inline-flex items-center gap-0.5 cv-rating font-semibold">
+                                    <Star className="w-3 h-3 fill-current" />
+                                    {show.rating}
+                                  </span>
+                                </>
                               )}
                               {show.network && (
-                                <span className="px-1.5 py-0.5 rounded cv-badge-neutral border font-medium">
-                                  {show.network}
-                                </span>
-                              )}
-                              {show.genres && show.genres.length > 0 && (
-                                <span className="truncate hidden sm:inline cv-text-subtle">
-                                  {show.genres.slice(0, 2).join(', ')}
-                                </span>
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="truncate">{show.network}</span>
+                                </>
                               )}
                             </div>
                           </div>
-                          <div className="text-xs cv-badge-neutral font-mono px-2 py-1 rounded border">
+                          <span className="text-[11px] cv-text-subtle font-mono shrink-0">
                             {show.imdb_code}
-                          </div>
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -1049,16 +1042,16 @@ export const EztvView: React.FC<EztvViewProps> = ({
               </div>
               <button
                 type="submit"
-                className="px-6 py-3 rounded-2xl cv-btn-primary font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+                className="px-5 py-2.5 rounded-lg cv-btn-primary font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Search className="w-4 h-4" />
-                <span>Search Series</span>
+                <span>Search</span>
               </button>
               {(activeQuery || activeImdbId) && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="px-4 py-3 rounded-2xl cv-btn-secondary font-semibold text-sm transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg cv-btn-secondary font-medium text-sm transition-colors cursor-pointer"
                 >
                   Clear
                 </button>
@@ -1067,32 +1060,26 @@ export const EztvView: React.FC<EztvViewProps> = ({
           </div>
 
           {/* Popular Suggestions */}
-          <div className="pt-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap">
-            <span className="text-xs font-semibold cv-text-muted shrink-0">
-              Popular Series:
+          <div className="pt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap">
+            <span className="text-[11px] font-medium cv-text-muted shrink-0 mr-1">
+              Popular:
             </span>
             {POPULAR_SHOWS.map((show) => {
               const isSelected = activeImdbId === show.imdb || (typeof activeQuery === 'string' && !!activeQuery && activeQuery.toLowerCase() === show.name.toLowerCase());
               return (
                 <button
                   key={show.imdb}
+                  type="button"
                   onClick={() => handleSelectPopularShow(show)}
                   aria-pressed={isSelected}
-                  className={`px-2.5 py-1 text-xs rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                    isSelected ? 'cv-nav-pill-active font-bold shadow-xs' : 'cv-btn-secondary font-medium'
+                  className={`px-2.5 py-1 text-xs rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    isSelected ? 'cv-nav-pill-active font-semibold' : 'cv-btn-secondary font-medium'
                   }`}
                 >
                   {show.name}
                 </button>
               );
             })}
-          </div>
-        </div>
-
-        {/* Decorative background TV icon safely contained inside clipped wrapper */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none" aria-hidden="true">
-          <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 opacity-5 pointer-events-none">
-            <Tv className="w-96 h-96 cv-text" />
           </div>
         </div>
       </div>
@@ -1411,7 +1398,7 @@ export const EztvView: React.FC<EztvViewProps> = ({
       {/* Torrents Release List vs Releases Grid (both displaying 50 releases per page) */}
       {!isLoading && !error && displayedTorrents.length > 0 && (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
             {displayedTorrents.map((torrent, idx) => (
               <ReleaseGridCard
                 key={torrent.id || torrent.hash || idx}

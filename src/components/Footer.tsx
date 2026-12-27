@@ -31,14 +31,14 @@ export const Footer: React.FC<FooterProps> = ({
                 if (onNavigateHome) onNavigateHome();
               }}
               className="cursor-pointer"
-              aria-label="CineVault Home"
+              aria-label="SPflix+ Home"
             >
               <CineVaultLogo variant="header" size="sm" showTagline={true} />
             </a>
           </div>
 
           {/* Compliance & Policy Links (Crawlable Anchor Links for Search Engines) */}
-          <nav aria-label="Legal and Navigation Links" className="flex flex-wrap items-center justify-center md:justify-end gap-3 sm:gap-4 text-xs cv-text-secondary">
+          <nav aria-label="Legal and Navigation Links" className="flex flex-wrap items-center justify-center md:justify-end gap-x-4 gap-y-2 sm:gap-x-3 text-xs cv-text-secondary">
             <a
               id="footer-link-privacy"
               href="/privacy-policy"
@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Privacy Policy
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-terms"
               href="/privacy?tab=terms"
@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Terms of Service
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-dmca"
               href="/privacy?tab=dmca"
@@ -80,7 +80,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               DMCA
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-about"
               href="/privacy?tab=about"
@@ -94,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               About Us
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-contact"
               href="/privacy?tab=contact"
@@ -108,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Contact
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-sitemap"
               href="/sitemap.xml"
@@ -118,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Sitemap
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-llms"
               href="/llms.txt"
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({
             >
               llms.txt
             </a>
-            <span className="cv-text-subtle" aria-hidden="true">•</span>
+            <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <button
               id="footer-link-guides"
               onClick={() => onOpenGuide && onOpenGuide()}
@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
             {onOpenShortcuts && (
               <>
-                <span className="cv-text-subtle" aria-hidden="true">•</span>
+                <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
                 <button
                   id="footer-link-shortcuts"
                   onClick={onOpenShortcuts}
@@ -158,20 +158,16 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Middle Tier: Visitor Metrics */}
         <div id="footer-visitor-tier" className="pt-4 border-t cv-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
           <VisitorCountBadge variant="full" />
-          <div className="cv-badge-success inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
-            <span>Status: Index Mirrors Operational</span>
-          </div>
         </div>
 
         {/* Bottom Tier: Disclaimer, Copyright & User Agreement Notice */}
         <div className="pt-4 border-t cv-border-subtle space-y-3 text-[11px] text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="cv-text-muted max-w-2xl">
-              CineVault operates strictly as a metadata directory and film indexer. Content is aggregated from public REST APIs for informational and discovery purposes.
+              SPflix+ (Sasuu Prosper Flix Plus) operates as a movie and TV series discovery directory. Discover. Explore. Connect.
             </p>
             <p className="cv-text-subtle whitespace-nowrap">
-              CineVault By Sasuu © 2026. All rights reserved.
+              © 2026 SPflix+. All rights reserved.
             </p>
           </div>
 

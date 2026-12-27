@@ -14,7 +14,6 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdsterraBanner } from './components/AdsterraBanner';
 import { Footer } from './components/Footer';
-import { CuratedCollections } from './components/CuratedCollections';
 import { RecentlyViewedStrip } from './components/RecentlyViewedStrip';
 import { PersonalizedRecommendations } from './components/PersonalizedRecommendations';
 import { MovieComparisonBar } from './components/MovieComparisonBar';
@@ -255,9 +254,6 @@ export default function App() {
     }
   });
 
-  // Active Curated Collection Pill (if any)
-  const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
-
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -345,8 +341,8 @@ export default function App() {
         setRoute({ type: 'watchlist' });
         setCurrentNav('watchlist');
         updateDocumentSeo({
-          title: 'My Saved Watchlist — CineVault By Sasuu',
-          description: 'View your saved bookmarked films and download torrents on CineVault.',
+          title: 'My Saved Watchlist — SPflix+',
+          description: 'View your saved bookmarked films and download torrents on SPflix+.',
           canonicalUrl: `${window.location.origin}/watchlist`,
           robots: 'noindex, follow',
           breadcrumbs: [
@@ -361,7 +357,7 @@ export default function App() {
         setRoute(parsed.route);
         setCurrentNav('series');
         updateDocumentSeo({
-          title: parsed.route.seriesQuery ? `"${parsed.route.seriesQuery}" — TV Series & Episodes | CineVault By Sasuu` : 'TV Series & Complete Season Packs — CineVault By Sasuu',
+          title: parsed.route.seriesQuery ? `"${parsed.route.seriesQuery}" — TV Series & Episodes | SPflix+` : 'TV Series & Complete Season Packs — SPflix+',
           description: 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links.',
           canonicalUrl: `${window.location.origin}/series`,
           breadcrumbs: [
@@ -479,8 +475,8 @@ export default function App() {
     }
 
     updateDocumentSeo({
-      title: 'My Saved Watchlist — CineVault By Sasuu',
-      description: 'View your saved bookmarked films and download torrents on CineVault.',
+      title: 'My Saved Watchlist — SPflix+',
+      description: 'View your saved bookmarked films and download torrents on SPflix+.',
       canonicalUrl: `${window.location.origin}/watchlist`,
       robots: 'noindex, follow',
       breadcrumbs: [
@@ -511,7 +507,7 @@ export default function App() {
     }
 
     updateDocumentSeo({
-      title: safeQuery ? `"${safeQuery}" — TV Series & Episodes | CineVault By Sasuu` : 'TV Series & Complete Season Packs — CineVault By Sasuu',
+      title: safeQuery ? `"${safeQuery}" — TV Series & Episodes | SPflix+` : 'TV Series & Complete Season Packs — SPflix+',
       description: 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links.',
       canonicalUrl: `${window.location.origin}/series`,
       breadcrumbs: [
@@ -739,7 +735,7 @@ export default function App() {
         setMovies([]);
         setTotalCount(0);
       } else {
-        console.debug('[CineVault] Silent catalog refresh skipped due to network:', err?.message);
+        console.debug('[SPflix+] Silent catalog refresh skipped due to network:', err?.message);
       }
     } finally {
       if (!isSilent) {
@@ -768,7 +764,7 @@ export default function App() {
     return () => clearInterval(intervalId);
   }, [route.type, filters.page, loadMovies]);
 
-  // Automatic silent catalog refresh when visitor returns to CineVault after >= 5 minutes
+  // Automatic silent catalog refresh when visitor returns to SPflix+ after >= 5 minutes
   useEffect(() => {
     const checkAndRefresh = () => {
       const elapsedSinceUpdate = Date.now() - lastCatalogUpdateRef.current;
@@ -1313,14 +1309,14 @@ export default function App() {
             )}
 
             {isLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 my-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-6 my-6">
                 {Array.from({ length: filters.limit || 20 }).map((_, i) => (
                   <div
                     key={`skeleton-${i}`}
-                    className="movie-card-contain rounded-2xl cv-card border overflow-hidden flex flex-col select-none"
+                    className="movie-card-contain rounded-xl cv-card border overflow-hidden flex flex-col select-none"
                   >
                     <div className="relative aspect-[2/3] w-full skeleton-shimmer" />
-                    <div className="p-3.5 min-h-[112px] flex-1 flex flex-col justify-between gap-2">
+                    <div className="p-2.5 sm:p-3 min-h-[104px] flex-1 flex flex-col justify-between gap-2">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
                           <div className="h-3.5 w-10 rounded skeleton-shimmer" />
@@ -1329,16 +1325,16 @@ export default function App() {
                         <div className="h-4 w-4/5 rounded skeleton-shimmer" />
                         <div className="h-3 w-1/2 rounded skeleton-shimmer" />
                       </div>
-                      <div className="pt-2.5 border-t cv-border-subtle flex items-center justify-between">
-                        <div className="h-3 w-20 rounded skeleton-shimmer" />
-                        <div className="h-3 w-12 rounded skeleton-shimmer" />
+                      <div className="pt-2 border-t cv-border-subtle flex items-center justify-between">
+                        <div className="h-3 w-16 rounded skeleton-shimmer" />
+                        <div className="h-3 w-10 rounded skeleton-shimmer" />
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
             ) : movies.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 my-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-6 my-6">
                 {movies.map((movie, idx) => (
                   <MovieCard
                     key={movie.id}
@@ -1405,11 +1401,6 @@ export default function App() {
 
             {currentNav === 'browse' && !filters.query_term && filters.page === 1 && filters.genre === 'All' && filters.quality === 'All' && (
               <div className="space-y-6 my-10 border-t cv-border-subtle pt-8 [contain:layout_style]">
-                <div>
-                  <h2 className="text-xl font-bold cv-text tracking-tight">Curated Film Collections</h2>
-                  <p className="text-xs cv-text-muted">Explore cinematic worlds categorized by prestigious themes and genres</p>
-                </div>
-
                 {CURATED_SECTIONS.map((section) => (
                   <MovieSectionRow
                     key={section.id}
@@ -1432,23 +1423,6 @@ export default function App() {
                     }}
                   />
                 ))}
-              </div>
-            )}
-
-            {currentNav === 'browse' && !filters.query_term && filters.page === 1 && (
-              <div className="my-10 border-t cv-border-subtle pt-8 [contain:layout_style]">
-                <CuratedCollections
-                  activeCollectionId={activeCollectionId}
-                  onSelectCollection={(filterParams) => {
-                    setActiveCollectionId(filterParams.genre || 'all');
-                    setFilters((prev) => ({
-                      ...DEFAULT_FILTERS,
-                      ...filterParams,
-                      page: 1
-                    }));
-                    document.getElementById('movie-search-filters')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                />
               </div>
             )}
           </>

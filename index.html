@@ -193,7 +193,7 @@
 
         // 1.1 Outdated Chunk Recovery & Deployment Auto-Reload (Vite official vite:preloadError event)
         window.addEventListener('vite:preloadError', function(event) {
-          console.warn('[CineVault] New deployment detected or dynamic chunk load error. Refreshing to load latest version...');
+          console.warn('[SPflix+] New deployment detected or dynamic chunk load error. Refreshing to load latest version...');
           try {
             var lastReload = sessionStorage.getItem('cinevault_chunk_reload');
             var now = Date.now();
@@ -212,7 +212,7 @@
     <script>
       (function() {
         var host = window.location.hostname.toLowerCase();
-        var isProd = host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
+        var isProd = host === 'spflix.net' || host.endsWith('.spflix.net') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
 
         // Sync CookieHub decisions into first-party consent state without blocking app render
         var syncConsentState = function(isInit) {
@@ -262,49 +262,53 @@
           }
         } catch(e) {}
 
-        // Theme Initialization
+        // Theme Initialization (default: SPflix+ Midnight Navy)
         try {
-          var mode = localStorage.getItem('cinevault_color_mode') || 'black';
+          var mode = localStorage.getItem('cinevault_color_mode') || 'blue-black';
           document.documentElement.setAttribute('data-theme', mode);
           document.documentElement.classList.remove('dark', 'light', 'theme-black', 'theme-white', 'theme-blue-black');
           if (mode === 'white') {
             document.documentElement.classList.add('light', 'theme-white');
-          } else if (mode === 'blue-black') {
-            document.documentElement.classList.add('dark', 'theme-blue-black');
-          } else {
+          } else if (mode === 'black') {
             document.documentElement.classList.add('dark', 'theme-black');
+          } else {
+            document.documentElement.classList.add('dark', 'theme-blue-black');
           }
         } catch(e) {}
       })();
     </script>
 
-    <title>CineVault — HD Movie & TV Series Library</title>
-    <meta name="description" content="Explore, search, and download high-quality curated films and TV series with rich metadata, trailers, IMDb ratings, torrents, and magnet links." />
+    <title>SPflix+ — Every story has a place.</title>
+    <meta name="description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
+    <meta name="theme-color" content="#101827" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://www.moviesandseries.xyz/" />
+    <link rel="canonical" href="https://spflix.net/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:site_name" content="CineVault By Sasuu" />
+    <meta property="og:site_name" content="SPflix+" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.moviesandseries.xyz/" />
-    <meta property="og:title" content="CineVault — HD Movie & TV Series Library" />
-    <meta property="og:description" content="Explore, search, and download high-quality curated films and TV series with rich metadata, trailers, IMDb ratings, torrents, and magnet links." />
-    <meta property="og:image" content="https://www.moviesandseries.xyz/og-image.jpg" />
-    <meta property="og:image:secure_url" content="https://www.moviesandseries.xyz/og-image.jpg" />
+    <meta property="og:url" content="https://spflix.net/" />
+    <meta property="og:title" content="SPflix+ — Every story has a place." />
+    <meta property="og:description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
+    <meta property="og:image" content="https://spflix.net/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://spflix.net/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CineVault Cinema Vault & TV Series Library" />
+    <meta property="og:image:alt" content="SPflix+ — Every story has a place." />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@CineVault" />
+    <meta name="twitter:site" content="@SPflixPlus" />
     <meta name="twitter:creator" content="@Sasuu" />
-    <meta name="twitter:title" content="CineVault — HD Movie & TV Series Library" />
-    <meta name="twitter:description" content="Explore, search, and download high-quality curated films and TV series with rich metadata, trailers, IMDb ratings, torrents, and magnet links." />
-    <meta name="twitter:image" content="https://www.moviesandseries.xyz/og-image.jpg" />
-    <meta name="twitter:image:alt" content="CineVault Cinema Vault & TV Series Library" />
+    <meta name="twitter:title" content="SPflix+ — Every story has a place." />
+    <meta name="twitter:description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
+    <meta name="twitter:image" content="https://spflix.net/og-image.jpg" />
+    <meta name="twitter:image:alt" content="SPflix+ — Every story has a place." />
 
     <!-- Search Engine Verifications -->
     <meta name="google-site-verification" content="dWg6vWL00fIhf_DJwZIu6KOLqYG7O2qiYAldH1jOYgg" />
@@ -317,29 +321,30 @@
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://www.moviesandseries.xyz/#website",
-          "url": "https://www.moviesandseries.xyz/",
-          "name": "CineVault",
-          "alternateName": "CineVault By Sasuu",
-          "description": "High-Definition Cinema Vault & TV Series Discovery Platform",
+          "@id": "https://spflix.net/#website",
+          "url": "https://spflix.net/",
+          "name": "SPflix+",
+          "alternateName": "Sasuu Prosper Flix Plus",
+          "description": "Discover movies, explore TV series, find trailers and organise your favourite entertainment.",
           "inLanguage": "en-US",
           "potentialAction": {
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://www.moviesandseries.xyz/?q={search_term_string}"
+              "urlTemplate": "https://spflix.net/?q={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
         },
         {
           "@type": "Organization",
-          "@id": "https://www.moviesandseries.xyz/#organization",
-          "name": "CineVault By Sasuu",
-          "url": "https://www.moviesandseries.xyz/",
+          "@id": "https://spflix.net/#organization",
+          "name": "SPflix+",
+          "alternateName": "Sasuu Prosper Flix Plus",
+          "url": "https://spflix.net/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://www.moviesandseries.xyz/favicon-192.png",
+            "url": "https://spflix.net/favicon-192.png",
             "width": 192,
             "height": 192
           },
@@ -376,7 +381,7 @@
     <script>
       (function(c,l,a,r,i,t,y){
         var host = window.location.hostname;
-        var isProd = host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
+        var isProd = host === 'spflix.net' || host.endsWith('.spflix.net') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
         if (!isProd) return;
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
@@ -402,54 +407,56 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <script async data-cfasync="false" data-adsterra-global="popunder" src="https://aarems.org/1/7fd2f1d7f722872c057577ac177b2b7a"></script>
   </head>
-  <body class="bg-[#050505] text-neutral-100 antialiased selection:bg-rose-600 selection:text-white">
+  <body class="bg-[#101827] text-white antialiased selection:bg-[#E6B83F] selection:text-[#101827]">
     <div id="root"><!--SSR_ROOT_START-->
-      <div class="min-h-screen bg-[#050505] text-neutral-100 flex flex-col font-sans select-none antialiased">
-        <header class="border-b border-white/10 bg-[#080808]/95 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <div class="min-h-screen bg-[#101827] text-white flex flex-col font-sans select-none antialiased">
+        <header class="border-b border-white/10 bg-[#101827]/95 px-4 sm:px-8 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 flex items-center justify-center font-black text-white text-xs tracking-wider shadow-lg shadow-rose-900/30">CV</div>
-            <div class="space-y-1">
-              <div class="h-4 w-28 bg-white/15 rounded-md"></div>
-              <div class="h-2.5 w-40 bg-white/5 rounded-md"></div>
+            <div class="w-9 h-9 rounded-xl bg-[#182334] border border-[#243B63] flex items-center justify-center font-black text-white text-xs tracking-tight shadow-sm">
+              <span>SP</span><span class="text-[#E6B83F]">+</span>
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="text-lg font-black tracking-tight text-white">SP<span class="font-medium text-[#D6DEE8]">flix</span><span class="text-[#E6B83F]">+</span></span>
+              <span class="text-[10px] text-[#9AA6B5] mt-0.5">Every story has a place.</span>
             </div>
           </div>
         </header>
 
         <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-8">
-          <div class="w-full h-[520px] sm:h-[540px] md:h-[580px] lg:h-[620px] rounded-3xl bg-[#060608] border border-white/10 overflow-hidden relative flex flex-col justify-end p-6 sm:p-10 shadow-2xl">
+          <div class="w-full h-[520px] sm:h-[540px] md:h-[580px] lg:h-[620px] rounded-2xl bg-[#182334] border border-white/10 overflow-hidden relative flex flex-col justify-end p-6 sm:p-10 shadow-2xl">
             <img
               src="https://images.unsplash.com/photo-1534447677768-be436bb09401?q=75&w=1200&auto=format&fit=crop"
-              alt="Dune: Part Two Featured Cinema Artwork"
+              alt="SPflix+ Featured Cinema Artwork"
               width="1200"
               height="675"
               fetchpriority="high"
               decoding="sync"
               class="absolute inset-0 w-full h-full object-cover object-center opacity-80"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#101827] via-[#101827]/60 to-transparent"></div>
             <div class="relative z-10 max-w-2xl space-y-3">
-              <span class="inline-block px-3 py-1 rounded-full bg-rose-600/20 border border-rose-500/30 text-rose-400 text-[11px] font-bold uppercase tracking-wider">Featured Showcase</span>
+              <span class="inline-block px-3 py-1 rounded-md bg-[#E6B83F]/15 border border-[#E6B83F]/35 text-[#E6B83F] text-[11px] font-bold uppercase tracking-wider">Featured Showcase</span>
               <h2 class="text-2xl sm:text-4xl font-black text-white">Dune: Part Two</h2>
-              <p class="text-xs sm:text-sm text-neutral-300 line-clamp-2">Loading full high-definition film archive...</p>
+              <p class="text-xs sm:text-sm text-[#9AA6B5] line-clamp-2">Loading movies and TV series on SPflix+...</p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 space-y-2.5 animate-pulse">
-              <div class="aspect-[2/3] rounded-xl bg-white/10"></div>
-              <div class="h-3.5 w-3/4 bg-white/20 rounded"></div>
+            <div class="bg-[#182334] border border-white/10 rounded-xl p-2.5 space-y-2.5 animate-pulse">
+              <div class="aspect-[2/3] rounded-lg bg-[#222F42]"></div>
+              <div class="h-3.5 w-3/4 bg-white/15 rounded"></div>
             </div>
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 space-y-2.5 animate-pulse">
-              <div class="aspect-[2/3] rounded-xl bg-white/10"></div>
-              <div class="h-3.5 w-3/4 bg-white/20 rounded"></div>
+            <div class="bg-[#182334] border border-white/10 rounded-xl p-2.5 space-y-2.5 animate-pulse">
+              <div class="aspect-[2/3] rounded-lg bg-[#222F42]"></div>
+              <div class="h-3.5 w-3/4 bg-white/15 rounded"></div>
             </div>
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 space-y-2.5 animate-pulse">
-              <div class="aspect-[2/3] rounded-xl bg-white/10"></div>
-              <div class="h-3.5 w-3/4 bg-white/20 rounded"></div>
+            <div class="bg-[#182334] border border-white/10 rounded-xl p-2.5 space-y-2.5 animate-pulse">
+              <div class="aspect-[2/3] rounded-lg bg-[#222F42]"></div>
+              <div class="h-3.5 w-3/4 bg-white/15 rounded"></div>
             </div>
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 space-y-2.5 animate-pulse">
-              <div class="aspect-[2/3] rounded-xl bg-white/10"></div>
-              <div class="h-3.5 w-3/4 bg-white/20 rounded"></div>
+            <div class="bg-[#182334] border border-white/10 rounded-xl p-2.5 space-y-2.5 animate-pulse">
+              <div class="aspect-[2/3] rounded-lg bg-[#222F42]"></div>
+              <div class="h-3.5 w-3/4 bg-white/15 rounded"></div>
             </div>
           </div>
         </main>

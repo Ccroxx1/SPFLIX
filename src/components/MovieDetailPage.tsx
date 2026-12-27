@@ -72,9 +72,9 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
   // Update dynamic SEO head tags & Schema.org JSON-LD whenever movie changes
   useEffect(() => {
     const canonicalUrl = getMovieCanonicalUrl(movie);
-    const seoTitle = `${movie.title} (${movie.year || 'HD'}) — Watch Movie Details | CineVault By Sasuu`;
+    const seoTitle = `${movie.title} (${movie.year || 'HD'}) — Watch Movie Details | SPflix+`;
     const seoDescription = movie.description_full || movie.summary || movie.synopsis || 
-      `Download & stream ${movie.title} (${movie.year}) in 720p, 1080p, and 4K Ultra HD. View cast, trailers, IMDb ratings, and high-speed magnet links on CineVault.`;
+      `Download & stream ${movie.title} (${movie.year}) in 720p, 1080p, and 4K Ultra HD. View cast, trailers, IMDb ratings, and high-speed magnet links on SPflix+.`;
 
     const breadcrumbs = [
       { name: 'Home', item: '/' },
@@ -166,7 +166,7 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
       onStart: () => {
         onCopyMagnet(
           buildMagnetLink(torrent.hash, movie.title_long || movie.title),
-          `${movie.title} (${torrent.quality}) — Starting Download & CineVault Branded Info`
+          `${movie.title} (${torrent.quality}) — Starting Download & SPflix+ Branded Info`
         );
       },
       autoCompanion: true
@@ -273,32 +273,36 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
       </nav>
 
       {/* Hero Movie Presentation Header */}
-      <header className="movie-detail-hero hero-cinema-container relative rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
+      <header className="movie-detail-hero hero-cinema-container relative rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
         
         {/* Backdrop Banner */}
-        <div className="relative h-72 sm:h-96 md:h-[420px] w-full overflow-hidden bg-[#050505]">
+        <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden bg-[#050505]">
           {backdropImage ? (
             <img
               src={backdropImage}
               alt={`${movie.title} Backdrop Still`}
               loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
               width="1280"
               height="720"
-              className="w-full h-full object-cover object-center filter brightness-40 blur-[1px] transform scale-105"
+              className="w-full h-full object-cover object-center opacity-55"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-tr from-rose-950/40 via-neutral-900 to-[#0a0a0a]" />
+            <div className="w-full h-full bg-gradient-to-tr from-rose-950/35 via-neutral-900 to-[#0a0a0a]" />
           )}
 
-          {/* Gradients */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-transparent to-[#0a0a0a]/80" />
+          {/* Measured Gradients */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/65 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/90 via-transparent to-[#0a0a0a]/75" />
 
           {/* Top Quick Actions Bar */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
             <button
+              type="button"
               onClick={onBack || onNavigateHome}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-black/75 hover:bg-black/90 text-neutral-200 hover:text-white rounded-full border border-white/10 text-xs font-semibold shadow-lg transition-colors cursor-pointer"
+              className="h-9 flex items-center gap-1.5 px-3 bg-black/75 hover:bg-black text-neutral-200 hover:text-white rounded-lg border border-white/15 text-xs font-medium transition-colors cursor-pointer"
               aria-label="Go back"
             >
               <ArrowLeft size={15} />
@@ -307,9 +311,10 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleSharePage}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-black/75 hover:bg-black/90 text-neutral-200 hover:text-white rounded-full border border-white/10 text-xs font-semibold shadow-lg transition-colors cursor-pointer hover:border-rose-500/40"
-                title="Share movie poster, title & synopsis across Facebook, Twitter, WhatsApp & more"
+                className="h-9 flex items-center gap-1.5 px-3 bg-black/75 hover:bg-black text-neutral-200 hover:text-white rounded-lg border border-white/15 text-xs font-medium transition-colors cursor-pointer"
+                title="Share movie"
                 aria-label="Share movie"
               >
                 <Share2 size={14} className="text-rose-400" />
@@ -317,33 +322,35 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => onToggleWatchlist(movie)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold shadow-lg transition-colors cursor-pointer ${
+                className={`h-9 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                   isCurrentWatchlisted
-                    ? 'cv-btn-primary border-white/25'
-                    : 'bg-black/75 hover:bg-black/90 text-neutral-200 hover:text-white border-white/15'
+                    ? 'cv-btn-primary border-transparent'
+                    : 'bg-black/75 hover:bg-black text-neutral-200 hover:text-white border-white/15'
                 }`}
               >
-                {isCurrentWatchlisted ? <BookmarkIcon size={16} /> : <BookmarkPlusIcon size={16} />}
-                <span>{isCurrentWatchlisted ? 'Watchlisted' : 'Add to Watchlist'}</span>
+                {isCurrentWatchlisted ? <BookmarkIcon size={15} /> : <BookmarkPlusIcon size={15} />}
+                <span>{isCurrentWatchlisted ? 'Saved' : 'Watchlist'}</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Content Overlap Banner */}
-        <div className="relative px-4 sm:px-8 pb-8 -mt-36 sm:-mt-48 z-10">
-          <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
+        <div className="relative px-4 sm:px-8 pb-8 -mt-32 sm:-mt-44 z-10">
+          <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start md:items-end">
             
             {/* Poster Card */}
-            <div className="shrink-0 mx-auto md:mx-0 w-48 sm:w-56 md:w-64 aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/10 bg-[#050505] relative group">
+            <div className="shrink-0 mx-auto md:mx-0 w-44 sm:w-52 md:w-56 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/15 bg-[#050505] relative group">
               <img
                 key={`detail-poster-${movie.id}-${posterIndex}`}
                 src={currentPosterSrc}
                 alt={`${movie.title} (${movie.year}) Official Poster`}
-                width="256"
-                height="384"
+                width="224"
+                height="336"
                 loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={handlePosterError}
                 className="w-full h-full object-cover transition-opacity duration-300"
@@ -351,89 +358,100 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
 
               {movie.yt_trailer_code && (
                 <button
+                  type="button"
                   onClick={() => onPlayTrailer(movie.yt_trailer_code, movie.title)}
-                  className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white cursor-pointer"
+                  className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white cursor-pointer"
                 >
-                  <PlayIcon size={32} />
-                  <span className="text-xs font-bold uppercase tracking-wider">Play Trailer</span>
+                  <PlayIcon size={28} />
+                  <span className="text-xs font-semibold">Play Trailer</span>
                 </button>
               )}
             </div>
 
-            {/* Movie Title & Metadata Header */}
-            <div className="flex-1 space-y-4 text-center md:text-left">
-              
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                <span className="movie-hero-badge px-2.5 py-1 text-xs font-black uppercase tracking-wider bg-rose-600 text-white rounded-lg shadow-md shadow-rose-900/30">
-                  {movie.year || 'HD'}
-                </span>
-
+            {/* Movie Title & Clean Unboxed Metadata */}
+            <div className="flex-1 space-y-3.5 text-center md:text-left min-w-0">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-xs sm:text-[13px] font-medium text-neutral-300 tabular-nums">
+                {movie.rating > 0 && (
+                  <>
+                    <span className="text-amber-400 font-semibold">
+                      ★ {movie.rating.toFixed(1)} / 10 IMDb
+                    </span>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                  </>
+                )}
+                <span className="text-white font-semibold">{movie.year || 'HD'}</span>
+                {movie.runtime > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                    <span>
+                      {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m
+                    </span>
+                  </>
+                )}
                 {movie.mpa_rating && (
-                  <span className="movie-hero-badge px-2 py-1 text-xs font-bold tracking-wider bg-neutral-800 text-neutral-200 border border-white/10 rounded-lg">
-                    {movie.mpa_rating}
-                  </span>
+                  <>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                    <span>{movie.mpa_rating}</span>
+                  </>
                 )}
-
                 {movie.language && (
-                  <span className="movie-hero-badge px-2 py-1 text-xs font-semibold uppercase tracking-wider bg-white/5 text-neutral-300 border border-white/10 rounded-lg">
-                    {movie.language}
-                  </span>
+                  <>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                    <span className="uppercase">{movie.language}</span>
+                  </>
                 )}
-
-                {movie.torrents?.some(t => t.quality?.includes('2160p')) && (
-                  <span className="movie-hero-badge px-2 py-1 text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg">
-                    4K Ultra HD
-                  </span>
+                {movie.torrents?.some((t) => t.quality?.includes('2160p')) && (
+                  <>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                    <span className="text-rose-400 font-semibold">4K UHD</span>
+                  </>
                 )}
               </div>
 
               <div>
-                <h1 className="movie-hero-title text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-display text-white tracking-tight leading-tight drop-shadow-md">
+                <h1 className="movie-hero-title text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-display text-white tracking-tight leading-[1.08] [text-wrap:balance]">
                   {movie.title}
                 </h1>
                 {movie.title_english && movie.title_english !== movie.title && (
-                  <p className="movie-hero-subtitle text-sm text-neutral-300 font-medium mt-1">
-                    English: {movie.title_english}
+                  <p className="movie-hero-subtitle text-sm text-neutral-300 font-normal mt-1">
+                    {movie.title_english}
                   </p>
                 )}
               </div>
 
-              <div className="movie-hero-meta-row flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6 py-2 text-xs sm:text-sm text-neutral-200">
-                <div className="movie-imdb-badge flex items-center gap-1.5 bg-amber-500/20 border border-amber-500/35 px-3 py-1.5 rounded-xl text-amber-300 font-bold">
-                  <span className="text-base font-extrabold">{movie.rating ? movie.rating.toFixed(1) : 'NR'}</span>
-                  <span className="text-[10px] text-amber-200/90 font-medium">/10 IMDb</span>
+              {movie.genres && movie.genres.length > 0 && (
+                <div className="movie-hero-genres flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-xs sm:text-sm text-neutral-300">
+                  {movie.genres.map((genre, idx) => (
+                    <React.Fragment key={genre}>
+                      {idx > 0 && <span aria-hidden="true" className="text-white/25">·</span>}
+                      <button
+                        type="button"
+                        onClick={() => onSelectGenre(genre)}
+                        className="hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                      >
+                        {genre}
+                      </button>
+                    </React.Fragment>
+                  ))}
+                  {movie.torrents && movie.torrents.length > 0 && (
+                    <>
+                      <span aria-hidden="true" className="text-white/25">·</span>
+                      <span className="text-neutral-400 tabular-nums">
+                        {movie.torrents.length} {movie.torrents.length === 1 ? 'format' : 'formats'}
+                      </span>
+                    </>
+                  )}
                 </div>
+              )}
 
-                {movie.runtime > 0 && (
-                  <div className="movie-meta-pill flex items-center gap-1.5 text-neutral-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                    <span>{movie.runtime} min ({Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m)</span>
-                  </div>
-                )}
-
-                <div className="movie-meta-pill flex items-center gap-1.5 text-neutral-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                  <span>{movie.torrents?.length || 0} Download Formats</span>
-                </div>
-              </div>
-
-              <div className="movie-hero-genres flex flex-wrap items-center justify-center md:justify-start gap-1.5">
-                {movie.genres?.map((genre) => (
-                  <button
-                    key={genre}
-                    onClick={() => onSelectGenre(genre)}
-                    className="movie-genre-chip px-3 py-1 text-xs font-semibold text-neutral-200 bg-white/10 hover:bg-rose-600/30 hover:text-white hover:border-rose-500/40 rounded-full border border-white/15 transition-colors cursor-pointer backdrop-blur-sm"
-                  >
-                    {genre}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-2">
                 {movie.yt_trailer_code && (
                   <button
+                    type="button"
                     onClick={() => onPlayTrailer(movie.yt_trailer_code, movie.title)}
-                    className="px-4 sm:px-5 py-2.5 cv-btn-playback font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                    className="h-10 px-5 cv-btn-playback font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <PlayIcon size={16} />
+                    <PlayIcon size={15} />
                     <span>Watch Trailer</span>
                   </button>
                 )}
@@ -441,59 +459,62 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
                 {primaryTorrent && (
                   <>
                     <button
+                      type="button"
                       onClick={(e) => handleDirectMagnetDownload(e, primaryTorrent)}
-                      className="px-4 sm:px-5 py-2.5 cv-btn-magnet font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                      className="h-10 px-5 cv-btn-magnet font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                       title={`Launch ${primaryTorrent.quality} Magnet Download directly`}
                     >
-                      <PlayIcon size={16} className="rotate-90" />
-                      <span>Magnet Download ({primaryTorrent.quality})</span>
+                      <Magnet size={15} />
+                      <span>Download ({primaryTorrent.quality})</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleDownloadMediaPack(primaryTorrent)}
                       disabled={packagingHash === (primaryTorrent.hash || 'primary')}
-                      className="px-4 sm:px-5 py-2.5 bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer disabled:opacity-75"
-                      title="Download complete folder with .Torrent file and Poster Photo"
+                      className="h-10 px-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                      title="Download folder with .torrent file and poster"
                     >
-                      {packagingHash === (primaryTorrent.hash || 'primary') ? (
-                        <span>{packageProgress || 'Creating Pack...'}</span>
-                      ) : (
-                        <span>Download Pack + Photo (.zip)</span>
-                      )}
+                      <Archive size={15} />
+                      <span>
+                        {packagingHash === (primaryTorrent.hash || 'primary')
+                          ? (packageProgress || 'Creating Pack…')
+                          : 'Pack (.zip)'}
+                      </span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleCopyMagnet(primaryTorrent)}
-                      className="px-4 py-2.5 bg-white text-black hover:bg-neutral-200 font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
-                      title="Copy complete raw Magnet URI"
+                      className="h-10 px-4 bg-white text-neutral-950 hover:bg-neutral-200 font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      title="Copy Magnet URI"
                     >
-                      <CopyIcon size={16} />
-                      {copiedHash === primaryTorrent.hash ? (
-                        <span className="text-emerald-700">URI Copied!</span>
-                      ) : (
-                        <span>Copy Magnet URI</span>
-                      )}
+                      {copiedHash === primaryTorrent.hash ? <Check size={15} className="text-emerald-700" /> : <CopyIcon size={15} />}
+                      <span>{copiedHash === primaryTorrent.hash ? 'Copied' : 'Copy Magnet'}</span>
                     </button>
                   </>
                 )}
 
                 <button
+                  type="button"
                   onClick={() => setIsSubtitlesOpen(true)}
-                  className="movie-action-pill px-4 py-2.5 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-semibold text-xs sm:text-sm rounded-full border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+                  className="movie-action-pill h-10 px-3.5 sm:px-4 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-medium text-xs sm:text-sm rounded-lg border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm whitespace-nowrap"
                 >
                   <span>Subtitles</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={onOpenGuide}
-                  className="movie-action-pill px-4 py-2.5 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-semibold text-xs sm:text-sm rounded-full border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+                  className="movie-action-pill h-10 px-3.5 sm:px-4 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-medium text-xs sm:text-sm rounded-lg border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm whitespace-nowrap"
                 >
                   <span>How to Download</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setIsShareModalOpen(true)}
-                  className="movie-action-pill px-4 py-2.5 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-semibold text-xs sm:text-sm rounded-full border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+                  className="movie-action-pill h-10 px-3.5 sm:px-4 bg-white/10 hover:bg-white/20 text-neutral-100 hover:text-white font-medium text-xs sm:text-sm rounded-lg border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm whitespace-nowrap"
                   title="Share movie poster, title & synopsis across social platforms"
                 >
                   <Share2 size={15} className="text-rose-400" />
@@ -502,11 +523,12 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
 
                 {onAskCineBot && (
                   <button
+                    type="button"
                     onClick={() => onAskCineBot(`Recommend 3 films that share a similar mood, tension, or cinematic style with "${movie.title}" (${movie.year})`)}
-                    className="px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 hover:text-white font-bold text-xs sm:text-sm rounded-full border border-rose-500/35 transition-all flex items-center cursor-pointer shadow-sm shadow-rose-950/30"
-                    title="Ask CineBot AI for movies like this"
+                    className="h-10 px-3.5 sm:px-4 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 hover:text-white font-semibold text-xs sm:text-sm rounded-lg border border-rose-500/35 transition-colors flex items-center cursor-pointer whitespace-nowrap"
+                    title="Ask SP+ for movies like this"
                   >
-                    <span>Ask CineBot AI</span>
+                    <span>Ask SP+</span>
                   </button>
                 )}
               </div>
@@ -645,7 +667,7 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
                           </div>
 
                           {/* Right: Uniform Action Toolbar */}
-                          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center w-full sm:w-auto">
                             {/* 1. Media Pack */}
                             <button
                               onClick={() => handleDownloadMediaPack(torrent)}

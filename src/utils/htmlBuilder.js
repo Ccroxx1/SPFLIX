@@ -1,5 +1,5 @@
-export const SITE_BASE_URL = 'https://www.moviesandseries.xyz';
-export const SITE_NAME = 'CineVault By Sasuu';
+export const SITE_BASE_URL = 'https://spflix.net';
+export const SITE_NAME = 'SPflix+';
 export const DEFAULT_DESCRIPTION =
   'Explore, search, and download high-quality curated films and TV series with rich metadata, trailers, IMDb ratings, torrents, and magnet links.';
 
@@ -198,7 +198,7 @@ function applyHeadMetadata(baseHtmlTemplate, opts) {
     <meta property="og:locale" content="en_US" />
     ${opts.extraHeadTags || ''}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@CineVault" />
+    <meta name="twitter:site" content="@SPflix+" />
     <meta name="twitter:creator" content="@Sasuu" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
@@ -218,7 +218,7 @@ function baseWebsiteGraph(canonicalUrl, pageTitle, pageDesc, breadcrumbs) {
       '@id': `${SITE_BASE_URL}/#website`,
       'url': `${SITE_BASE_URL}/`,
       'name': SITE_NAME,
-      'alternateName': 'CineVault',
+      'alternateName': 'SPflix+',
       'description': DEFAULT_DESCRIPTION,
       'inLanguage': 'en-US',
       'potentialAction': {
@@ -280,7 +280,7 @@ function baseWebsiteGraph(canonicalUrl, pageTitle, pageDesc, breadcrumbs) {
  */
 export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], featuredSeries = [], totalCount = 0) {
   const canonicalUrl = `${SITE_BASE_URL}/`;
-  const pageTitle = 'CineVault By Sasuu — HD Movie & TV Series Library';
+  const pageTitle = 'SPflix+ — HD Movie & TV Series Library';
   const metaDescription = DEFAULT_DESCRIPTION;
 
   const moviesSlice = Array.isArray(featuredMovies) ? featuredMovies.slice(0, 24) : [];
@@ -304,7 +304,7 @@ export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], feature
     ];
     graph.push({
       '@type': 'ItemList',
-      'name': 'Featured Movies & TV Series on CineVault',
+      'name': 'Featured Movies & TV Series on SPflix+',
       'numberOfItems': itemListElements.length,
       'itemListElement': itemListElements
     });
@@ -354,9 +354,9 @@ export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], feature
 
   const catalogLabel = totalCount > 0 ? `${totalCount}+ curated HD films` : 'curated HD films';
   const semanticBody = `
-      <div class="min-h-screen bg-[#050505] text-neutral-100 flex flex-col font-sans antialiased">
+      <div class="min-h-screen bg-[#101827] text-neutral-100 flex flex-col font-sans antialiased">
         <header class="border-b border-white/10 bg-[#080808]/95 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" class="text-lg font-black tracking-tight text-white">CineVault By Sasuu</a>
+          <a href="/" class="text-lg font-black tracking-tight text-white">SPflix+</a>
           <nav aria-label="Primary Navigation" class="flex items-center gap-4 text-xs sm:text-sm text-neutral-300">
             <a href="/" class="hover:text-white font-semibold">Browse Movies</a>
             <a href="/series" class="hover:text-white font-semibold">TV Series</a>
@@ -365,7 +365,7 @@ export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], feature
         </header>
         <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-10">
           <section class="space-y-3 border-b border-white/10 pb-6">
-            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">CineVault — HD Movie &amp; TV Series Library</h1>
+            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">SPflix+ — HD Movie &amp; TV Series Library</h1>
             <p class="text-sm text-neutral-300 max-w-3xl">Explore ${escapeHtml(catalogLabel)} and complete TV season packs with trailers, IMDb ratings, cast info, subtitles, and verified magnet downloads.</p>
           </section>
           <section class="space-y-4">
@@ -396,7 +396,7 @@ export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], feature
     canonicalUrl,
     ogType: 'website',
     ogImage: `${SITE_BASE_URL}/og-image.jpg`,
-    ogImageAlt: 'CineVault Cinema Vault & TV Series Library',
+    ogImageAlt: 'SPflix+ Cinema Vault & TV Series Library',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': graph
@@ -417,11 +417,11 @@ export function buildSeriesHubHtml(baseHtmlTemplate, shows = [], options = {}) {
   const canonicalUrl = `${SITE_BASE_URL}/series`;
   const genreLabel = options.genre && options.genre.toLowerCase() !== 'all' ? options.genre.trim() : '';
   const pageTitle = genreLabel
-    ? `${genreLabel} TV Series & Season Packs — CineVault By Sasuu`
-    : 'TV Series & Complete Season Packs — CineVault By Sasuu';
+    ? `${genreLabel} TV Series & Season Packs — SPflix+`
+    : 'TV Series & Complete Season Packs — SPflix+';
   const metaDescription = genreLabel
-    ? `Browse and download ${genreLabel} TV series, complete season packs, and latest HD episodes with IMDb ratings and cast guides on CineVault.`
-    : 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links on CineVault.';
+    ? `Browse and download ${genreLabel} TV series, complete season packs, and latest HD episodes with IMDb ratings and cast guides on SPflix+.`
+    : 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links on SPflix+.';
 
   const showsSlice = Array.isArray(shows) ? shows.slice(0, 30) : [];
   const graph = baseWebsiteGraph(canonicalUrl, pageTitle, metaDescription, [
@@ -432,7 +432,7 @@ export function buildSeriesHubHtml(baseHtmlTemplate, shows = [], options = {}) {
   if (showsSlice.length > 0) {
     graph.push({
       '@type': 'ItemList',
-      'name': 'Featured TV Series on CineVault',
+      'name': 'Featured TV Series on SPflix+',
       'numberOfItems': showsSlice.length,
       'itemListElement': showsSlice.map((s, idx) => ({
         '@type': 'ListItem',
@@ -464,7 +464,7 @@ export function buildSeriesHubHtml(baseHtmlTemplate, shows = [], options = {}) {
     .join('');
 
   const semanticBody = `
-      <main class="min-h-screen bg-[#050505] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans space-y-8">
+      <main class="min-h-screen bg-[#101827] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans space-y-8">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-400">
           <a href="/" class="hover:text-white">Home</a>
           <span>/</span>
@@ -485,7 +485,7 @@ export function buildSeriesHubHtml(baseHtmlTemplate, shows = [], options = {}) {
     canonicalUrl,
     ogType: 'website',
     ogImage: `${SITE_BASE_URL}/og-image.jpg`,
-    ogImageAlt: 'CineVault TV Series Library',
+    ogImageAlt: 'SPflix+ TV Series Library',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': graph
@@ -509,15 +509,15 @@ export function buildSeriesHtml(baseHtmlTemplate, show, relatedShows = [], overr
   const slug = overrideSlug || getSeriesSlug(showTitle, imdb);
   const canonicalUrl = `${SITE_BASE_URL}/series/${slug}`;
   const showYear = show.year ? ` (${show.year})` : '';
-  const pageTitle = `${showTitle}${showYear} — TV Series & Episodes | CineVault By Sasuu`;
+  const pageTitle = `${showTitle}${showYear} — TV Series & Episodes | SPflix+`;
 
   const rawSummary = show.summary
     ? String(show.summary).replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim()
-    : `Explore ${showTitle}${showYear} on CineVault By Sasuu. Browse complete season guides, episode lists, cast, ratings, and HD magnet downloads.`;
+    : `Explore ${showTitle}${showYear} on SPflix+. Browse complete season guides, episode lists, cast, ratings, and HD magnet downloads.`;
 
   const metaDescription = rawSummary.length >= 90
     ? rawSummary.slice(0, 158)
-    : `Explore ${showTitle}${showYear} seasons, episode guide, cast, IMDb rating, and HD magnet downloads on CineVault By Sasuu.`.slice(0, 160);
+    : `Explore ${showTitle}${showYear} seasons, episode guide, cast, IMDb rating, and HD magnet downloads on SPflix+.`.slice(0, 160);
 
   const coverImage = sanitizeImageUrl(
     show.image || show.poster_url || show.backdropImage,
@@ -651,7 +651,7 @@ export function buildSeriesHtml(baseHtmlTemplate, show, relatedShows = [], overr
   const relatedHtml = Array.isArray(relatedShows) && relatedShows.length > 0
     ? `
       <section class="space-y-3 pt-6 border-t border-white/10">
-        <h2 class="text-base font-bold text-white">Recommended TV Series on CineVault</h2>
+        <h2 class="text-base font-bold text-white">Recommended TV Series on SPflix+</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
           ${relatedShows.slice(0, 6).map((rs) => {
             const rTitle = rs.name || rs.title || 'TV Series';
@@ -667,7 +667,7 @@ export function buildSeriesHtml(baseHtmlTemplate, show, relatedShows = [], overr
     : '';
 
   const semanticBody = `
-      <main class="min-h-screen bg-[#050505] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans">
+      <main class="min-h-screen bg-[#101827] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans">
         <article class="space-y-6">
           <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-400">
             <a href="/" class="hover:text-white">Home</a>
@@ -751,12 +751,12 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
   const canonicalUrl = `${SITE_BASE_URL}/movies/${slug}`;
   const movieTitle = movie.title || 'Movie';
   const movieYear = movie.year ? ` (${movie.year})` : '';
-  const pageTitle = `${movieTitle}${movieYear} — CineVault By Sasuu`;
+  const pageTitle = `${movieTitle}${movieYear} — SPflix+`;
 
   const rawSynopsis = movie.description_full || movie.summary || movie.synopsis ||
-    `Explore ${movieTitle}${movieYear} on CineVault By Sasuu. Watch trailers, check IMDb ratings, cast, genres, and high-speed magnet downloads.`;
+    `Explore ${movieTitle}${movieYear} on SPflix+. Watch trailers, check IMDb ratings, cast, genres, and high-speed magnet downloads.`;
   const cleanSynopsis = rawSynopsis.replace(/\s+/g, ' ').trim();
-  const metaDescription = `Learn about ${movieTitle}${movieYear}, including synopsis, cast, genres, IMDb rating, trailer and download info on CineVault By Sasuu.`;
+  const metaDescription = `Learn about ${movieTitle}${movieYear}, including synopsis, cast, genres, IMDb rating, trailer and download info on SPflix+.`;
 
   const coverImage = sanitizeImageUrl(
     movie.large_cover_image || movie.medium_cover_image || movie.small_cover_image,
@@ -864,7 +864,7 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
   const relatedLinks = relatedMovies.length > 0
     ? `
       <section class="space-y-3 pt-6 border-t border-white/10">
-        <h2 class="text-base font-bold text-white">Related &amp; Recommended Movies on CineVault</h2>
+        <h2 class="text-base font-bold text-white">Related &amp; Recommended Movies on SPflix+</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
           ${relatedMovies.slice(0, 6).map((rm) => {
             const rmSlug = getMovieSlug(rm);
@@ -879,7 +879,7 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
     : '';
 
   const semanticBody = `
-      <main class="min-h-screen bg-[#050505] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans">
+      <main class="min-h-screen bg-[#101827] text-neutral-100 p-4 sm:p-8 max-w-7xl mx-auto font-sans">
         <article class="space-y-6">
           <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-400">
             <a href="/" class="hover:text-white transition-colors">Home</a>
@@ -978,8 +978,8 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
  */
 export function buildPrivacyHtml(baseHtmlTemplate) {
   const canonicalUrl = `${SITE_BASE_URL}/privacy-policy`;
-  const pageTitle = 'Privacy Policy & Terms — CineVault By Sasuu';
-  const metaDescription = 'Privacy Policy, Cookie Notice, DMCA compliance, and Terms of Use for CineVault By Sasuu (moviesandseries.xyz).';
+  const pageTitle = 'Privacy Policy & Terms — SPflix+';
+  const metaDescription = 'Privacy Policy, Cookie Notice, DMCA compliance, and Terms of Use for SPflix+ (spflix.net).';
 
   const withHead = applyHeadMetadata(baseHtmlTemplate, {
     title: pageTitle,
@@ -996,14 +996,14 @@ export function buildPrivacyHtml(baseHtmlTemplate) {
   });
 
   const semanticBody = `
-      <main class="min-h-screen bg-[#050505] text-neutral-100 p-4 sm:p-8 max-w-4xl mx-auto font-sans space-y-6">
+      <main class="min-h-screen bg-[#101827] text-neutral-100 p-4 sm:p-8 max-w-4xl mx-auto font-sans space-y-6">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-400">
           <a href="/" class="hover:text-white">Home</a>
           <span>/</span>
           <span class="text-neutral-200 font-semibold">Privacy Policy</span>
         </nav>
-        <h1 class="text-3xl font-black text-white">Privacy Policy — CineVault By Sasuu</h1>
-        <p class="text-sm text-neutral-300 leading-relaxed">At CineVault (moviesandseries.xyz), your privacy is a priority. This page outlines cookie preferences, analytics, advertising disclosures, and DMCA contact information.</p>
+        <h1 class="text-3xl font-black text-white">Privacy Policy — SPflix+</h1>
+        <p class="text-sm text-neutral-300 leading-relaxed">At SPflix+ (spflix.net), your privacy is a priority. This page outlines cookie preferences, analytics, advertising disclosures, and DMCA contact information.</p>
       </main>`;
 
   return replaceRootContent(withHead, semanticBody);
@@ -1016,8 +1016,8 @@ export function buildPrivacyHtml(baseHtmlTemplate) {
  */
 export function buildWatchlistHtml(baseHtmlTemplate) {
   const canonicalUrl = `${SITE_BASE_URL}/watchlist`;
-  const pageTitle = 'My Watchlist — CineVault By Sasuu';
-  const metaDescription = 'Manage your personal saved movies and TV series watchlist in CineVault By Sasuu.';
+  const pageTitle = 'My Watchlist — SPflix+';
+  const metaDescription = 'Manage your personal saved movies and TV series watchlist in SPflix+.';
 
   return applyHeadMetadata(baseHtmlTemplate, {
     title: pageTitle,
@@ -1035,8 +1035,8 @@ export function buildWatchlistHtml(baseHtmlTemplate) {
  */
 export function buildNotFoundHtml(baseHtmlTemplate, pathname) {
   const canonicalUrl = `${SITE_BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
-  const pageTitle = 'Page Not Found — CineVault By Sasuu';
-  const metaDescription = 'The requested movie, TV series, or page could not be found on CineVault By Sasuu.';
+  const pageTitle = 'Page Not Found — SPflix+';
+  const metaDescription = 'The requested movie, TV series, or page could not be found on SPflix+.';
 
   const withHead = applyHeadMetadata(baseHtmlTemplate, {
     title: pageTitle,
@@ -1046,7 +1046,7 @@ export function buildNotFoundHtml(baseHtmlTemplate, pathname) {
   });
 
   const semanticBody = `
-      <main class="min-h-screen bg-[#050505] text-neutral-100 p-6 sm:p-12 max-w-3xl mx-auto font-sans space-y-6">
+      <main class="min-h-screen bg-[#101827] text-neutral-100 p-6 sm:p-12 max-w-3xl mx-auto font-sans space-y-6">
         <h1 class="text-3xl font-black text-white">404 — Title or Page Not Found</h1>
         <p class="text-sm text-neutral-300">We could not find a matching movie, TV series, or page for <code>${escapeHtml(pathname)}</code>.</p>
         <div class="flex flex-wrap gap-3 text-sm">
@@ -1067,7 +1067,7 @@ export function buildNotFoundHtml(baseHtmlTemplate, pathname) {
  */
 export function buildTimeoutFallbackHtml(baseHtmlTemplate, pathname, fallbackTitle) {
   const canonicalUrl = `${SITE_BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
-  const title = fallbackTitle || 'CineVault By Sasuu — HD Movie & TV Series Library';
+  const title = fallbackTitle || 'SPflix+ — HD Movie & TV Series Library';
   return applyHeadMetadata(baseHtmlTemplate, {
     title,
     description: DEFAULT_DESCRIPTION,

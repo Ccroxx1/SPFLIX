@@ -64,7 +64,7 @@ const PopularCard: React.FC<PopularCardProps> = ({
           onSelectMovie(movie);
         }
       }}
-      className="group relative cv-card-interactive border rounded-2xl overflow-hidden cursor-pointer hover:shadow-2xl flex flex-col text-inherit select-none"
+      className="group relative shrink-0 w-[44vw] max-w-[186px] sm:w-[30vw] sm:max-w-[210px] md:w-auto md:max-w-none snap-start cv-card-interactive border rounded-xl overflow-hidden cursor-pointer hover:shadow-xl flex flex-col text-inherit select-none"
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-neutral-950">
         {!hasAllFailed ? (
@@ -105,10 +105,10 @@ const PopularCard: React.FC<PopularCardProps> = ({
               e.stopPropagation();
               onToggleWatchlist(movie);
             }}
-            className={`p-1.5 rounded-full backdrop-blur-md border transition-all cursor-pointer ${
+            className={`p-1.5 rounded-lg backdrop-blur-md border transition-colors cursor-pointer ${
               isWatch
-                ? 'cv-btn-primary shadow-md'
-                : 'bg-black/75 text-neutral-200 hover:text-white border-white/25 hover:bg-black/90'
+                ? 'cv-btn-primary border-transparent'
+                : 'bg-black/75 text-neutral-200 hover:text-white border-white/20 hover:bg-black/90'
             }`}
             title={isWatch ? 'Remove from Watchlist' : 'Add to Watchlist'}
             aria-label={isWatch ? 'Remove from Watchlist' : 'Add to Watchlist'}
@@ -247,11 +247,11 @@ export const PopularTopFive: React.FC<PopularTopFiveProps> = ({
       </div>
 
       {isLoading && topFive.length === 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-5 md:overflow-visible md:pb-0 md:gap-4 no-scrollbar">
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={`pop-skeleton-${i}`}
-              className="aspect-[2/3] rounded-2xl cv-card border skeleton-shimmer flex flex-col justify-end p-3 space-y-2"
+              className="shrink-0 w-[44vw] max-w-[186px] sm:w-[30vw] sm:max-w-[210px] md:w-auto md:max-w-none snap-start aspect-[2/3] rounded-xl cv-card border skeleton-shimmer flex flex-col justify-end p-3 space-y-2"
             >
               <div className="h-4 cv-surface-muted rounded w-3/4" />
               <div className="h-3 cv-surface-muted rounded w-1/2" />
@@ -259,7 +259,7 @@ export const PopularTopFive: React.FC<PopularTopFiveProps> = ({
           ))}
         </div>
       ) : topFive.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-5 md:overflow-visible md:pb-0 md:gap-4 no-scrollbar">
           {topFive.map((movie, index) => (
             <PopularCard
               key={`pop-${movie.id}`}

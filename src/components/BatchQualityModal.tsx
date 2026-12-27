@@ -37,7 +37,7 @@ export const BatchQualityModal: React.FC<BatchQualityModalProps> = ({
       onStart: () => {
         onCopyMagnet(
           buildMagnetLink(torrent.hash, movie.title_long || movie.title),
-          `${movie.title} (${torrent.quality}) — Starting Download & CineVault Info`
+          `${movie.title} (${torrent.quality}) — Starting Download & SPflix+ Info`
         );
       }
     });
@@ -167,7 +167,7 @@ export const BatchQualityModal: React.FC<BatchQualityModalProps> = ({
                   <button
                     onClick={() => handleDownloadMagnet(torrent)}
                     className="px-3.5 py-2 cv-btn-magnet text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer"
-                    title="Launch BitTorrent Client & Download CineVault Branded Info"
+                    title="Launch BitTorrent Client & Download SPflix+ Branded Info"
                   >
                     <Magnet className="w-3.5 h-3.5" />
                     <span>Magnet</span>

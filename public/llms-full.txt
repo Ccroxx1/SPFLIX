@@ -1,13 +1,13 @@
-# CineVault By Sasuu — Comprehensive LLM Specification & Catalog Architecture
+# SPflix+ — Comprehensive LLM Specification & Catalog Architecture
 
-Welcome to CineVault's comprehensive machine-readable site index. This document provides language models, AI search engines, and web scrapers with deep architectural, taxonomical, and operational context for CineVault (https://www.moviesandseries.xyz).
+Welcome to SPflix+'s comprehensive machine-readable site index. This document provides language models, AI search engines, and web scrapers with deep architectural, taxonomical, and operational context for SPflix+ (https://spflix.net).
 
 ---
 
 ## 1. System Overview
 
-- **Platform Name**: CineVault By Sasuu
-- **Primary Domain**: https://www.moviesandseries.xyz
+- **Platform Name**: SPflix+
+- **Primary Domain**: https://spflix.net
 - **Purpose**: High-definition cinema and television discovery vault offering verified metadata, BitTorrent/magnet access, trailers, and subtitles.
 - **Curator**: Sasuu (prospersasuu808@gmail.com)
 - **Supported Video Qualities**: 720p (HD), 1080p (Full HD), 2160p (4K Ultra HD), 3D
@@ -19,18 +19,18 @@ Welcome to CineVault's comprehensive machine-readable site index. This document 
 
 | Resource Type | Canonical URL Pattern | Example |
 |---|---|---|
-| Homepage / Catalog | `https://www.moviesandseries.xyz/` | `https://www.moviesandseries.xyz/` |
-| Movie Detail | `https://www.moviesandseries.xyz/movies/{slug}` | `https://www.moviesandseries.xyz/movies/oppenheimer-2023` |
-| TV Series Releases | `https://www.moviesandseries.xyz/series/{imdb_id}-{slug}` | `https://www.moviesandseries.xyz/series/tt11126994-arcane-league-of-legends` |
-| TV Series Search View | `https://www.moviesandseries.xyz/series` | `https://www.moviesandseries.xyz/series` |
-| Dynamic Sitemap | `https://www.moviesandseries.xyz/sitemap.xml` | `https://www.moviesandseries.xyz/sitemap.xml` |
-| Privacy Policy | `https://www.moviesandseries.xyz/privacy-policy` | `https://www.moviesandseries.xyz/privacy-policy` |
+| Homepage / Catalog | `https://spflix.net/` | `https://spflix.net/` |
+| Movie Detail | `https://spflix.net/movies/{slug}` | `https://spflix.net/movies/oppenheimer-2023` |
+| TV Series Releases | `https://spflix.net/series/{imdb_id}-{slug}` | `https://spflix.net/series/tt11126994-arcane-league-of-legends` |
+| TV Series Search View | `https://spflix.net/series` | `https://spflix.net/series` |
+| Dynamic Sitemap | `https://spflix.net/sitemap.xml` | `https://spflix.net/sitemap.xml` |
+| Privacy Policy | `https://spflix.net/privacy-policy` | `https://spflix.net/privacy-policy` |
 
 ---
 
 ## 3. Supported Film Taxonomy & Genres
 
-CineVault indexes feature films across the following primary genres:
+SPflix+ indexes feature films across the following primary genres:
 - Action
 - Adventure
 - Animation
@@ -77,7 +77,7 @@ CineVault indexes feature films across the following primary genres:
 
 ## 5. Structured Data & Machine Metadata
 
-CineVault publishes Schema.org JSON-LD structured data on all canonical routes:
+SPflix+ publishes Schema.org JSON-LD structured data on all canonical routes:
 - **Homepage**: `https://schema.org/WebSite` with `potentialAction: SearchAction`.
 - **Movie Pages**: `https://schema.org/Movie` with `name`, `image`, `dateCreated`, `genre`, `aggregateRating`, `director`, `actor`, and `description`.
 - **TV Series Pages**: `https://schema.org/TVSeries` with episode and season references.
@@ -87,7 +87,7 @@ CineVault publishes Schema.org JSON-LD structured data on all canonical routes:
 
 ## 6. Social Share & OpenGraph Standards
 
-- **Static Social Banner**: `https://www.moviesandseries.xyz/og-image.jpg` (1200x630 branded card)
+- **Static Social Banner**: `https://spflix.net/og-image.jpg` (1200x630 branded card)
 - **Dynamic Social Cards**: Dynamic movie cover artwork delivered via `<meta property="og:image">` and `<meta name="twitter:image">`.
 - **Vertical 9:16 Social Stories**: In-app generated 1080x1920 PNG story graphics for mobile sharing to Instagram, Facebook Stories, WhatsApp, and Discord.
 
@@ -96,5 +96,5 @@ CineVault publishes Schema.org JSON-LD structured data on all canonical routes:
 ## 7. Compliance & Contact
 
 - **DMCA & Privacy Inquiries**: prospersasuu808@gmail.com
-- **Website**: https://www.moviesandseries.xyz
+- **Website**: https://spflix.net
 - **Robots Policy**: Follows standard directives at `/robots.txt`.

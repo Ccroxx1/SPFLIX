@@ -1,6 +1,6 @@
-# CineVault By Sasuu
+# SPflix+
 
-> CineVault is a high-definition movie and television series catalog and discovery platform providing verified BitTorrent metadata, magnet links, trailers, IMDb ratings, subtitles, and detailed film specifications in 720p, 1080p, and 4K Ultra HD.
+> SPflix+ is a high-definition movie and television series catalog and discovery platform providing verified BitTorrent metadata, magnet links, trailers, IMDb ratings, subtitles, and detailed film specifications in 720p, 1080p, and 4K Ultra HD.
 
 ## Core Services & Capabilities
 
@@ -13,15 +13,15 @@
 
 ## Canonical URLs & Structure
 
-- Official Website: https://www.moviesandseries.xyz
-- Movie Detail Route: `https://www.moviesandseries.xyz/movies/{movie-slug}` (e.g., `/movies/inception-2010`)
-- TV Series Route: `https://www.moviesandseries.xyz/series/{imdb-id}-{series-slug}` (e.g., `/series/tt0903747-breaking-bad`)
-- Sitemaps: https://www.moviesandseries.xyz/sitemap.xml
-- Full LLM Specification: https://www.moviesandseries.xyz/llms-full.txt
-- Privacy Policy: https://www.moviesandseries.xyz/privacy-policy
+- Official Website: https://spflix.net
+- Movie Detail Route: `https://spflix.net/movies/{movie-slug}` (e.g., `/movies/inception-2010`)
+- TV Series Route: `https://spflix.net/series/{imdb-id}-{series-slug}` (e.g., `/series/tt0903747-breaking-bad`)
+- Sitemaps: https://spflix.net/sitemap.xml
+- Full LLM Specification: https://spflix.net/llms-full.txt
+- Privacy Policy: https://spflix.net/privacy-policy
 
 ## Key Sections & Endpoints
 
-- [Browse Movies](https://www.moviesandseries.xyz/): Explore trending, top-rated, 4K UHD, and newly released films.
-- [TV Series Index](https://www.moviesandseries.xyz/series): Search full television seasons and individual episode torrents.
+- [Browse Movies](https://spflix.net/): Explore trending, top-rated, 4K UHD, and newly released films.
+- [TV Series Index](https://spflix.net/series): Search full television seasons and individual episode torrents.
 - [Contact & Curator](mailto:prospersasuu808@gmail.com): Curator Sasuu (prospersasuu808@gmail.com).

@@ -27,7 +27,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-bold" style={{ color: 'var(--cv-success-soft-fg)' }}>App Installed</div>
-            <div className="text-[10px] cv-text-subtle">Standalone CineVault Active</div>
+            <div className="text-[10px] cv-text-subtle">Standalone SPflix+ Active</div>
           </div>
         </div>
       );
@@ -47,8 +47,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               setShowGenericGuide(true);
               onAfterClick?.();
             }}
-            aria-label="Install CineVault App"
-            title="Install CineVault as desktop application"
+            aria-label="Install SPflix+ App"
+            title="Install SPflix+ as desktop application"
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-left cv-text-secondary hover:text-[var(--cv-text)] hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer group"
           >
             <div className="cv-nav-soft-active w-7 h-7 rounded-lg flex items-center justify-center transition-colors shrink-0">
@@ -66,7 +66,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               style={{ backgroundColor: 'var(--cv-modal-backdrop)' }}
               role="dialog"
               aria-modal="true"
-              aria-label="Install CineVault"
+              aria-label="Install SPflix+"
             >
               <div className="modal-dialog-surface relative w-full max-w-sm rounded-2xl cv-surface-elevated border p-6 space-y-4">
                 <button
@@ -82,12 +82,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                     CV
                   </div>
                   <div>
-                    <h3 className="text-base font-bold cv-text">Install CineVault</h3>
+                    <h3 className="text-base font-bold cv-text">Install SPflix+</h3>
                     <p className="text-xs cv-text-muted">Run as standalone application</p>
                   </div>
                 </div>
                 <p className="text-xs cv-text-secondary leading-relaxed">
-                  To install CineVault directly on your device, look for the <strong className="cv-text">Install</strong> icon in your browser URL address bar, or open your browser menu and choose <strong className="cv-text">Install CineVault</strong> or <strong className="cv-text">Add to Home Screen</strong>.
+                  To install SPflix+ directly on your device, look for the <strong className="cv-text">Install</strong> icon in your browser URL address bar, or open your browser menu and choose <strong className="cv-text">Install SPflix+</strong> or <strong className="cv-text">Add to Home Screen</strong>.
                 </p>
                 <button
                   type="button"
@@ -121,8 +121,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           id="pwa-install-btn"
           type="button"
           onClick={handleInstallClick}
-          aria-label="Install CineVault App"
-          title="Install CineVault as a desktop or mobile application"
+          aria-label="Install SPflix+ App"
+          title="Install SPflix+ as a desktop or mobile application"
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-left cv-text-secondary hover:text-[var(--cv-text)] hover:bg-[var(--cv-surface-muted)] transition-colors cursor-pointer group"
         >
           <div className="cv-nav-soft-active w-7 h-7 rounded-lg flex items-center justify-center transition-colors shrink-0">
@@ -141,7 +141,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             style={{ backgroundColor: 'var(--cv-modal-backdrop)' }}
             role="dialog"
             aria-modal="true"
-            aria-label="Install CineVault"
+            aria-label="Install SPflix+"
           >
             <div className="modal-dialog-surface relative w-full max-w-sm rounded-2xl cv-surface-elevated border p-6 space-y-4">
               <button
@@ -158,7 +158,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   CV
                 </div>
                 <div>
-                  <h3 className="text-base font-bold cv-text">Install CineVault</h3>
+                  <h3 className="text-base font-bold cv-text">Install SPflix+</h3>
                   <p className="text-xs cv-text-muted">Add to iPhone or iPad Home Screen</p>
                 </div>
               </div>
@@ -198,8 +198,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         id="pwa-install-btn"
         type="button"
         onClick={handleInstallClick}
-        aria-label="Install CineVault App"
-        title="Install CineVault as a desktop or mobile application"
+        aria-label="Install SPflix+ App"
+        title="Install SPflix+ as a desktop or mobile application"
         className={
           className ||
           (variant === 'drawer'
@@ -218,7 +218,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           style={{ backgroundColor: 'var(--cv-modal-backdrop)' }}
           role="dialog"
           aria-modal="true"
-          aria-label="Install CineVault"
+          aria-label="Install SPflix+"
         >
           <div className="modal-dialog-surface relative w-full max-w-sm rounded-2xl cv-surface-elevated border p-6 space-y-4">
             <button
@@ -235,7 +235,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 CV
               </div>
               <div>
-                <h3 className="text-base font-bold cv-text">Install CineVault</h3>
+                <h3 className="text-base font-bold cv-text">Install SPflix+</h3>
                 <p className="text-xs cv-text-muted">Add to iPhone or iPad Home Screen</p>
               </div>
             </div>

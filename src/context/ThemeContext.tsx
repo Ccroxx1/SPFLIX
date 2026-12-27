@@ -17,28 +17,28 @@ export const COLOR_MODES: {
   dotColor: string;
 }[] = [
   {
+    id: 'blue-black',
+    name: 'Midnight Navy',
+    tagline: 'SPflix+ Signature Cinematic Navy',
+    accentHex: '#E6B83F',
+    bgHex: '#101827',
+    dotColor: 'bg-[#101827] border border-[#E6B83F]'
+  },
+  {
     id: 'black',
-    name: 'Black',
-    tagline: 'Signature OLED Cinema Black',
-    accentHex: '#E50914',
-    bgHex: '#050505',
-    dotColor: 'bg-[#050505] border border-white/50'
+    name: 'OLED Dark',
+    tagline: 'Deep Cinema Black & Gold',
+    accentHex: '#E6B83F',
+    bgHex: '#0A0F1A',
+    dotColor: 'bg-[#0A0F1A] border border-white/50'
   },
   {
     id: 'white',
-    name: 'White',
-    tagline: 'Clean Slate & Deep Rose',
-    accentHex: '#E11D48',
-    bgHex: '#F8FAFC',
+    name: 'Light',
+    tagline: 'Crisp Daylight & Deep Blue',
+    accentHex: '#243B63',
+    bgHex: '#F4F6F9',
     dotColor: 'bg-white border border-slate-400 shadow-xs'
-  },
-  {
-    id: 'blue-black',
-    name: 'Blue-Black',
-    tagline: 'Midnight Navy & Electric Blue',
-    accentHex: '#38BDF8',
-    bgHex: '#060B17',
-    dotColor: 'bg-[#060B17] border border-sky-400'
   }
 ];
 
@@ -52,7 +52,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // ignore
     }
-    return 'black';
+    return 'blue-black';
   });
 
   const setColorMode = (mode: ColorMode) => {
@@ -86,11 +86,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
         if (colorMode === 'white') {
-          metaThemeColor.setAttribute('content', '#F8FAFC');
+          metaThemeColor.setAttribute('content', '#F4F6F9');
         } else if (colorMode === 'blue-black') {
-          metaThemeColor.setAttribute('content', '#060B17');
+          metaThemeColor.setAttribute('content', '#101827');
         } else {
-          metaThemeColor.setAttribute('content', '#050505');
+          metaThemeColor.setAttribute('content', '#0A0F1A');
         }
       }
     });

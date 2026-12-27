@@ -1,9 +1,9 @@
 import { Movie } from '../types';
 
-export const SITE_BASE_URL = 'https://www.moviesandseries.xyz';
-export const SITE_NAME = 'CineVault By Sasuu';
-export const DEFAULT_DESCRIPTION = 'Explore, search, and download high-quality curated films with rich metadata, trailers, IMDb ratings, torrents, and magnet links.';
-export const DEFAULT_TITLE = 'CineVault By Sasuu — HD Movie Library & Downloads';
+export const SITE_BASE_URL = 'https://spflix.net';
+export const SITE_NAME = 'SPflix+';
+export const DEFAULT_DESCRIPTION = 'Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+.';
+export const DEFAULT_TITLE = 'SPflix+ — Every story has a place.';
 
 /**
  * Standardize text into URL-friendly slug
@@ -152,7 +152,7 @@ export function updateDocumentSeo(options: SeoMetaOptions): void {
 
   // Twitter Card Meta Tags
   setMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
-  setMetaTag('meta[name="twitter:site"]', 'name', 'twitter:site', '@CineVault');
+  setMetaTag('meta[name="twitter:site"]', 'name', 'twitter:site', '@SPflixPlus');
   setMetaTag('meta[name="twitter:creator"]', 'name', 'twitter:creator', '@Sasuu');
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
   setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
@@ -185,7 +185,7 @@ export function updateDocumentSeo(options: SeoMetaOptions): void {
     '@id': `${SITE_BASE_URL}/#website`,
     'url': SITE_BASE_URL,
     'name': SITE_NAME,
-    'alternateName': 'CineVault',
+    'alternateName': 'Sasuu Prosper Flix Plus',
     'description': DEFAULT_DESCRIPTION,
     'potentialAction': {
       '@type': 'SearchAction',
@@ -199,16 +199,14 @@ export function updateDocumentSeo(options: SeoMetaOptions): void {
     '@type': 'Organization',
     '@id': `${SITE_BASE_URL}/#organization`,
     'name': SITE_NAME,
+    'alternateName': 'Sasuu Prosper Flix Plus',
     'url': SITE_BASE_URL,
     'logo': {
       '@type': 'ImageObject',
       'url': `${SITE_BASE_URL}/favicon-192.png`,
       'width': '192',
       'height': '192'
-    },
-    'sameAs': [
-      'https://twitter.com/CineVault'
-    ]
+    }
   });
 
   // Breadcrumbs

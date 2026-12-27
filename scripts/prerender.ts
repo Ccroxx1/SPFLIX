@@ -20,7 +20,7 @@ const MIRRORS = [
 ];
 
 const FETCH_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (compatible; CineVaultPrerender/1.0; +https://www.moviesandseries.xyz)',
+  'User-Agent': 'Mozilla/5.0 (compatible; SPflixPlusPrerender/1.0; +https://spflix.net)',
   'Accept': 'application/json, text/plain, */*'
 };
 
@@ -78,7 +78,7 @@ async function fetchQuickSeries(): Promise<any[]> {
 }
 
 async function main() {
-  console.log('Starting CineVault Safe Homepage & Series Hub Prerendering...');
+  console.log('Starting SPflix+ Safe Homepage & Series Hub Prerendering...');
   const distDir = path.resolve(__dirname, '../dist');
   const indexHtmlPath = path.join(distDir, 'index.html');
   if (!fs.existsSync(indexHtmlPath)) {

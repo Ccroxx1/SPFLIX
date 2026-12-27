@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-export const INDEXNOW_HOST = 'www.moviesandseries.xyz';
+export const INDEXNOW_HOST = 'spflix.net';
 export const DEFAULT_INDEXNOW_KEY = '270e74e5dd8240a79bcaaaae8ca88614';
 export const LEGACY_INDEXNOW_KEY = 'e35378d088b04d1694d7df64ce04a4dc';
 
@@ -142,7 +142,7 @@ export async function submitUrlsToIndexNow(
           method: 'POST',
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'User-Agent': `Mozilla/5.0 (compatible; CineVault/1.0; +https://${INDEXNOW_HOST})`
+            'User-Agent': `Mozilla/5.0 (compatible; SPflix+/1.0; +https://${INDEXNOW_HOST})`
           },
           body: JSON.stringify(payload),
           signal: AbortSignal.timeout(15000)

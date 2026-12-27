@@ -361,9 +361,9 @@ export const MovieDetailsModal: React.FC<MovieDetailsModalProps> = ({
                     type="button"
                     onClick={() => onAskCineBot(`Recommend 3 films that share a similar mood, tension, or cinematic style with "${movie.title}" (${movie.year})`)}
                     className="flex items-center text-xs font-bold cv-nav-soft-active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full transition-all cursor-pointer shadow-sm"
-                    title="Ask CineBot AI for movies like this"
+                    title="Ask SP+ for movies like this"
                   >
-                    <span>Ask CineBot AI</span>
+                    <span>Ask SP+</span>
                   </button>
                 )}
               </div>

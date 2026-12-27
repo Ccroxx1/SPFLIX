@@ -101,7 +101,7 @@ if (typeof window !== 'undefined') {
 
   // Outdated chunk recovery and automatic reload
   window.addEventListener('vite:preloadError', () => {
-    console.warn('[CineVault] New deployment detected or dynamic chunk load error. Refreshing to load latest version...');
+    console.warn('[SPflix+] New deployment detected or dynamic chunk load error. Refreshing to load latest version...');
     try {
       const lastReload = sessionStorage.getItem('cinevault_chunk_reload');
       const now = Date.now();
@@ -120,11 +120,11 @@ if (typeof window !== 'undefined') {
       .then(({ registerSW }) => {
         const updateSW = registerSW({
           onNeedRefresh() {
-            console.info('[CineVault PWA] New version detected, updating service worker...');
+            console.info('[SPflix+ PWA] New version detected, updating service worker...');
             updateSW(true);
           },
           onOfflineReady() {
-            console.info('[CineVault PWA] Offline cache initialized');
+            console.info('[SPflix+ PWA] Offline cache initialized');
           },
         });
 
@@ -134,7 +134,7 @@ if (typeof window !== 'undefined') {
         }, 60 * 60 * 1000);
       })
       .catch((err) => {
-        console.debug('[CineVault PWA] Service worker registration note:', err);
+        console.debug('[SPflix+ PWA] Service worker registration note:', err);
       });
   }
 }

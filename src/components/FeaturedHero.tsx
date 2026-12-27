@@ -2,11 +2,15 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { Movie, buildMagnetLink } from '../types';
 import { getMoviePath } from '../utils/seo';
 import { handleBrandedMagnetDownload } from '../utils/downloadPack';
-import { getBackdropCandidates, CINEVAULT_BACKDROP_FALLBACK } from '../utils/imageFallback';
+import {
+  getBackdropCandidates,
+  getPosterCandidates,
+  CINEVAULT_BACKDROP_FALLBACK,
+  CINEVAULT_POSTER_FALLBACK
+} from '../utils/imageFallback';
 import { BookmarkPlusIcon, BookmarkIcon, PlayIcon, CopyIcon } from './ActionIcons';
-import { ChevronLeft, ChevronRight, Shuffle, Sparkles, Flame, Star, Rocket, Clapperboard, Film, Check, Download, Disc } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Shuffle, Check, Download, Pause, Play, Film } from 'lucide-react';
 import { getGenreHeroConfig, getHeroMoviesForGenre } from '../data/genreBanners';
-import { GENRES } from '../services/movieApi';
 
 interface FeaturedHeroProps {
   movies: Movie[];
@@ -26,18 +30,16 @@ type CurationMode = 'all' | 'trending' | 'topRated' | 'scifi' | 'action';
 interface CurationOption {
   id: CurationMode;
   label: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
 }
 
 const CURATION_OPTIONS: CurationOption[] = [
-  { id: 'all', label: 'Fresh Mix', icon: Sparkles },
-  { id: 'trending', label: 'Trending Hits', icon: Flame },
-  { id: 'topRated', label: '8.0+ Masterpieces', icon: Star },
-  { id: 'scifi', label: 'Sci-Fi & Fantasy', icon: Rocket },
-  { id: 'action', label: 'Action & Thrillers', icon: Clapperboard }
+  { id: 'all', label: 'Featured' },
+  { id: 'trending', label: 'Trending' },
+  { id: 'topRated', label: 'Top Rated' },
+  { id: 'scifi', label: 'Sci-Fi' },
+  { id: 'action', label: 'Action' }
 ];
 
-// Curated top genres to display in hero quick-switcher
 const HERO_FEATURED_GENRES = [
   'All',
   'Action',
@@ -54,6 +56,8 @@ const HERO_FEATURED_GENRES = [
   'Romance'
 ];
 
+const SLIDE_DURATION_MS = 12000;
+
 function shuffleArray<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -62,6 +66,62 @@ function shuffleArray<T>(arr: T[]): T[] {
   }
   return copy;
 }
+
+function formatRuntime(minutes?: number): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function formatSlideNumber(num: number): string {
+  return String(num).padStart(2, '0');
+}
+
+interface UpNextPosterProps {
+  movie: Movie;
+}
+
+const UpNextPoster: React.FC<UpNextPosterProps> = ({ movie }) => {
+  const candidates = useMemo(() => getPosterCandidates(movie, 'medium'), [movie]);
+  const [idx, setIdx] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setIdx(0);
+    setFailed(false);
+  }, [movie.id]);
+
+  const src = candidates[idx] || CINEVAULT_POSTER_FALLBACK;
+
+  if (failed) {
+    return (
+      <div className="w-11 h-[62px] rounded-md bg-white/10 border border-white/10 flex items-center justify-center shrink-0">
+        <Film size={15} className="text-neutral-400" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={movie.title}
+      width="44"
+      height="62"
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (idx + 1 < candidates.length) {
+          setIdx((prev) => prev + 1);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className="w-11 h-[62px] object-cover rounded-md bg-neutral-900 shrink-0"
+    />
+  );
+};
 
 export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
   movies,
@@ -78,27 +138,54 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
   const [curationMode, setCurationMode] = useState<CurationMode>('all');
   const [activeQueue, setActiveQueue] = useState<Movie[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [selectedTorrentIdx, setSelectedTorrentIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
-  const [slideKey, setSlideKey] = useState(0);
+  const [progressCycleKey, setProgressCycleKey] = useState(0);
   const [backdropIndex, setBackdropIndex] = useState(0);
-  const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
+  const [prevBackdropSrc, setPrevBackdropSrc] = useState<string | null>(null);
+  const [isBackdropLoaded, setIsBackdropLoaded] = useState(true);
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
   const touchStartXRef = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const remainingMsRef = useRef<number>(SLIDE_DURATION_MS);
+  const startedAtRef = useRef<number>(Date.now());
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeBackdropRef = useRef<string | null>(null);
+  const backdropImgRef = useRef<HTMLImageElement | null>(null);
 
   const activeGenre = selectedGenre || 'All';
   const isSpecificGenre = activeGenre.toLowerCase() !== 'all';
   const genreConfig = useMemo(() => getGenreHeroConfig(activeGenre), [activeGenre]);
+  const siblingGenres = useMemo(
+    () =>
+      HERO_FEATURED_GENRES.filter((g) => g !== 'All' && g.toLowerCase() !== activeGenre.toLowerCase()).slice(0, 4),
+    [activeGenre]
+  );
   const lastSelectionKeyRef = useRef<string>(`${activeGenre}::${curationMode}`);
 
-  // Dynamically populate active queue whenever selectedGenre, movies, genreMovies, or curationMode changes
+  // Respect user reduced-motion preference
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  const isPaused = isHovered || isManuallyPaused || prefersReducedMotion;
+
+  // Populate active spotlight queue whenever genre, curation, or catalog changes
   useEffect(() => {
     let pool: Movie[] = [];
 
     if (isSpecificGenre) {
-      // User has explicitly chosen a genre in browse mode
       pool = getHeroMoviesForGenre(activeGenre, genreMovies, movies);
     } else {
-      // "All" genres mode: respect curationMode tab if user clicked one
       const basePool = movies.length > 0 ? movies : genreMovies;
       if (curationMode === 'trending') {
         pool = [...basePool].sort((a, b) => (b.download_count || 0) - (a.download_count || 0));
@@ -131,11 +218,10 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
     lastSelectionKeyRef.current = selectionKey;
 
     setActiveQueue((prevQueue) => {
-      // If user didn't switch genre/curation and we already rendered slide 0, keep the active slide 0
-      // pinned in place so its LCP image load is never aborted by background API hydration.
+      // Pin active slide 0 during background hydration so the LCP image isn't aborted
       if (!selectionChanged && prevQueue.length > 0 && currentIndex === 0) {
         const pinnedSlide = prevQueue[0];
-        const remainingLive = shuffleArray(pool.filter((m) => m.id !== pinnedSlide.id));
+        const remainingLive = pool.filter((m) => m.id !== pinnedSlide.id);
         return [pinnedSlide, ...remainingLive];
       }
 
@@ -150,97 +236,166 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
     if (selectionChanged) {
       setCurrentIndex(0);
       setBackdropIndex(0);
-      setSlideKey((k) => k + 1);
+      setSelectedTorrentIdx(0);
+      remainingMsRef.current = SLIDE_DURATION_MS;
+      setProgressCycleKey((k) => k + 1);
     }
   }, [activeGenre, isSpecificGenre, movies, genreMovies, curationMode]);
 
   const totalSlides = activeQueue.length;
+  const currentMovie = activeQueue[currentIndex] || movies[0];
 
-  // Handle advancing to next slide with infinite non-repeating cycle
+  const backdropCandidates = useMemo(
+    () => (currentMovie ? getBackdropCandidates(currentMovie) : [CINEVAULT_BACKDROP_FALLBACK]),
+    [currentMovie]
+  );
+  const currentBackdropSrc = backdropCandidates[backdropIndex] || CINEVAULT_BACKDROP_FALLBACK;
+
+  // Crossfade transition between previous and incoming backdrop without unmounting container
+  useEffect(() => {
+    if (activeBackdropRef.current && activeBackdropRef.current !== currentBackdropSrc) {
+      setPrevBackdropSrc(activeBackdropRef.current);
+      const isAlreadyLoaded = Boolean(
+        backdropImgRef.current?.complete && backdropImgRef.current?.naturalWidth > 0
+      );
+      setIsBackdropLoaded(isAlreadyLoaded);
+    }
+    activeBackdropRef.current = currentBackdropSrc;
+  }, [currentBackdropSrc]);
+
+  const goToSlide = useCallback(
+    (nextIdx: number) => {
+      if (totalSlides <= 1) return;
+      const normalized = ((nextIdx % totalSlides) + totalSlides) % totalSlides;
+      if (normalized === currentIndex) return;
+      setCurrentIndex(normalized);
+      setBackdropIndex(0);
+      setSelectedTorrentIdx(0);
+      remainingMsRef.current = SLIDE_DURATION_MS;
+      startedAtRef.current = Date.now();
+      setProgressCycleKey((k) => k + 1);
+    },
+    [totalSlides, currentIndex]
+  );
+
   const handleNext = useCallback(() => {
     if (totalSlides <= 1) return;
+    if (currentIndex >= totalSlides - 1) {
+      setActiveQueue((current) => {
+        const reshuffled = shuffleArray(current);
+        if (reshuffled[0]?.id === current[currentIndex]?.id && reshuffled.length > 1) {
+          [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
+        }
+        return reshuffled;
+      });
+      setCurrentIndex(0);
+      setBackdropIndex(0);
+      setSelectedTorrentIdx(0);
+      remainingMsRef.current = SLIDE_DURATION_MS;
+      startedAtRef.current = Date.now();
+      setProgressCycleKey((k) => k + 1);
+      return;
+    }
+    goToSlide(currentIndex + 1);
+  }, [totalSlides, currentIndex, goToSlide]);
 
-    setCurrentIndex((prev) => {
-      if (prev >= totalSlides - 1) {
-        setActiveQueue((current) => {
-          const reshuffled = shuffleArray(current);
-          if (reshuffled[0]?.id === current[prev]?.id && reshuffled.length > 1) {
-            [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
-          }
-          return reshuffled;
-        });
-        return 0;
-      }
-      return prev + 1;
-    });
-
-    setSlideKey((k) => k + 1);
-  }, [totalSlides]);
-
-  // Handle previous slide
   const handlePrev = useCallback(() => {
     if (totalSlides <= 1) return;
-    setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
-    setSlideKey((k) => k + 1);
-  }, [totalSlides]);
+    goToSlide(currentIndex - 1);
+  }, [totalSlides, currentIndex, goToSlide]);
 
-  // Manual shuffle & refresh action
+  const showFeedback = useCallback((msg: string) => {
+    setFeedbackMessage(msg);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => setFeedbackMessage(null), 2200);
+  }, []);
+
   const handleShuffle = useCallback(() => {
     if (activeQueue.length === 0) return;
     const freshShuffled = shuffleArray(activeQueue);
+    if (freshShuffled[0]?.id === currentMovie?.id && freshShuffled.length > 1) {
+      [freshShuffled[0], freshShuffled[1]] = [freshShuffled[1], freshShuffled[0]];
+    }
     setActiveQueue(freshShuffled);
     setCurrentIndex(0);
-    setSlideKey((k) => k + 1);
-    setFeedbackToast(`Shuffled ${isSpecificGenre ? activeGenre : 'blockbuster'} picks`);
-    setTimeout(() => setFeedbackToast(null), 2500);
-
-    if (onRefreshHero) {
-      onRefreshHero();
-    }
-  }, [activeQueue, isSpecificGenre, activeGenre, onRefreshHero]);
-
-  // Reset backdrop fallback counter when movie changes
-  useEffect(() => {
     setBackdropIndex(0);
-  }, [currentIndex]);
+    setSelectedTorrentIdx(0);
+    remainingMsRef.current = SLIDE_DURATION_MS;
+    startedAtRef.current = Date.now();
+    setProgressCycleKey((k) => k + 1);
+    showFeedback(`Shuffled ${isSpecificGenre ? activeGenre : 'spotlight'} queue`);
+    onRefreshHero?.();
+  }, [activeQueue, currentMovie?.id, isSpecificGenre, activeGenre, showFeedback, onRefreshHero]);
 
-  // Preload next slide backdrop during idle time to avoid competing with LCP image
+  // True pause/resume autoplay timer that preserves remaining duration
   useEffect(() => {
     if (totalSlides <= 1) return;
-    const nextIdx = (currentIndex + 1) % totalSlides;
-    const nextMovie = activeQueue[nextIdx];
+    if (isPaused) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        const elapsed = Date.now() - startedAtRef.current;
+        remainingMsRef.current = Math.max(400, remainingMsRef.current - elapsed);
+      }
+      return;
+    }
+
+    startedAtRef.current = Date.now();
+    timerRef.current = setTimeout(() => {
+      handleNext();
+    }, remainingMsRef.current);
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [isPaused, totalSlides, handleNext, progressCycleKey]);
+
+  // Preload next slide backdrop on idle (respecting data-saver mode)
+  useEffect(() => {
+    if (totalSlides <= 1 || typeof window === 'undefined') return;
+    const navConn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (navConn?.saveData) return;
+
+    const nextMovie = activeQueue[(currentIndex + 1) % totalSlides];
     if (!nextMovie) return;
 
-    const preloadNext = () => {
-      const nextCandidates = getBackdropCandidates(nextMovie);
-      if (nextCandidates[0] && !nextCandidates[0].startsWith('data:')) {
+    const preload = () => {
+      const nextUrl = getBackdropCandidates(nextMovie)[0];
+      if (nextUrl && !nextUrl.startsWith('data:')) {
         const img = new Image();
         img.referrerPolicy = 'no-referrer';
-        img.src = nextCandidates[0];
+        img.src = nextUrl;
       }
     };
 
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const idleId = (window as any).requestIdleCallback(preloadNext, { timeout: 1500 });
-      return () => (window as any).cancelIdleCallback?.(idleId);
+    if ('requestIdleCallback' in window) {
+      const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(preload, { timeout: 1800 });
+      return () => (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
     }
-    const timer = setTimeout(preloadNext, 500);
-    return () => clearTimeout(timer);
+    const t = setTimeout(preload, 800);
+    return () => clearTimeout(t);
   }, [currentIndex, activeQueue, totalSlides]);
 
-  // Autoplay with 12-second pacing to allow comfortable reading
+  // Cleanup feedback timer on unmount
   useEffect(() => {
-    if (isPaused || totalSlides <= 1) return;
-    const interval = setInterval(() => {
-      handleNext();
-    }, 12000);
-    return () => clearInterval(interval);
-  }, [isPaused, totalSlides, handleNext, currentIndex]);
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
       if (e.key === 'ArrowRight') handleNext();
       else if (e.key === 'ArrowLeft') handlePrev();
     };
@@ -248,31 +403,32 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleNext, handlePrev]);
 
-  // Touch swipe support for responsive mobile experience
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartXRef.current === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartXRef.current - touchEndX;
+    const diff = touchStartXRef.current - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 45) {
-      if (diff > 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
+      if (diff > 0) handleNext();
+      else handlePrev();
     }
     touchStartXRef.current = null;
   };
 
-  const currentMovie = activeQueue[currentIndex] || movies[0];
   if (!currentMovie) return null;
 
-  const primaryTorrent = currentMovie.torrents?.[0];
-  const backdropCandidates = getBackdropCandidates(currentMovie);
-  const currentBackdropSrc = backdropCandidates[backdropIndex] || CINEVAULT_BACKDROP_FALLBACK;
+  const torrents = currentMovie.torrents || [];
+  const activeTorrent = torrents[selectedTorrentIdx] || torrents[0] || null;
+  const runtimeLabel = formatRuntime(currentMovie.runtime);
+  const upNextItems =
+    totalSlides > 1
+      ? Array.from({ length: Math.min(3, totalSlides - 1) }, (_, offset) => {
+          const targetIdx = (currentIndex + offset + 1) % totalSlides;
+          return { movie: activeQueue[targetIdx], index: targetIdx };
+        })
+      : [];
 
   const handleBackdropError = () => {
     if (backdropIndex + 1 < backdropCandidates.length) {
@@ -280,231 +436,184 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
     }
   };
 
-  const togglePlayPause = () => setIsPaused((prev) => !prev);
-
   const handleCopyMagnet = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (primaryTorrent) {
-      const magnetUrl = buildMagnetLink(primaryTorrent.hash, currentMovie.title_long || currentMovie.title);
-      onCopyMagnet(magnetUrl, `${currentMovie.title} (${primaryTorrent.quality})`);
-      setCopiedHash(primaryTorrent.hash);
-      setTimeout(() => setCopiedHash(null), 2000);
-    }
+    if (!activeTorrent) return;
+    const magnetUrl = buildMagnetLink(activeTorrent.hash, currentMovie.title_long || currentMovie.title);
+    onCopyMagnet(magnetUrl, `${currentMovie.title} (${activeTorrent.quality})`);
+    setCopiedHash(activeTorrent.hash);
+    setTimeout(() => setCopiedHash(null), 2000);
   };
 
-  const handleGenreTabClick = (genre: string) => {
-    if (onSelectGenre) {
-      onSelectGenre(genre);
-    }
+  const handleGenreClick = (genre: string) => {
+    onSelectGenre?.(genre);
   };
+
+  const showSegmentedBar = totalSlides > 1 && totalSlides <= 12;
 
   return (
     <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`hero-cinema-container relative w-full rounded-3xl overflow-hidden border ${genreConfig.themeColor.border} shadow-2xl h-[520px] sm:h-[540px] md:h-[580px] lg:h-[620px] flex flex-col justify-between group transition-colors select-none mb-8 [contain:layout_style]`}
-      aria-label={`${isSpecificGenre ? activeGenre : 'Featured'} Movies Slideshow`}
+      className="hero-cinema-container relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl min-h-[420px] sm:min-h-[490px] lg:min-h-[540px] flex flex-col justify-between group select-none mb-6 sm:mb-8 [contain:layout_style]"
+      aria-label={`${isSpecificGenre ? activeGenre : 'Featured'} Movies Spotlight`}
+      aria-roledescription="carousel"
     >
-      {/* Edge-to-Edge Cinematic Slide Artwork with dynamic background image */}
-      <div
-        key={`hero-slide-${activeGenre}-${currentMovie.id}-${slideKey}-${backdropIndex}`}
-        className={`absolute inset-0 z-0 overflow-hidden ${slideKey > 0 ? 'animate-heroFadeIn' : ''}`}
-      >
+      {/* Dual-Layer GPU Crossfade Backdrop */}
+      <div className="absolute inset-0 z-0 overflow-hidden bg-[#060608]">
+        {prevBackdropSrc && prevBackdropSrc !== currentBackdropSrc && (
+          <img
+            src={prevBackdropSrc}
+            alt=""
+            aria-hidden="true"
+            width="1920"
+            height="1080"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center sm:object-[center_20%] opacity-100 pointer-events-none"
+          />
+        )}
         <img
+          ref={backdropImgRef}
+          key={`spotlight-img-${currentBackdropSrc}`}
           src={currentBackdropSrc}
-          alt={`${currentMovie.title} ${activeGenre} Cinematic Artwork`}
+          alt={`${currentMovie.title} backdrop`}
           width="1920"
           height="1080"
           loading="eager"
           fetchPriority="high"
-          decoding="sync"
+          decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setIsBackdropLoaded(true)}
           onError={handleBackdropError}
-          className="w-full h-full object-cover object-center sm:object-[center_20%] scale-100 group-hover:scale-[1.025] transition-transform duration-1000 ease-out select-none"
+          className={`absolute inset-0 w-full h-full object-cover object-center sm:object-[center_20%] transition-opacity duration-500 ease-out pointer-events-none ${
+            isBackdropLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       </div>
 
-      {/* Dark Cinematic Scrim Gradients for 100% Typography Contrast & Depth */}
+      {/* Measured Scrim Layers for Guaranteed Contrast Across Any Artwork */}
       <div className="absolute inset-0 z-10 hero-gradient-overlay-x pointer-events-none" />
       <div className="absolute inset-0 z-10 hero-gradient-overlay-y pointer-events-none" />
-      <div className="absolute top-0 inset-x-0 h-28 z-10 bg-gradient-to-b from-black/80 via-black/35 to-transparent pointer-events-none" />
 
-      {/* Interactive Edge Navigation Arrows (Desktop Hover) */}
-      {totalSlides > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={handlePrev}
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/80 hover:bg-black border border-white/20 text-white/80 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-xl hidden sm:flex items-center justify-center"
-            aria-label="Previous movie slide"
-            title="Previous movie"
+      {/* TOP BAR: Quiet Kicker & Minimal Underline Filter Tabs */}
+      <div className="relative z-20 px-4 pt-4 pb-2 sm:px-8 sm:pt-6 flex flex-wrap items-center justify-between gap-x-4 sm:gap-x-6 gap-y-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className={`text-xs font-semibold tracking-wide whitespace-nowrap ${genreConfig.themeColor.primaryText}`}
           >
-            <ChevronLeft size={22} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/80 hover:bg-black border border-white/20 text-white/80 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-xl hidden sm:flex items-center justify-center"
-            aria-label="Next movie slide"
-            title="Next movie"
-          >
-            <ChevronRight size={22} />
-          </button>
-        </>
-      )}
-
-      {/* TOP HEADER CONTROLS: Dynamic Genre Indicator, Genre Quick Switcher, and Slide Tracker */}
-      <div className="relative z-20 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          {/* Dynamic Genre Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/80 border border-white/15 text-xs font-semibold shadow-lg">
-            <span className={`font-bold uppercase tracking-wider text-[11px] ${genreConfig.themeColor.primaryText}`}>
-              {genreConfig.badgeLabel}
-            </span>
-          </div>
-
-          <div className="px-2.5 py-1.5 rounded-xl bg-black/75 border border-white/10 text-[11px] font-mono font-semibold text-neutral-300">
-            {currentIndex + 1} of {totalSlides}
-          </div>
-
-          {feedbackToast && (
-            <div className="animate-fadeIn text-[11px] font-semibold text-emerald-300 bg-emerald-950/90 border border-emerald-500/40 px-2.5 py-1 rounded-xl shadow-md">
-              {feedbackToast}
-            </div>
-          )}
-        </div>
-
-        {/* Dynamic Genre Quick-Switcher Ribbon */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-          {isSpecificGenre ? (
-            // Genre-Specific Mode: Show clear reset to "All Genres" + related genre siblings
-            <div className="flex items-center gap-1.5">
+            {genreConfig.badgeLabel}
+          </span>
+          {isSpecificGenre && (
+            <>
+              <span aria-hidden="true" className="text-white/25">·</span>
               <button
                 type="button"
-                onClick={() => handleGenreTabClick('All')}
-                className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white bg-black/60 hover:bg-black/80 border border-white/15 transition-all cursor-pointer backdrop-blur-md"
-                title="View All Genres"
+                onClick={() => handleGenreClick('All')}
+                className="text-xs font-medium text-neutral-300 hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded"
               >
-                <span>All Genres</span>
+                All genres
               </button>
-
-              {/* Show top active genre pill as selected */}
-              <div
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white ${genreConfig.themeColor.accentBg} border ${genreConfig.themeColor.border} shadow-md`}
-              >
-                <Film size={12} />
-                <span>{activeGenre}</span>
-              </div>
-
-              {/* Curated quick shortcuts to switch to another popular genre */}
-              {HERO_FEATURED_GENRES.filter((g) => g !== 'All' && g.toLowerCase() !== activeGenre.toLowerCase())
-                .slice(0, 4)
-                .map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => handleGenreTabClick(g)}
-                    className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-neutral-300 hover:text-white bg-black/50 hover:bg-black/75 border border-white/10 transition-all cursor-pointer backdrop-blur-md whitespace-nowrap"
-                  >
-                    <span>{g}</span>
-                  </button>
-                ))}
-            </div>
-          ) : (
-            // All-Genres Mode: Show curation tabs (Fresh Mix, Trending, 8.0+ Masterpieces, etc.)
-            <div className="flex items-center gap-1.5">
-              {CURATION_OPTIONS.map((opt) => {
-                const Icon = opt.icon;
-                const isActive = curationMode === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setCurationMode(opt.id)}
-                    aria-pressed={isActive}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer backdrop-blur-md shadow-sm ${
-                      isActive
-                        ? 'cv-btn-primary border border-white/25 scale-105'
-                        : 'bg-black/55 text-neutral-300 hover:text-white hover:bg-black/75 border border-white/15'
-                    }`}
-                  >
-                    <Icon size={12} className={isActive ? 'text-white' : 'text-neutral-300'} />
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            </>
           )}
-
-          <button
-            type="button"
-            onClick={handleShuffle}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition-all duration-200 cursor-pointer backdrop-blur-md shadow-md hover:scale-105 active:scale-95 ml-1 shrink-0"
-            title={`Shuffle & Load Fresh ${isSpecificGenre ? activeGenre : ''} Blockbusters`}
-            aria-label="Shuffle slideshow"
-          >
-            <Shuffle size={12} className={genreConfig.themeColor.primaryText} />
-            <span className="hidden xs:inline">Shuffle</span>
-          </button>
+          {feedbackMessage && (
+            <span className="text-xs font-medium text-emerald-300 whitespace-nowrap animate-heroFadeIn">
+              {feedbackMessage}
+            </span>
+          )}
         </div>
+
+        <nav
+          aria-label={isSpecificGenre ? 'Switch genre spotlight' : 'Spotlight curation mode'}
+          className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar max-w-full"
+        >
+          {isSpecificGenre ? (
+            <>
+              <span className="text-xs font-semibold text-white pb-1.5 border-b-2 border-rose-500 whitespace-nowrap shrink-0">
+                {activeGenre}
+              </span>
+              {siblingGenres.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => handleGenreClick(g)}
+                  className="text-xs font-medium text-neutral-300 hover:text-white pb-1.5 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm"
+                >
+                  {g}
+                </button>
+              ))}
+            </>
+          ) : (
+            CURATION_OPTIONS.map((opt) => {
+              const isActive = curationMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setCurationMode(opt.id)}
+                  aria-pressed={isActive}
+                  className={`text-xs pb-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm ${
+                    isActive
+                      ? 'font-semibold text-white border-rose-500'
+                      : 'font-medium text-neutral-300 hover:text-white border-transparent'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })
+          )}
+        </nav>
       </div>
 
-      {/* FOREGROUND HERO CONTENT: Dynamic Headline, Featured Title, Synopsis, and Actions */}
+      {/* MAIN EDITORIAL STAGE: Left Primary Story + Right Interactive Up Next Rail */}
       <div
-        key={`content-${activeGenre}-${currentMovie.id}-${slideKey}`}
-        className="relative z-20 p-5 sm:p-8 md:p-10 lg:p-12 xl:p-14 w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8 animate-heroFadeIn pb-16 sm:pb-16 md:pb-12 text-left"
+        key={`spotlight-content-${currentMovie.id}`}
+        className="relative z-20 px-4 sm:px-8 lg:px-10 pt-8 pb-5 sm:pt-14 sm:pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 lg:gap-10 animate-heroFadeIn text-left"
       >
-        {/* Left Column: Title, Headline, Synopsis, and Primary Controls */}
-        <div className="w-full max-w-2xl lg:max-w-2xl xl:max-w-3xl flex flex-col justify-end gap-3 sm:gap-4">
-          {/* Dynamic Genre Tagline / Vibe Kicker */}
+        {/* Left Column: Dominant Focal Anchor */}
+        <div className="w-full max-w-2xl flex flex-col gap-3 sm:gap-3.5 min-w-0">
           {isSpecificGenre && (
-            <div className="space-y-0.5">
-              <span className={`text-xs sm:text-sm font-bold tracking-tight ${genreConfig.themeColor.primaryText}`}>
-                {genreConfig.headline}
-              </span>
-              <p className="text-neutral-400 text-[11px] sm:text-xs font-normal line-clamp-1">
-                {genreConfig.tagline}
-              </p>
-            </div>
+            <p className={`text-xs font-medium ${genreConfig.themeColor.primaryText}`}>
+              {genreConfig.headline}
+            </p>
           )}
 
-          {/* Clean Typographic Metadata (Zero-Pill Discipline) */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-300">
-            <span className="flex items-center gap-1 text-amber-400 font-bold">
-              <span>★</span>
-              <span className="tabular-nums">IMDb {currentMovie.rating ? currentMovie.rating.toFixed(1) : '8.0'}</span>
-            </span>
-            <span aria-hidden="true" className="text-neutral-600">·</span>
-            <span className="tabular-nums font-semibold text-white">{currentMovie.year}</span>
-            {currentMovie.runtime > 0 && (
+          {/* Unboxed Metadata Line */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] font-medium text-neutral-300">
+            {currentMovie.rating > 0 && (
               <>
-                <span aria-hidden="true" className="text-neutral-600">·</span>
-                <span className="tabular-nums text-neutral-300">
-                  {Math.floor(currentMovie.runtime / 60)}h {currentMovie.runtime % 60}m
+                <span className="text-amber-400 font-semibold tabular-nums">
+                  ★ {currentMovie.rating.toFixed(1)}
                 </span>
+                <span aria-hidden="true" className="text-white/25">·</span>
               </>
             )}
-            {primaryTorrent?.quality && (
+            <span className="text-white font-semibold tabular-nums">{currentMovie.year}</span>
+            {runtimeLabel && (
               <>
-                <span aria-hidden="true" className="text-neutral-600">·</span>
-                <span className={`font-bold uppercase tracking-wider ${genreConfig.themeColor.primaryText}`}>
-                  {primaryTorrent.quality}
-                </span>
+                <span aria-hidden="true" className="text-white/25">·</span>
+                <span className="tabular-nums">{runtimeLabel}</span>
               </>
             )}
             {currentMovie.mpa_rating && (
               <>
-                <span aria-hidden="true" className="text-neutral-600">·</span>
-                <span className="text-neutral-400 text-[11px]">{currentMovie.mpa_rating}</span>
+                <span aria-hidden="true" className="text-white/25">·</span>
+                <span className="text-neutral-400">{currentMovie.mpa_rating}</span>
+              </>
+            )}
+            {activeTorrent?.quality && (
+              <>
+                <span aria-hidden="true" className="text-white/25">·</span>
+                <span className="text-white font-semibold tabular-nums">{activeTorrent.quality}</span>
               </>
             )}
           </div>
 
-          {/* Dynamic Featured Title */}
-          <h2 className="font-display font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-white tracking-tight leading-[1.08] drop-shadow-md">
+          {/* Display Title */}
+          <h2 className="font-display font-bold text-2xl sm:text-4xl lg:text-[3.25rem] text-white tracking-tight leading-[1.08] [text-wrap:balance]">
             <a
               href={getMoviePath(currentMovie)}
               onClick={(e) => {
@@ -513,259 +622,316 @@ export const FeaturedHero: React.FC<FeaturedHeroProps> = ({
                   onSelectMovie(currentMovie);
                 }
               }}
-              className={`hover:${genreConfig.themeColor.primaryText} transition-colors cursor-pointer`}
+              className="hover:text-neutral-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm"
             >
               {currentMovie.title}
             </a>
           </h2>
 
-          {/* Clean Genre Tags with interactive click to switch genres */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            {currentMovie.genres?.map((g) => {
-              const isThisGenre = g.toLowerCase() === activeGenre.toLowerCase();
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => handleGenreTabClick(g)}
-                  className={`text-[11px] sm:text-xs font-medium px-2.5 py-0.5 rounded-md transition-colors cursor-pointer ${
-                    isThisGenre
-                      ? `${genreConfig.themeColor.accentBg} text-white font-semibold`
-                      : 'bg-white/10 text-neutral-300 hover:bg-white/20 hover:text-white'
-                  }`}
-                  title={`Filter by ${g}`}
-                >
-                  {g}
-                </button>
-              );
-            })}
-          </div>
+          {/* Unboxed Interactive Genre Line */}
+          {currentMovie.genres && currentMovie.genres.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-300">
+              {currentMovie.genres.slice(0, 4).map((g, idx) => {
+                const isThisGenre = g.toLowerCase() === activeGenre.toLowerCase();
+                return (
+                  <React.Fragment key={g}>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-white/25">·</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleGenreClick(g)}
+                      className={`hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm ${
+                        isThisGenre ? 'text-white font-semibold' : 'text-neutral-300'
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
 
-          {/* Synopsis Paragraph */}
-          <p className="text-neutral-200/90 text-xs sm:text-sm md:text-base line-clamp-3 md:line-clamp-4 leading-relaxed font-normal max-w-2xl drop-shadow-sm">
+          {/* Editorial Synopsis */}
+          <p className="text-neutral-200/90 text-sm sm:text-[15px] leading-relaxed line-clamp-2 sm:line-clamp-3 max-w-[60ch]">
             {currentMovie.description_full ||
               currentMovie.summary ||
               currentMovie.synopsis ||
-              'Explore full movie details, high-bitrate torrents, and magnet links.'}
+              'Explore full film details, trailer preview, and available downloads.'}
           </p>
 
-          {/* Primary Action Controls */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-2">
+          {/* Focused Action Controls */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => onSelectMovie(currentMovie)}
-              className="flex items-center gap-1.5 sm:gap-2 px-5 sm:px-7 py-2.5 bg-white text-black font-bold text-xs sm:text-sm rounded-full hover:bg-neutral-200 transition-all shadow-xl cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+              className="h-9 sm:h-10 px-4 sm:px-5 rounded-lg bg-white text-neutral-950 hover:bg-neutral-200 font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-white"
             >
-              <span>View Details</span>
+              View Details
             </button>
 
             {currentMovie.yt_trailer_code && (
               <button
                 type="button"
                 onClick={() => onPlayTrailer(currentMovie.yt_trailer_code, currentMovie.title)}
-                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 cv-btn-playback font-bold text-xs sm:text-sm rounded-full transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] shadow-lg"
+                className="h-9 sm:h-10 px-3.5 sm:px-4 rounded-lg cv-btn-playback font-semibold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
               >
-                <PlayIcon size={16} />
+                <PlayIcon size={15} />
                 <span>Trailer</span>
               </button>
             )}
 
-            {primaryTorrent && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleBrandedMagnetDownload(currentMovie, primaryTorrent, {
-                      onStart: () => {
-                        onCopyMagnet(
-                          buildMagnetLink(primaryTorrent.hash, currentMovie.title_long || currentMovie.title),
-                          `${currentMovie.title} (${primaryTorrent.quality}) — Starting Download`
-                        );
-                      }
-                    });
-                  }}
-                  className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 cv-btn-magnet font-bold text-xs sm:text-sm rounded-full shadow-lg transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
-                  title={`Direct Magnet Download for ${primaryTorrent.quality}`}
-                >
-                  <Download size={15} />
-                  <span>Magnet ({primaryTorrent.quality})</span>
-                </button>
+            {activeTorrent && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleBrandedMagnetDownload(currentMovie, activeTorrent, {
+                    onStart: () => {
+                      onCopyMagnet(
+                        buildMagnetLink(activeTorrent.hash, currentMovie.title_long || currentMovie.title),
+                        `${currentMovie.title} (${activeTorrent.quality})`
+                      );
+                    }
+                  });
+                }}
+                className="h-9 sm:h-10 px-3.5 sm:px-4 rounded-lg cv-btn-magnet font-semibold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                title={`Download ${activeTorrent.quality} magnet`}
+              >
+                <Download size={15} />
+                <span>Get {activeTorrent.quality}</span>
+              </button>
+            )}
 
-                <button
-                  type="button"
-                  onClick={handleCopyMagnet}
-                  className={`p-2.5 sm:p-3 rounded-full border backdrop-blur-md transition-all cursor-pointer shadow-lg ${
-                    copiedHash === primaryTorrent.hash
-                      ? 'cv-btn-magnet border-emerald-400 scale-105'
-                      : 'bg-black/60 hover:bg-black/80 text-neutral-200 hover:text-white border-white/20'
-                  }`}
-                  title={copiedHash === primaryTorrent.hash ? 'Copied Magnet URI!' : 'Copy Magnet URI'}
-                  aria-label="Copy Magnet URI"
-                >
-                  {copiedHash === primaryTorrent.hash ? <Check size={16} /> : <CopyIcon size={16} />}
-                </button>
-              </>
+            {activeTorrent && (
+              <button
+                type="button"
+                onClick={handleCopyMagnet}
+                className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  copiedHash === activeTorrent.hash
+                    ? 'cv-btn-magnet border-emerald-400'
+                    : 'bg-black/45 hover:bg-black/70 text-neutral-200 hover:text-white border-white/20'
+                }`}
+                title={copiedHash === activeTorrent.hash ? 'Copied magnet link' : 'Copy magnet link'}
+                aria-label="Copy magnet link"
+              >
+                {copiedHash === activeTorrent.hash ? <Check size={15} /> : <CopyIcon size={15} />}
+              </button>
             )}
 
             <button
               type="button"
               onClick={() => onToggleWatchlist(currentMovie)}
-              className={`p-2.5 sm:p-3 rounded-full border transition-all cursor-pointer backdrop-blur-md shadow-lg ${
+              className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 isWatchlisted(currentMovie.id)
                   ? 'cv-btn-primary border-white/25'
-                  : 'bg-black/60 text-neutral-200 hover:text-white border-white/20 hover:bg-black/80'
+                  : 'bg-black/45 hover:bg-black/70 text-neutral-200 hover:text-white border-white/20'
               }`}
               title={isWatchlisted(currentMovie.id) ? 'Remove from Watchlist' : 'Add to Watchlist'}
               aria-label={isWatchlisted(currentMovie.id) ? 'Remove from Watchlist' : 'Add to Watchlist'}
             >
-              {isWatchlisted(currentMovie.id) ? <BookmarkIcon size={17} /> : <BookmarkPlusIcon size={17} />}
+              {isWatchlisted(currentMovie.id) ? <BookmarkIcon size={15} /> : <BookmarkPlusIcon size={15} />}
             </button>
           </div>
-        </div>
 
-        {/* Right Column: Floating Glass Cinema Quick-Specs Card (Desktop & Widescreen) */}
-        <div className="hidden lg:flex flex-col gap-3.5 p-4 xl:p-5 rounded-2xl bg-black/70 backdrop-blur-xl border border-white/15 w-72 xl:w-80 shadow-2xl shrink-0 self-end mb-6 z-20 text-left">
-          <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs">
-            <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5 text-[11px]">
-              <Disc className="w-3.5 h-3.5" style={{ color: 'var(--cv-accent-text)' }} />
-              <span>Cinema Quick Specs</span>
-            </span>
-            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-white border border-white/20 font-bold">
-              {primaryTorrent?.quality || '1080p'}
-            </span>
-          </div>
-
-          {/* Quick Specs Grid */}
-          <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="p-2 rounded-xl bg-white/[0.04] border border-white/5 space-y-0.5">
-              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">IMDb Score</span>
-              <div className="flex items-center gap-1 text-amber-400 font-extrabold text-xs">
-                <span>★</span>
-                <span>{currentMovie.rating ? currentMovie.rating.toFixed(1) : '8.0'}/10</span>
+          {/* Inline Real Quality Switcher (only when multiple encodes exist) */}
+          {torrents.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-neutral-300">
+              <div className="flex items-center gap-2">
+                {torrents.slice(0, 4).map((t, idx) => {
+                  const selected = idx === selectedTorrentIdx;
+                  return (
+                    <button
+                      key={`${t.hash || t.quality}-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedTorrentIdx(idx)}
+                      aria-pressed={selected}
+                      className={`pb-0.5 border-b transition-colors cursor-pointer tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm ${
+                        selected
+                          ? 'text-white font-semibold border-white'
+                          : 'text-neutral-400 hover:text-white border-transparent'
+                      }`}
+                    >
+                      {t.quality}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-
-            <div className="p-2 rounded-xl bg-white/[0.04] border border-white/5 space-y-0.5">
-              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">Active Swarm</span>
-              <div className="flex items-center gap-1 text-emerald-400 font-bold text-xs">
-                <Flame className="w-3 h-3 text-emerald-400" />
-                <span>{primaryTorrent?.seeds ? primaryTorrent.seeds.toLocaleString() : '3,200'} seeds</span>
-              </div>
-            </div>
-
-            <div className="p-2 rounded-xl bg-white/[0.04] border border-white/5 space-y-0.5">
-              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">Audio / Codec</span>
-              <span className="text-neutral-200 font-semibold block truncate">
-                {primaryTorrent?.audio_channels || '5.1'} • {primaryTorrent?.video_codec || 'x264'}
-              </span>
-            </div>
-
-            <div className="p-2 rounded-xl bg-white/[0.04] border border-white/5 space-y-0.5">
-              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">File Size</span>
-              <span className="text-neutral-200 font-semibold block truncate">
-                {primaryTorrent?.size || '1.85 GB'}
-              </span>
-            </div>
-          </div>
-
-          {/* Available Encodes */}
-          {currentMovie.torrents && currentMovie.torrents.length > 0 && (
-            <div className="space-y-1.5 pt-0.5">
-              <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Available Encodes</span>
-              <div className="flex flex-wrap gap-1.5">
-                {currentMovie.torrents.map((t, idx) => (
-                  <button
-                    key={`${t.quality}-${idx}`}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const magnetUrl = buildMagnetLink(t.hash, currentMovie.title_long || currentMovie.title);
-                      onCopyMagnet(magnetUrl, `${currentMovie.title} (${t.quality})`);
-                      setCopiedHash(t.hash);
-                      setTimeout(() => setCopiedHash(null), 2000);
-                    }}
-                    className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors cursor-pointer flex items-center gap-1 ${
-                      copiedHash === t.hash
-                        ? 'cv-btn-magnet border-emerald-400'
-                        : 'bg-white/5 text-neutral-200 hover:text-white border-white/15 hover:bg-white/15'
-                    }`}
-                    title={`Copy ${t.quality} Magnet`}
-                  >
-                    {copiedHash === t.hash ? <Check size={10} /> : <Download size={10} />}
-                    <span>{t.quality}</span>
-                  </button>
-                ))}
-              </div>
+              {activeTorrent && (activeTorrent.size || (activeTorrent.seeds ?? 0) > 0) && (
+                <>
+                  <span aria-hidden="true" className="text-white/25">·</span>
+                  <span className="text-neutral-300 tabular-nums">
+                    {[
+                      activeTorrent.size,
+                      activeTorrent.seeds ? `${activeTorrent.seeds.toLocaleString()} seeds` : null,
+                      activeTorrent.video_codec
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
+
+        {/* Right Column: Interactive Up Next Queue (Desktop Only, Real Movies) */}
+        {upNextItems.length > 0 && (
+          <aside
+            className="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 gap-2 pt-2 border-t border-white/10 lg:border-t-0 lg:pt-0"
+            aria-label="Up next in spotlight"
+          >
+            <span className="text-xs font-medium text-neutral-400 pb-1 border-b border-white/10">
+              Up Next
+            </span>
+            <div className="flex flex-col divide-y divide-white/10">
+              {upNextItems.map(({ movie, index }) => (
+                <button
+                  key={`${movie.id}-${index}`}
+                  type="button"
+                  onClick={() => goToSlide(index)}
+                  className="flex items-center gap-3 py-2.5 text-left hover:bg-white/[0.06] -mx-2 px-2 rounded-lg transition-colors cursor-pointer group/next focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                >
+                  <UpNextPoster movie={movie} />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="text-sm font-semibold text-white group-hover/next:text-rose-300 transition-colors truncate">
+                      {movie.title}
+                    </div>
+                    <div className="text-xs text-neutral-400 tabular-nums flex items-center gap-1.5">
+                      <span>{movie.year}</span>
+                      {movie.rating > 0 && (
+                        <>
+                          <span aria-hidden="true" className="text-white/25">·</span>
+                          <span className="text-amber-400">★ {movie.rating.toFixed(1)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronRight
+                    size={15}
+                    className="text-neutral-400 group-hover/next:text-white group-hover/next:translate-x-0.5 transition-all shrink-0"
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          </aside>
+        )}
       </div>
 
-      {/* FLOATING SLIDESHOW CONTROLS & PROGRESS BAR */}
+      {/* BOTTOM TRANSPORT BAR: Integrated Edge-to-Edge Progress & Controls */}
       {totalSlides > 1 && (
-        <div className="absolute right-3 bottom-3 sm:right-6 sm:bottom-4 z-30 flex items-center gap-1.5 sm:gap-2.5 bg-black/85 border border-white/20 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-full shadow-2xl">
-          <button
-            type="button"
-            onClick={togglePlayPause}
-            className="p-1 text-neutral-300 hover:text-white rounded-full transition-colors cursor-pointer text-[10px] font-bold tracking-wider"
-            title={isPaused ? 'Resume Autoplay' : 'Pause Autoplay'}
-            aria-label={isPaused ? 'Resume Autoplay' : 'Pause Autoplay'}
-          >
-            {isPaused ? 'PLAY' : 'PAUSE'}
-          </button>
-
-          <div className="w-[1px] h-3.5 bg-white/20" />
-
-          <button
-            type="button"
-            onClick={handlePrev}
-            className="p-1 text-neutral-300 hover:text-white rounded-full transition-colors cursor-pointer text-[10px] font-bold tracking-wider"
-            aria-label="Previous Movie"
-            title="Previous Movie"
-          >
-            PREV
-          </button>
-
-          {/* Slide Tracker & Active Slide Fill Indicator */}
-          <div className="flex items-center gap-1.5 px-1">
-            <span className="text-[10px] font-mono font-bold text-neutral-200">
-              {currentIndex + 1}
-              <span className="text-neutral-400">/{totalSlides}</span>
-            </span>
-
-            {/* Dynamic Progress Bar for active slide */}
-            <div className="relative w-10 sm:w-14 h-1.5 bg-white/25 rounded-full overflow-hidden">
-              <div
-                key={`progress-${activeGenre}-${currentIndex}-${slideKey}`}
-                className={`absolute inset-0 ${genreConfig.themeColor.accentBg} h-full ${
-                  !isPaused ? 'animate-progressFill' : 'w-full'
+        <div className="relative z-20 px-4 sm:px-8 lg:px-10 py-3 sm:py-3.5 border-t border-white/10 bg-black/35 flex items-center justify-between gap-3 sm:gap-6">
+          {/* Mobile: Clean Single Continuous Track (avoids crushed segments on narrow screens) */}
+          <div className="flex-1 sm:hidden flex items-center min-w-0">
+            <div className="relative flex-1 h-[3px] bg-white/20 rounded-full overflow-hidden">
+              <span
+                key={`mobile-bar-fill-${progressCycleKey}`}
+                className={`absolute inset-0 bg-rose-500 origin-left ${
+                  prefersReducedMotion ? 'scale-x-100' : 'animate-spotlightProgress'
                 }`}
-                style={{ animationDuration: '12s' }}
+                style={{
+                  animationPlayState: isPaused ? 'paused' : 'running'
+                }}
               />
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleNext}
-            className="p-1 text-neutral-300 hover:text-white rounded-full transition-colors cursor-pointer text-[10px] font-bold tracking-wider"
-            aria-label="Next Movie"
-            title="Next Movie"
-          >
-            NEXT
-          </button>
+          {/* Tablet & Desktop: Interactive Progress Track */}
+          <div className="hidden sm:flex flex-1 items-center gap-1.5 min-w-0" role="tablist" aria-label="Spotlight slides">
+            {showSegmentedBar ? (
+              activeQueue.map((m, idx) => {
+                const isActive = idx === currentIndex;
+                const isPassed = idx < currentIndex;
+                return (
+                  <button
+                    key={`${m.id}-${idx}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Show slide ${idx + 1}: ${m.title}`}
+                    onClick={() => goToSlide(idx)}
+                    className="flex-1 py-2 group/seg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded-sm"
+                  >
+                    <span className="block relative h-[3px] w-full bg-white/20 group-hover/seg:bg-white/35 rounded-full overflow-hidden transition-colors">
+                      {isPassed && <span className="absolute inset-0 bg-white/75" />}
+                      {isActive && (
+                        <span
+                          key={`seg-fill-${progressCycleKey}`}
+                          className={`absolute inset-0 bg-rose-500 origin-left ${
+                            prefersReducedMotion ? 'scale-x-100' : 'animate-spotlightProgress'
+                          }`}
+                          style={{
+                            animationPlayState: isPaused ? 'paused' : 'running'
+                          }}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="relative flex-1 h-[3px] bg-white/20 rounded-full overflow-hidden">
+                <span
+                  key={`bar-fill-${progressCycleKey}`}
+                  className={`absolute inset-0 bg-rose-500 origin-left ${
+                    prefersReducedMotion ? 'scale-x-100' : 'animate-spotlightProgress'
+                  }`}
+                  style={{
+                    animationPlayState: isPaused ? 'paused' : 'running'
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
-          <div className="w-[1px] h-3.5 bg-white/20" />
+          {/* Compact Single-Row Transport Controls */}
+          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+            <span className="font-mono text-[11px] sm:text-xs text-neutral-300 tabular-nums pr-1.5 sm:pr-2 whitespace-nowrap">
+              <span className="text-white font-medium">{formatSlideNumber(currentIndex + 1)}</span>
+              <span className="text-neutral-400"> / {formatSlideNumber(totalSlides)}</span>
+            </span>
 
-          <button
-            type="button"
-            onClick={handleShuffle}
-            className={`p-1 ${genreConfig.themeColor.primaryText} hover:opacity-80 rounded-full transition-colors cursor-pointer flex items-center gap-1`}
-            title={`Shuffle ${isSpecificGenre ? activeGenre : ''} Slideshow`}
-            aria-label="Shuffle Slideshow"
-          >
-            <Shuffle size={13} />
-          </button>
+            <button
+              type="button"
+              onClick={handlePrev}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Previous slide"
+              title="Previous slide"
+            >
+              <ChevronLeft size={17} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsManuallyPaused((p) => !p)}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label={isManuallyPaused ? 'Resume autoplay' : 'Pause autoplay'}
+              title={isManuallyPaused ? 'Resume autoplay' : 'Pause autoplay'}
+            >
+              {isManuallyPaused ? <Play size={14} /> : <Pause size={14} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Next slide"
+              title="Next slide"
+            >
+              <ChevronRight size={17} />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShuffle}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Shuffle spotlight"
+              title="Shuffle spotlight"
+            >
+              <Shuffle size={14} />
+            </button>
+          </div>
         </div>
       )}
     </section>

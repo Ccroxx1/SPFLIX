@@ -19,7 +19,7 @@ interface MovieCardProps {
   onToggleWatchlist: (movie: Movie) => void;
 }
 
-export const MovieCard: React.FC<MovieCardProps> = ({
+const MovieCardInner: React.FC<MovieCardProps> = ({
   movie,
   priority = false,
   onSelect,
@@ -29,21 +29,23 @@ export const MovieCard: React.FC<MovieCardProps> = ({
   onToggleWatchlist,
 }) => {
   const [cardRef, isObservedVisible] = useIntersectionLazyLoad<HTMLElement>({
-    rootMargin: '250px 0px 250px 0px',
+    rootMargin: '280px 0px 280px 0px',
   });
   const isVisible = priority || isObservedVisible;
   const [isLoaded, setIsLoaded] = useState(false);
-  const posterCandidates = useMemo(() => getPosterCandidates(movie, 'medium'), [
-    movie,
-    movie.id,
-    movie.imdb_code,
-    movie.title,
-    movie.title_english,
-    movie.year,
-    movie.medium_cover_image,
-    movie.large_cover_image,
-    movie.small_cover_image,
-  ]);
+  const posterCandidates = useMemo(
+    () => getPosterCandidates(movie, 'medium'),
+    [
+      movie.id,
+      movie.imdb_code,
+      movie.title,
+      movie.title_english,
+      movie.year,
+      movie.medium_cover_image,
+      movie.large_cover_image,
+      movie.small_cover_image,
+    ]
+  );
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [hasAllFailed, setHasAllFailed] = useState(false);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
@@ -119,22 +121,22 @@ export const MovieCard: React.FC<MovieCardProps> = ({
     }
   };
 
+  const qualityLabel = has4k ? '4K' : has3d ? '3D' : has1080 ? '1080p' : primaryTorrent?.quality || null;
+
   return (
     <article
       ref={cardRef}
       onClick={handleCardClick}
-      className="movie-card-contain group relative cv-card-interactive border rounded-2xl overflow-hidden cursor-pointer hover:shadow-2xl flex flex-col text-inherit select-none"
+      className="movie-card-contain group relative cv-card-interactive border rounded-xl overflow-hidden cursor-pointer hover:shadow-xl transition-[transform,box-shadow,border-color] duration-200 flex flex-col text-inherit select-none"
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-neutral-950">
-        {/* Cinema shimmer skeleton placeholder while deferred or loading */}
+        {/* Shimmer skeleton while loading */}
         {!isLoaded && !hasAllFailed && (
           <div
             aria-hidden="true"
             className="absolute inset-0 skeleton-shimmer z-0 flex items-center justify-center pointer-events-none"
           >
-            <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center cv-text-muted">
-              <Film className="w-5 h-5" />
-            </div>
+            <Film className="w-5 h-5 cv-text-muted opacity-50" />
           </div>
         )}
 
@@ -151,110 +153,91 @@ export const MovieCard: React.FC<MovieCardProps> = ({
               alt={`${movie.title} (${movie.year}) Poster`}
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
-              decoding={priority ? 'sync' : 'async'}
+              decoding="async"
               width="240"
               height="360"
               referrerPolicy="no-referrer"
               onLoad={() => setIsLoaded(true)}
               onError={handleImageError}
-              className="relative z-[1] w-full h-full object-cover group-hover:scale-105 group-hover:transition-transform group-hover:duration-500"
+              className={`relative z-[1] w-full h-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.04] ${
+                isLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
             />
           ) : null
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-neutral-900 text-neutral-300">
-            <span className="text-xs font-semibold text-neutral-200">{movie.title}</span>
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-neutral-900 text-neutral-300 gap-2">
+            <Film className="w-6 h-6 text-neutral-500" aria-hidden="true" />
+            <span className="text-xs font-semibold text-neutral-200 line-clamp-2">{movie.title}</span>
           </div>
         )}
 
-        <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
-          <div className="flex flex-wrap gap-1">
-            {has4k && (
-              <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white rounded shadow-md">
-                4K UHD
-              </span>
-            )}
-            {has1080 && !has4k && (
-              <span className="poster-badge px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black/85 text-neutral-100 border border-white/20 rounded shadow-md">
-                1080p
-              </span>
-            )}
-            {has3d && (
-              <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-700 text-white rounded shadow-md">
-                3D
-              </span>
-            )}
-          </div>
+        {/* Quiet Top Overlay: single quality mark + quick save/compare */}
+        <div className="absolute top-2 inset-x-2 flex items-start justify-between z-10 pointer-events-none">
+          {qualityLabel ? (
+            <span
+              className={`poster-badge px-1.5 py-0.5 text-[10px] font-bold tracking-wide rounded-md ${
+                has4k
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-black/80 text-neutral-100 border border-white/15'
+              }`}
+            >
+              {qualityLabel}
+            </span>
+          ) : (
+            <span />
+          )}
 
-          <div className="flex items-center gap-1.5 pointer-events-auto">
-            {/* Compare Versus Button */}
+          <div
+            className={`flex items-center gap-1 pointer-events-auto transition-opacity duration-200 ${
+              isCompared || isWatchlisted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+            }`}
+          >
             <button
               type="button"
               onClick={handleToggleComparisonClick}
-              className={`p-1.5 rounded-full border transition-colors shadow-md cursor-pointer ${
+              className={`w-7 h-7 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
                 isCompared
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-amber-900/40'
-                  : 'bg-black/85 text-neutral-200 hover:text-white hover:bg-black border-white/20'
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : 'bg-black/80 text-neutral-200 hover:text-white hover:bg-black border-white/15'
               }`}
-              title={isCompared ? 'Remove from Versus' : 'Add to Versus Compare'}
-              aria-label={isCompared ? 'Remove from Versus' : 'Add to Versus Compare'}
+              title={isCompared ? 'Remove from comparison' : 'Compare movie'}
+              aria-label={isCompared ? 'Remove from comparison' : 'Compare movie'}
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
             </button>
 
-            {/* Watchlist Button */}
             <button
               type="button"
               onClick={handleToggleWatchlistClick}
-              className={`p-1.5 rounded-full border transition-colors shadow-md cursor-pointer ${
+              className={`w-7 h-7 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
                 isWatchlisted
-                  ? 'cv-btn-primary shadow-md'
-                  : 'bg-black/85 text-neutral-200 hover:text-white hover:bg-black border-white/20'
+                  ? 'cv-btn-primary border-transparent'
+                  : 'bg-black/80 text-neutral-200 hover:text-white hover:bg-black border-white/15'
               }`}
               title={isWatchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
               aria-label={isWatchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
             >
-              {isWatchlisted ? <BookmarkIcon size={16} /> : <BookmarkPlusIcon size={16} />}
+              {isWatchlisted ? <BookmarkIcon size={14} /> : <BookmarkPlusIcon size={14} />}
             </button>
           </div>
         </div>
 
-        {/* Prominent 'Download' Badge indicating available torrent options at a glance */}
-        {torrentCount > 0 ? (
-          <div className="absolute bottom-2 inset-x-2 z-10 pointer-events-none group-hover:opacity-0 transition-opacity duration-200">
-            <div className="poster-badge inline-flex items-center gap-1.5 py-0.5 px-2 rounded-lg bg-black/90 border border-emerald-500/40 text-emerald-400 font-bold text-[10px] shadow-lg shadow-black/80 max-w-full">
-              <Download className="w-2.5 h-2.5 shrink-0 text-emerald-400" />
-              <span className="uppercase tracking-wider font-extrabold text-emerald-400 shrink-0">
-                {has4k ? '4K UHD' : has1080 ? '1080p' : 'HD'}
-              </span>
-              <span className="w-1 h-1 rounded-full bg-emerald-400/60 shrink-0" aria-hidden="true" />
-              <span className="text-neutral-100 font-semibold truncate">
-                {torrentCount} {torrentCount === 1 ? 'Option' : 'Options'}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="absolute bottom-2 inset-x-2 z-10 pointer-events-none group-hover:opacity-0 transition-opacity duration-200">
-            <div className="poster-badge inline-flex items-center gap-1 py-0.5 px-2 rounded-lg bg-black/85 border border-white/15 text-neutral-200 font-medium text-[10px] shadow-md">
-              <span>Streaming Only</span>
-            </div>
-          </div>
-        )}
-
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3.5 gap-2 z-10">
+        {/* Hover Actions Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2.5 gap-1.5 z-10">
           <div className="flex items-center gap-1.5">
-            <div className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-white text-slate-950 font-bold text-xs rounded-full hover:bg-slate-200 shadow-lg transition-all">
-              <span>Details</span>
-            </div>
+            <span className="flex-1 h-8 flex items-center justify-center bg-white text-neutral-950 font-semibold text-xs rounded-lg">
+              Details
+            </span>
 
             {movie.yt_trailer_code && (
               <button
                 type="button"
                 onClick={handleTrailerClick}
-                className="cv-btn-playback p-2 rounded-full shadow-lg transition-colors cursor-pointer"
+                className="cv-btn-playback w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 title="Watch Trailer"
                 aria-label="Watch Trailer"
               >
-                <PlayIcon size={15} />
+                <PlayIcon size={14} />
               </button>
             )}
           </div>
@@ -270,50 +253,47 @@ export const MovieCard: React.FC<MovieCardProps> = ({
                     onStart: () => {
                       onCopyMagnet(
                         buildMagnetLink(primaryTorrent.hash, movie.title_long || movie.title),
-                        `${movie.title} (${primaryTorrent.quality}) — Starting Download & CineVault Info`
+                        `${movie.title} (${primaryTorrent.quality}) — Starting Download & SPflix+ Info`
                       );
                     },
                   });
                 }}
-                className="cv-btn-magnet flex-1 flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-bold rounded-full shadow-md transition-colors cursor-pointer"
-                title={`Direct Magnet Download for ${primaryTorrent.quality}`}
+                className="cv-btn-magnet flex-1 h-8 flex items-center justify-center gap-1.5 px-2 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                title={`Download ${primaryTorrent.quality} magnet`}
               >
-                <span>Magnet ({primaryTorrent.quality})</span>
+                <Download className="w-3 h-3 shrink-0" />
+                <span>{primaryTorrent.quality}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyPrimaryMagnet}
-                className={`p-1.5 rounded-full border transition-all cursor-pointer relative ${
+                className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   copiedHash === primaryTorrent.hash
-                    ? 'cv-btn-magnet scale-105 shadow-md'
-                    : 'bg-black/85 hover:bg-black text-neutral-100 border-white/20'
+                    ? 'cv-btn-magnet border-emerald-400'
+                    : 'bg-black/80 hover:bg-black text-neutral-100 border-white/20'
                 }`}
-                title={copiedHash === primaryTorrent.hash ? 'Copied Magnet Link!' : 'Copy Magnet URI'}
-                aria-label={copiedHash === primaryTorrent.hash ? 'Copied Magnet Link!' : 'Copy Magnet URI'}
+                title={copiedHash === primaryTorrent.hash ? 'Copied Magnet Link' : 'Copy Magnet Link'}
+                aria-label={copiedHash === primaryTorrent.hash ? 'Copied Magnet Link' : 'Copy Magnet Link'}
               >
-                {copiedHash === primaryTorrent.hash ? <Check size={16} /> : <CopyIcon size={16} />}
-                {copiedHash === primaryTorrent.hash && (
-                  <span className="cv-btn-magnet absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-[9px] font-bold shadow-lg whitespace-nowrap pointer-events-none">
-                    Copied!
-                  </span>
-                )}
+                {copiedHash === primaryTorrent.hash ? <Check size={14} /> : <CopyIcon size={14} />}
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="p-3.5 min-h-[112px] flex-1 flex flex-col justify-between gap-2">
-        <div>
-          <div className="flex items-center justify-between gap-1.5 text-xs cv-text-muted mb-1">
-            <span className="font-medium cv-text-secondary">{movie.year || 'N/A'}</span>
-            <div className="flex items-center gap-1 cv-rating font-bold">
-              <span>{movie.rating ? movie.rating.toFixed(1) : 'NR'}</span>
-            </div>
+      {/* Clean Unboxed Card Metadata */}
+      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2 min-w-0">
+        <div className="space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-[11px] cv-text-muted tabular-nums">
+            <span>{movie.year || 'N/A'}</span>
+            <span className="cv-rating font-semibold">
+              {movie.rating ? `★ ${movie.rating.toFixed(1)}` : 'NR'}
+            </span>
           </div>
 
-          <h3 className="font-display font-bold text-sm cv-text cv-group-hover-accent transition-colors line-clamp-1">
+          <h3 className="font-display font-semibold text-[13px] sm:text-sm cv-text cv-group-hover-accent transition-colors line-clamp-1 leading-snug">
             <a
               href={moviePath}
               onClick={(e) => {
@@ -322,43 +302,39 @@ export const MovieCard: React.FC<MovieCardProps> = ({
                   onSelect(movie);
                 }
               }}
-              className="hover:underline"
+              className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-sm"
             >
               {movie.title}
             </a>
           </h3>
 
-          <div className="flex items-center gap-1.5 text-[11px] cv-text-muted mt-1 truncate">
-            <span className="truncate">{movie.genres?.slice(0, 2).join(' · ') || 'Cinema'}</span>
-          </div>
+          <p className="text-[11px] cv-text-muted truncate">
+            {movie.genres?.slice(0, 2).join(' · ') || 'Feature'}
+          </p>
         </div>
 
-        <div className="pt-2.5 border-t cv-border-subtle flex items-center justify-between gap-1.5 text-[11px] cv-text-muted select-none">
-          <div className="flex items-center gap-1.5 min-w-0 truncate">
-            <span className="font-medium cv-text-secondary text-[11px] shrink-0">
-              {torrentCount > 1 ? `${torrentCount} Formats` : primaryTorrent?.quality || 'HD'}
-            </span>
-            {primaryTorrent?.size && (
-              <>
-                <span aria-hidden="true" className="cv-text-subtle shrink-0">·</span>
-                <span className="font-mono text-[10px] sm:text-[11px] cv-text-muted truncate">
-                  {primaryTorrent.size}
-                </span>
-              </>
-            )}
-          </div>
+        <div className="pt-2 border-t cv-border-subtle flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] cv-text-muted select-none min-w-0">
+          <span className="truncate tabular-nums min-w-0">
+            {torrentCount > 0
+              ? [torrentCount > 1 ? `${torrentCount} opts` : primaryTorrent?.quality, primaryTorrent?.size]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'Streaming'}
+          </span>
 
           {primaryTorrent ? (
-            <TorrentSwarmHealthBadge
-              seeds={primaryTorrent.seeds}
-              peers={primaryTorrent.peers}
-              compact={true}
-            />
-          ) : (
-            <span className="text-[10px] cv-text-subtle shrink-0">Standard</span>
-          )}
+            <div className="shrink-0">
+              <TorrentSwarmHealthBadge
+                seeds={primaryTorrent.seeds}
+                peers={primaryTorrent.peers}
+                compact={true}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
     </article>
   );
 };
+
+export const MovieCard = React.memo(MovieCardInner);

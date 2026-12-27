@@ -49,13 +49,13 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
   const handleCopyMarkdown = () => {
     if (watchlist.length === 0) return;
     const lines = [
-      `### 🎬 CineVault Watchlist (${watchlist.length} films)`,
+      `### 🎬 SPflix+ Watchlist (${watchlist.length} films)`,
       ...watchlist.map(
         (m, idx) =>
           `${idx + 1}. **${m.title}** (${m.year || 'N/A'}) — ★ ${m.rating ? m.rating.toFixed(1) : 'N/A'}/10 [${(m.genres || []).slice(0, 2).join(', ')}]`
       ),
       '',
-      `_Curated on CineVault_`,
+      `_Curated on SPflix+_`,
     ];
     navigator.clipboard.writeText(lines.join('\n'));
     showToast('Markdown list copied to clipboard!');
@@ -65,7 +65,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
   const handleCopyPlainText = () => {
     if (watchlist.length === 0) return;
     const lines = [
-      `CineVault Watchlist (${watchlist.length} films):`,
+      `SPflix+ Watchlist (${watchlist.length} films):`,
       ...watchlist.map(
         (m, idx) =>
           `${idx + 1}. ${m.title} (${m.year || 'N/A'}) - Rating: ${m.rating ? m.rating.toFixed(1) : 'N/A'}/10 - ${m.runtime ? `${m.runtime}m` : ''}`
@@ -306,13 +306,13 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
       )}
 
       {/* Header Container */}
-      <header className="flex flex-wrap items-center justify-between gap-4 cv-card border p-4 sm:p-6 rounded-2xl">
-        <div>
-          <h1 id="watchlist-heading" className="text-xl sm:text-2xl font-black font-display cv-text">
-            My Watchlist & Library
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b cv-border">
+        <div className="space-y-1">
+          <h1 id="watchlist-heading" className="text-2xl sm:text-3xl font-bold font-display cv-text tracking-tight">
+            My Watchlist
           </h1>
-          <p className="text-xs sm:text-sm cv-text-muted">
-            {watchlist.length} {watchlist.length === 1 ? 'film' : 'films'} saved locally • Sync with Letterboxd or CSV
+          <p className="text-xs sm:text-sm cv-text-muted tabular-nums">
+            {watchlist.length} {watchlist.length === 1 ? 'film' : 'films'} saved locally · Import or export Letterboxd, CSV, or JSON
           </p>
         </div>
 
@@ -328,84 +328,86 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
             className="hidden"
           />
 
-          {/* Import Button */}
           <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3.5 py-2 cv-btn-secondary rounded-xl text-xs font-semibold transition cursor-pointer"
-            title="Import CineVault JSON backup or Letterboxd / IMDb CSV"
+            className="h-9 flex items-center gap-1.5 px-3 cv-btn-secondary border rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+            title="Import SPflix+ JSON backup or Letterboxd / IMDb CSV"
           >
             <Upload className="w-3.5 h-3.5" style={{ color: 'var(--cv-accent-text)' }} />
-            <span>Import JSON / CSV</span>
+            <span>Import</span>
           </button>
 
           {watchlist.length > 0 && (
             <>
-              {/* Share Summary Menu */}
               <div className="relative">
                 <button
+                  type="button"
                   onClick={() => setShowShareMenu(!showShareMenu)}
                   aria-expanded={showShareMenu}
-                  className="flex items-center gap-1.5 px-3 py-2 cv-nav-soft-active rounded-xl text-xs font-semibold transition cursor-pointer"
+                  className="h-9 flex items-center gap-1.5 px-3 cv-nav-soft-active border rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                   title="Share or copy list for friends"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Share List</span>
+                  <span>Share</span>
                 </button>
 
                 {showShareMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-56 rounded-xl cv-surface-elevated border p-1.5 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-56 rounded-xl cv-surface-elevated border p-1.5 z-30 space-y-1 animate-in fade-in duration-150 shadow-xl">
                     <button
+                      type="button"
                       onClick={handleCopyMarkdown}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition cursor-pointer"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition-colors cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" style={{ color: 'var(--cv-accent-text)' }} />
                       <div>
                         <div className="font-semibold">Copy as Markdown</div>
-                        <div className="text-[10px] cv-text-muted">Great for Discord / Reddit</div>
+                        <div className="text-[11px] cv-text-muted">Great for Discord / Reddit</div>
                       </div>
                     </button>
                     <button
+                      type="button"
                       onClick={handleCopyPlainText}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition cursor-pointer"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition-colors cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 cv-rating" />
                       <div>
                         <div className="font-semibold">Copy as Plain Text</div>
-                        <div className="text-[10px] cv-text-muted">Formatted text message</div>
+                        <div className="text-[11px] cv-text-muted">Formatted text message</div>
                       </div>
                     </button>
                   </div>
                 )}
               </div>
 
-              {/* Export JSON */}
               <button
+                type="button"
                 onClick={handleExportJson}
-                className="flex items-center gap-1.5 px-3 py-2 cv-btn-secondary rounded-xl text-xs font-semibold transition cursor-pointer"
+                className="h-9 flex items-center gap-1.5 px-3 cv-btn-secondary border rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 title="Backup full library with torrent hashes"
               >
                 <FileJson className="w-3.5 h-3.5 cv-rating" />
-                <span>Export JSON</span>
+                <span>JSON</span>
               </button>
 
-              {/* Export CSV */}
               <button
+                type="button"
                 onClick={handleExportCsv}
-                className="flex items-center gap-1.5 px-3 py-2 cv-btn-secondary rounded-xl text-xs font-semibold transition cursor-pointer"
+                className="h-9 flex items-center gap-1.5 px-3 cv-btn-secondary border rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 title="Export spreadsheet compatible with Excel and Letterboxd"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" style={{ color: 'var(--cv-success-soft-fg)' }} />
-                <span>Export CSV</span>
+                <span>CSV</span>
               </button>
 
-              {/* Clear All */}
               <button
+                type="button"
                 onClick={onClearWatchlist}
-                className="flex items-center gap-1.5 px-3 py-2 cv-btn-secondary hover:bg-[var(--cv-error-soft-bg)] hover:text-[var(--cv-error-soft-fg)] hover:border-[var(--cv-error-border)] rounded-xl text-xs font-semibold transition cursor-pointer"
+                className="h-9 flex items-center gap-1.5 px-3 cv-btn-secondary border hover:bg-[var(--cv-error-soft-bg)] hover:text-[var(--cv-error-soft-fg)] hover:border-[var(--cv-error-border)] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                 title="Clear all saved movies"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Clear All</span>
+                <span>Clear</span>
               </button>
             </>
           )}
@@ -413,32 +415,38 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
       </header>
 
       {watchlist.length > 1 && (
-        <nav className="flex flex-wrap items-center gap-3 text-xs cv-text-muted px-1" aria-label="Sorting">
-          <span>Sort By:</span>
-          <div className="flex flex-wrap items-center gap-1">
+        <nav className="flex flex-wrap items-center gap-4 text-xs" aria-label="Sorting">
+          <span className="cv-text-muted font-medium">Sort by</span>
+          <div className="flex flex-wrap items-center gap-4">
             {[
-              { id: 'added', label: 'Recently Added' },
-              { id: 'rating', label: 'Top Rated' },
-              { id: 'year', label: 'Release Year' },
+              { id: 'added', label: 'Recently added' },
+              { id: 'rating', label: 'Top rated' },
+              { id: 'year', label: 'Release year' },
               { id: 'title', label: 'Alphabetical' },
-            ].map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => setSortBy(opt.id as any)}
-                aria-pressed={sortBy === opt.id}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  sortBy === opt.id ? 'cv-btn-primary shadow-sm' : 'cv-btn-secondary'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            ].map((opt) => {
+              const active = sortBy === opt.id;
+              return (
+                <button
+                  type="button"
+                  key={opt.id}
+                  onClick={() => setSortBy(opt.id as any)}
+                  aria-pressed={active}
+                  className={`pb-1 border-b-2 text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'font-semibold cv-text border-[var(--cv-brand)]'
+                      : 'font-medium cv-text-muted hover:text-[var(--cv-text)] border-transparent'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </nav>
       )}
 
       {watchlist.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
           {sortedMovies.map((movie) => (
             <MovieCard
               key={movie.id}
@@ -452,31 +460,33 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
           ))}
         </div>
       ) : (
-        <div className="py-20 text-center flex flex-col items-center justify-center cv-card border border-dashed rounded-3xl p-8 space-y-4">
-          <div className="w-14 h-14 rounded-2xl cv-surface-muted border flex items-center justify-center cv-text-muted">
-            <Film className="w-7 h-7" />
+        <div className="py-20 text-center flex flex-col items-center justify-center cv-card border border-dashed rounded-xl p-8 space-y-4">
+          <div className="w-12 h-12 rounded-xl cv-surface-muted border flex items-center justify-center cv-text-muted">
+            <Film className="w-6 h-6" />
           </div>
           <div className="space-y-1 max-w-sm">
-            <h2 className="text-lg font-bold cv-text">Your watchlist is empty</h2>
-            <p className="text-xs cv-text-muted">
+            <h2 className="text-lg font-display font-bold cv-text">Your watchlist is empty</h2>
+            <p className="text-xs sm:text-sm cv-text-muted">
               Save films from the catalog for quick access, or import your saved watchlist from Letterboxd or CSV.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             {onExploreCatalog && (
               <button
+                type="button"
                 onClick={onExploreCatalog}
-                className="px-4 py-2 cv-btn-primary rounded-xl text-xs font-bold shadow-md transition cursor-pointer"
+                className="h-10 px-5 cv-btn-primary rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               >
                 Explore Catalog
               </button>
             )}
             <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-4 py-2 cv-btn-secondary rounded-xl text-xs font-bold transition cursor-pointer"
+              className="h-10 flex items-center gap-1.5 px-4 cv-btn-secondary border rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" style={{ color: 'var(--cv-accent-text)' }} />
-              <span>Import Letterboxd / JSON Backup</span>
+              <Upload className="w-4 h-4" style={{ color: 'var(--cv-accent-text)' }} />
+              <span>Import Backup</span>
             </button>
           </div>
         </div>

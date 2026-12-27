@@ -1,5 +1,5 @@
 /**
- * Focused verification test suite for CineVault visitor tracker:
+ * Focused verification test suite for SPflix+ visitor tracker:
  * 1. Reload behavior (page reloads must not increment total visits or unique count)
  * 2. Duplicate / concurrent requests (EVAL atomic transaction prevents races)
  * 3. Expired sessions (after session TTL, a new visit is counted, but not a new unique visitor)

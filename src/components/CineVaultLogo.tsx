@@ -5,63 +5,95 @@ interface CineVaultLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   showTagline?: boolean;
+  tone?: 'auto' | 'light' | 'dark';
 }
 
 /**
- * CineVault brand logo. The logo is restored while the rest of the UI remains text-only.
+ * Standalone SP+ monogram emblem for SPflix+.
+ * Component name retained as CineVaultEmblem for import compatibility.
  */
 export const CineVaultEmblem: React.FC<{ size?: number; className?: string }> = ({ size = 40, className = '' }) => (
   <img
     src="/favicon.svg"
     width={size}
     height={size}
-    alt="CineVault"
+    alt="SPflix+"
     className={`shrink-0 rounded-xl ${className}`}
   />
 );
 
-// Kept for compatibility with existing imports; the browse UI itself remains text-only.
+// Kept for compatibility with existing imports.
 export const CineVaultBrowseIcon: React.FC<{ size?: number; className?: string }> = () => null;
 
+/**
+ * Official SPflix+ wordmark logo.
+ * "SP" bold & distinctive, "flix" clean modern lowercase, "+" in Cinematic Gold (#E6B83F).
+ * Supports automatic theme-aware contrast (light & dark variations).
+ */
 export const CineVaultLogo: React.FC<CineVaultLogoProps> = ({
   variant = 'header',
   size = 'md',
   className = '',
-  showTagline = false
+  showTagline = false,
+  tone = 'auto'
 }) => {
-  const emblemSizes = { sm: 28, md: 36, lg: 48, xl: 64 };
+  const emblemSizes = { sm: 28, md: 36, lg: 44, xl: 56 };
   const emblemSize = emblemSizes[size];
+
+  const wordmarkScale = {
+    sm: 'text-base sm:text-lg',
+    md: 'text-xl sm:text-2xl',
+    lg: 'text-2xl sm:text-3xl',
+    xl: 'text-3xl sm:text-4xl'
+  }[size];
 
   if (variant === 'icon') {
     return <CineVaultEmblem size={emblemSize} className={className} />;
   }
 
+  const spColorClass =
+    tone === 'light'
+      ? 'text-[#101827]'
+      : tone === 'dark'
+        ? 'text-white'
+        : 'spflix-wordmark-primary text-white';
+
+  const flixColorClass =
+    tone === 'light'
+      ? 'text-[#243B63]'
+      : tone === 'dark'
+        ? 'text-[#D6DEE8]'
+        : 'spflix-wordmark-secondary text-[#D6DEE8]';
+
   return (
-    <div className={`flex items-center gap-1.5 sm:gap-3 select-none ${className}`}>
-      <img
-        src="/favicon.svg"
-        width={emblemSize}
-        height={emblemSize}
-        alt="CineVault"
-        className={`shrink-0 rounded-xl ${
-          size === 'md' ? 'w-7 h-7 sm:w-9 sm:h-9' : ''
-        }`}
-      />
+    <div className={`inline-flex items-center gap-2 sm:gap-2.5 select-none ${className}`}>
+      {variant === 'badge' && (
+        <img
+          src="/favicon.svg"
+          width={emblemSize}
+          height={emblemSize}
+          alt="SP+"
+          className="shrink-0 rounded-xl shadow-sm"
+        />
+      )}
       <div className="flex flex-col justify-center leading-none">
-        <div className="flex items-center tracking-tight font-black font-display text-sm sm:text-lg md:text-xl">
-          <span className="cine-vault-title-cine bg-gradient-to-b from-white via-neutral-200 to-neutral-400 bg-clip-text text-transparent tracking-wider">CINE</span>
-          <span className="bg-gradient-to-b from-[#FF4D6D] via-[#E50914] to-[#800010] bg-clip-text text-transparent tracking-wider">VAULT</span>
-        </div>
-        <div className="flex items-center gap-1 mt-0.5 sm:mt-1">
-          <span className="h-[1.5px] w-1.5 sm:w-3 bg-gradient-to-r from-transparent to-[#E50914] rounded-full" />
-          <span className="cine-vault-by-sasuu text-[7px] sm:text-[9.5px] font-black tracking-[0.16em] sm:tracking-[0.2em] uppercase text-neutral-300/90 font-mono">BY SASUU</span>
-          <span className="h-[1.5px] w-1.5 sm:w-3 bg-gradient-to-l from-transparent to-[#E50914] rounded-full" />
-        </div>
+        <span
+          className={`inline-flex items-baseline font-display leading-none tracking-[-0.03em] ${wordmarkScale}`}
+          aria-label="SPflix+"
+        >
+          <span className={`font-black tracking-[-0.04em] ${spColorClass}`}>SP</span>
+          <span className={`font-medium tracking-[-0.02em] ${flixColorClass}`}>flix</span>
+          <span
+            className="font-extrabold text-[#E6B83F] ml-[1px] -translate-y-[0.06em] inline-block"
+            aria-hidden="true"
+          >
+            +
+          </span>
+        </span>
         {showTagline && (
-          <div className="text-[7.5px] sm:text-[8.5px] cv-text-muted font-bold uppercase tracking-[0.18em] mt-1 hidden sm:block">
-            <span className="cv-text-secondary">Your Vault. </span>
-            <span className="cv-text-accent">Endless Movies.</span>
-          </div>
+          <span className="spflix-tagline text-[10px] sm:text-[11px] font-medium tracking-[0.08em] text-[#9AA6B5] mt-1 hidden sm:block">
+            Every story has a place.
+          </span>
         )}
       </div>
     </div>

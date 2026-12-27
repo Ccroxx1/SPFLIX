@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Command, Search, Dices, Bookmark, Tv, Bot, Film, Sparkles } from 'lucide-react';
+import { X, Command, Search, Dices, Bookmark, Tv, Film, Sparkles } from 'lucide-react';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface KeyboardShortcutsModalProps {
@@ -34,7 +34,7 @@ const SHORTCUT_SECTIONS: ShortcutSection[] = [
     title: 'Discovery & Tools',
     items: [
       { keys: ['R'], description: 'Movie Night Spinner (Random movie)', icon: Dices },
-      { keys: ['C'], description: 'Open CineBot AI Concierge', icon: Bot },
+      { keys: ['C'], description: 'Open Ask SP+', icon: Sparkles },
       { keys: ['←', '→'], description: 'Previous / Next slide in Hero Banner' },
     ]
   },
@@ -81,7 +81,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 Keyboard Shortcuts
               </h2>
               <p className="text-[11px] cv-text-muted">
-                Navigate CineVault swiftly with your keyboard
+                Navigate SPflix+ swiftly with your keyboard
               </p>
             </div>
           </div>

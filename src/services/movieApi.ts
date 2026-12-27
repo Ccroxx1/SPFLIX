@@ -866,7 +866,7 @@ export async function fetchMovieBySlug(slug: string): Promise<Movie | null> {
 
 /**
  * Fetches filmography for an actor or director.
- * Uses the CineVault backend proxy (Wikidata graph + mirror index resolution)
+ * Uses the SPflix+ backend proxy (Wikidata graph + mirror index resolution)
  * with a resilient client-side Wikidata SPARQL + mirror fallback.
  */
 export async function fetchFilmography(
@@ -876,7 +876,7 @@ export async function fetchFilmography(
   const trimmed = personName?.trim();
   if (!trimmed) return [];
 
-  // 1. Primary: CineVault server API endpoint
+  // 1. Primary: SPflix+ server API endpoint
   try {
     const res = await fetch(
       `/api/movies/filmography?name=${encodeURIComponent(trimmed)}&role=${encodeURIComponent(role)}`
@@ -941,7 +941,7 @@ export async function fetchFilmography(
     console.debug('Client-side Wikidata search notice:', clientErr);
   }
 
-  // 3. Fallback: Search direct title matches in CineVault catalog
+  // 3. Fallback: Search direct title matches in SPflix+ catalog
   try {
     const directRes = await fetchMovies({ query_term: trimmed, limit: 20 });
     return directRes.movies || [];

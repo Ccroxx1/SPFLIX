@@ -48,43 +48,43 @@ export interface CineBotChatResponse {
 
 export const CINEBOT_QUICK_PROMPTS = [
   {
-    icon: '📺',
-    label: 'Search Loki & TV Series',
+    icon: '',
+    label: 'Shows like Dark or Severance',
     prompt: 'Tell me about the Loki TV series and other mind-bending sci-fi shows like Dark, Severance, and Fallout.'
   },
   {
-    icon: '🔍',
-    label: 'Identify Vague Plot',
+    icon: '',
+    label: 'Find a movie from a scene I remember',
     prompt: 'Can you help me find a movie or show where a group of magicians pull off bank heists during their shows?'
   },
   {
-    icon: '🧠',
-    label: 'Mind-Bending Sci-Fi',
+    icon: '',
+    label: 'Mind-bending sci-fi with twists',
     prompt: 'Give me complex, mind-bending sci-fi films with puzzle plots and twist endings like Arrival and Primer.'
   },
   {
-    icon: '🔥',
-    label: 'Binge-Worthy TV Series',
+    icon: '',
+    label: 'Best prestige crime dramas',
     prompt: 'Recommend prestige, addictive drama series with incredible season arcs like Breaking Bad, Succession, and The Bear.'
   },
   {
-    icon: '🍷',
-    label: 'Date Night Decider',
+    icon: '',
+    label: 'Fun date-night pick under 110 min',
     prompt: 'We need a witty, charming, fast-paced movie under 110 minutes with great chemistry and no cringe.'
   },
   {
-    icon: '🌧️',
-    label: 'Atmospheric Neo-Noir',
+    icon: '',
+    label: 'Atmospheric neo-noir mysteries',
     prompt: 'Atmospheric, rain-soaked crime mysteries with brooding detectives and stylish visuals like Blade Runner or True Detective.'
   },
   {
-    icon: '🍿',
-    label: 'Adrenaline Rush',
+    icon: '',
+    label: 'Fast-paced survival action',
     prompt: 'High-octane survival action movies with minimal CGI and relentless pacing like Mad Max: Fury Road.'
   },
   {
-    icon: '💎',
-    label: 'Hidden 90s Gems',
+    icon: '',
+    label: 'Hidden 90s thriller gems',
     prompt: 'Underrated 90s thriller and crime gems with high ratings that most people haven’t seen.'
   }
 ];

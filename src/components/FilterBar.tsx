@@ -5,7 +5,6 @@ import {
   QUALITIES,
   RATING_OPTIONS,
   YEAR_OPTIONS,
-  DECADE_OPTIONS,
   RUNTIME_OPTIONS,
   CODEC_AUDIO_OPTIONS,
   LANGUAGE_OPTIONS,
@@ -13,7 +12,7 @@ import {
   getSortOptionKey,
   getSortOptionByKey
 } from '../services/movieApi';
-import { SlidersHorizontal, RotateCcw, Search, Clock, Film, Sparkles, Volume2, CalendarRange, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { SlidersHorizontal, RotateCcw, Search, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface FilterBarProps {
   filters: FilterParams;
@@ -24,16 +23,27 @@ interface FilterBarProps {
 }
 
 const POPULAR_QUICK_FILTERS = [
-  { label: 'All Movies', type: 'reset' },
-  { label: '4K Ultra HD', type: 'quality', value: '2160p' },
-  { label: '1080p BluRay', type: 'quality', value: '1080p' },
-  { label: '★ 8.0+ Masterpieces', type: 'rating', value: 8 },
-  { label: 'Action & Heroes', type: 'genre', value: 'Action' },
-  { label: 'Sci-Fi & Cyber', type: 'genre', value: 'Sci-Fi' },
-  { label: 'Top Dramas', type: 'genre', value: 'Drama' },
+  { label: 'All', type: 'reset' },
+  { label: '4K UHD', type: 'quality', value: '2160p' },
+  { label: '1080p', type: 'quality', value: '1080p' },
+  { label: '8.0+', type: 'rating', value: 8 },
+  { label: 'Action', type: 'genre', value: 'Action' },
+  { label: 'Sci-Fi', type: 'genre', value: 'Sci-Fi' },
+  { label: 'Drama', type: 'genre', value: 'Drama' },
   { label: 'Comedy', type: 'genre', value: 'Comedy' },
   { label: 'Animation', type: 'genre', value: 'Animation' },
-  { label: 'Thrillers', type: 'genre', value: 'Thriller' }
+  { label: 'Thriller', type: 'genre', value: 'Thriller' }
+];
+
+const ERA_FILTERS = [
+  { label: 'All', value: 'All' },
+  { label: '2026', value: '2026' },
+  { label: '2025', value: '2025' },
+  { label: '2024', value: '2024' },
+  { label: '2010s', value: '2010-2019' },
+  { label: '2000s', value: '2000-2009' },
+  { label: '90s', value: '1990-1999' },
+  { label: '80s', value: '1980-1989' },
 ];
 
 export const FilterBar: React.FC<FilterBarProps> = ({
@@ -58,8 +68,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const currentSortKey = getSortOptionKey(filters.sort_by, filters.order_by);
 
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedKey = e.target.value;
-    const sortOption = getSortOptionByKey(selectedKey);
+    const sortOption = getSortOptionByKey(e.target.value);
     onFilterChange({
       sort_by: sortOption.sortBy,
       order_by: sortOption.orderBy,
@@ -83,17 +92,23 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
   return (
     <div id="movie-search-filters" className="w-full space-y-3 mb-8">
-      <div className="cv-card border rounded-2xl p-4 sm:p-5 shadow-xl transition-colors">
-        {/* Search Header Row */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <label htmlFor="main-search-input" className="text-sm sm:text-base font-bold cv-text-secondary">
-            Search & Filter <span className="cv-text font-extrabold">CineVault Catalog</span>
-          </label>
+      <div className="cv-card border rounded-xl p-3.5 sm:p-5 transition-colors">
+        {/* Top Row: Title + Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <label htmlFor="main-search-input" className="font-display text-sm sm:text-base font-bold cv-text tracking-tight">
+              Browse Catalog
+            </label>
+            <span className="text-xs cv-text-muted tabular-nums whitespace-nowrap">
+              {isLoading ? 'Loading…' : `${totalResults.toLocaleString()} titles`}
+            </span>
+          </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+              className={`h-8 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 showAdvanced || activeFilterCount > 0
                   ? 'cv-nav-soft-active'
                   : 'cv-btn-secondary'
@@ -102,20 +117,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               aria-controls="advanced-filters-drawer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{showAdvanced ? 'Hide Filters' : 'Filters & Sorting'}</span>
-              {activeFilterCount > 0 && (
-                <span className="cv-btn-primary px-1.5 py-0.2 rounded-full font-bold text-[10px]">
-                  {activeFilterCount}
-                </span>
-              )}
-              {showAdvanced ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+              {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
 
             {activeFilterCount > 0 && (
               <button
+                type="button"
                 onClick={onReset}
-                className="cv-nav-soft-active flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition cursor-pointer"
-                title="Reset all filters to default"
+                className="h-8 flex items-center gap-1 text-xs font-medium cv-text-muted hover:text-[var(--cv-text)] px-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                title="Reset all filters"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -124,10 +135,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
         </div>
 
-        {/* Search Input Bar */}
-        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2.5 mb-3.5" role="search">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 cv-text-muted pointer-events-none" />
+        {/* Search Input Row */}
+        <form onSubmit={handleSearchSubmit} className="flex flex-row gap-2 mb-3.5" role="search">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 cv-text-muted pointer-events-none" />
             <label htmlFor="main-search-input" className="sr-only">Search movies</label>
             <input
               id="main-search-input"
@@ -135,8 +146,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search movie title, IMDb code, actor, director..."
-              className="cv-input w-full h-11 border rounded-xl pl-11 pr-10 text-xs sm:text-sm transition-colors outline-none"
+              placeholder="Search title, IMDb, actor, or director..."
+              className="cv-input w-full h-10 border rounded-lg pl-9 sm:pl-10 pr-8 sm:pr-9 text-xs sm:text-sm transition-colors outline-none"
             />
             {searchTerm && (
               <button
@@ -145,7 +156,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   setSearchTerm('');
                   onFilterChange({ query_term: '', page: 1 });
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cv-text-muted hover:text-[var(--cv-text)] p-1 rounded-full hover:bg-[var(--cv-surface-hover)]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 cv-text-muted hover:text-[var(--cv-text)] p-1 rounded-md hover:bg-[var(--cv-surface-hover)] cursor-pointer"
                 aria-label="Clear search term"
               >
                 <X className="w-3.5 h-3.5" />
@@ -154,25 +165,20 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
           <button
             type="submit"
-            className="cv-btn-primary h-11 px-7 font-bold text-xs sm:text-sm rounded-xl shadow-md transition cursor-pointer shrink-0"
+            className="cv-btn-primary h-10 px-4 sm:px-6 font-semibold text-xs sm:text-sm rounded-lg transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             Search
           </button>
         </form>
 
-        {/* High-Frequency Quick Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
+        {/* Streamlined Quick Filter Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs pb-0.5">
           {POPULAR_QUICK_FILTERS.map((item) => {
             let isSelected = false;
-            if (item.type === 'reset') {
-              isSelected = activeFilterCount === 0;
-            } else if (item.type === 'quality') {
-              isSelected = filters.quality === item.value;
-            } else if (item.type === 'rating') {
-              isSelected = filters.minimum_rating === item.value;
-            } else if (item.type === 'genre') {
-              isSelected = filters.genre === item.value;
-            }
+            if (item.type === 'reset') isSelected = activeFilterCount === 0;
+            else if (item.type === 'quality') isSelected = filters.quality === item.value;
+            else if (item.type === 'rating') isSelected = filters.minimum_rating === item.value;
+            else if (item.type === 'genre') isSelected = filters.genre === item.value;
 
             return (
               <button
@@ -189,10 +195,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     onFilterChange({ genre: filters.genre === item.value ? 'All' : (item.value as string), page: 1 });
                   }
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
-                  isSelected
-                    ? 'cv-btn-primary shadow-sm'
-                    : 'cv-btn-secondary'
+                aria-pressed={isSelected}
+                className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
+                  isSelected ? 'cv-btn-primary border-transparent' : 'cv-btn-secondary'
                 }`}
               >
                 {item.label}
@@ -201,10 +206,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           })}
         </div>
 
-        {/* Active Filter Dismissal Bar (When filters are active) */}
+        {/* Active Filter Dismissal Strip */}
         {activeFilterCount > 0 && (
-          <div className="mt-3 pt-3 border-t cv-border-subtle flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-[11px] font-bold cv-text-muted uppercase tracking-wider mr-1">Active:</span>
+          <div className="mt-3 pt-3 border-t cv-border-subtle flex flex-wrap items-center gap-2 text-xs">
+            <span className="cv-text-muted font-medium">Active:</span>
 
             {filters.query_term && (
               <button
@@ -213,10 +218,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   setSearchTerm('');
                   onFilterChange({ query_term: '', page: 1 });
                 }}
-                className="cv-badge-neutral inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
               >
-                <span>Query: "{filters.query_term}"</span>
-                <X className="w-3 h-3" />
+                <span>“{filters.query_term}”</span>
+                <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}
 
@@ -224,9 +229,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={() => onFilterChange({ genre: 'All', page: 1 })}
-                className="cv-nav-soft-active inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-text-accent hover:underline cursor-pointer"
               >
-                <span>Genre: {filters.genre}</span>
+                <span>{filters.genre}</span>
                 <X className="w-3 h-3" />
               </button>
             )}
@@ -235,10 +240,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={() => onFilterChange({ quality: 'All', page: 1 })}
-                className="cv-badge-info inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
               >
-                <span>Quality: {filters.quality}</span>
-                <X className="w-3 h-3" />
+                <span>{filters.quality}</span>
+                <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}
 
@@ -246,9 +251,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={() => onFilterChange({ minimum_rating: 0, page: 1 })}
-                className="cv-rating-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-rating hover:underline cursor-pointer tabular-nums"
               >
-                <span>Rating: ★ {filters.minimum_rating}+</span>
+                <span>★ {filters.minimum_rating}+</span>
                 <X className="w-3 h-3" />
               </button>
             )}
@@ -257,10 +262,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={() => onFilterChange({ year: 'All', page: 1 })}
-                className="cv-badge-neutral inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer tabular-nums"
               >
-                <span>Year: {filters.year}</span>
-                <X className="w-3 h-3" />
+                <span>{filters.year}</span>
+                <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}
 
@@ -268,27 +273,26 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={() => onFilterChange({ language: 'All', page: 1 })}
-                className="cv-badge-neutral inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
               >
-                <span>Language: {filters.language}</span>
-                <X className="w-3 h-3" />
+                <span>{filters.language}</span>
+                <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}
 
             <button
               type="button"
               onClick={onReset}
-              className="text-[11px] cv-text-muted hover:text-[var(--cv-text)] underline cursor-pointer ml-1"
+              className="cv-text-muted hover:text-[var(--cv-text)] underline underline-offset-4 cursor-pointer ml-auto"
             >
-              Clear All
+              Clear all
             </button>
           </div>
         )}
 
-        {/* Collapsible Filters & Sorting Matrix Drawer */}
+        {/* Collapsible Flat Advanced Filter Drawer (No Nested Card Boxes) */}
         {showAdvanced && (
-          <div id="advanced-filters-drawer" className="mt-4 pt-4 border-t cv-border space-y-4 animate-in fade-in duration-200">
-            {/* Primary Dropdown Matrix */}
+          <div id="advanced-filters-drawer" className="mt-4 pt-4 border-t cv-border space-y-5 animate-in fade-in duration-150">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {[
                 { label: 'Quality', value: filters.quality, key: 'quality', options: QUALITIES },
@@ -302,8 +306,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 { label: 'Year', value: filters.year || 'All', key: 'year', options: YEAR_OPTIONS },
                 { label: 'Language', value: filters.language || 'All', key: 'language', options: LANGUAGE_OPTIONS },
               ].map((field) => (
-                <div key={field.key} className="space-y-1.5">
-                  <label htmlFor={`filter-${field.key}`} className="block text-xs font-semibold cv-text-muted">{field.label}:</label>
+                <div key={field.key} className="space-y-1">
+                  <label htmlFor={`filter-${field.key}`} className="block text-xs font-medium cv-text-muted">
+                    {field.label}
+                  </label>
                   <select
                     id={`filter-${field.key}`}
                     name={field.key}
@@ -314,7 +320,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         page: 1,
                       })
                     }
-                    className="cv-select w-full border rounded-lg px-3 py-2 text-xs focus:border-[var(--cv-input-border-focus)] cursor-pointer"
+                    className="cv-select w-full h-9 border rounded-lg px-2.5 text-xs focus:border-[var(--cv-input-border-focus)] cursor-pointer"
                   >
                     {field.options.map((opt: any) => (
                       <option
@@ -328,14 +334,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
               ))}
 
-              <div className="space-y-1.5">
-                <label htmlFor="filter-order-by" className="block text-xs font-semibold cv-text-muted">Order By:</label>
+              <div className="space-y-1">
+                <label htmlFor="filter-order-by" className="block text-xs font-medium cv-text-muted">
+                  Sort by
+                </label>
                 <select
                   id="filter-order-by"
                   name="orderBy"
                   value={currentSortKey}
                   onChange={handleSortChange}
-                  className="cv-select w-full border rounded-lg px-3 py-2 text-xs focus:border-[var(--cv-input-border-focus)] cursor-pointer"
+                  className="cv-select w-full h-9 border rounded-lg px-2.5 text-xs focus:border-[var(--cv-input-border-focus)] cursor-pointer"
                 >
                   {MOVIE_SORT_OPTIONS.map((s) => (
                     <option key={s.key} value={s.key}>
@@ -345,35 +353,32 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </select>
               </div>
             </div>
-            {/* Decade & Year Range Dual Slider */}
-            <div className="cv-surface-muted p-3.5 rounded-xl border space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-bold cv-text-secondary flex items-center gap-1.5">
-                  <CalendarRange className="w-3.5 h-3.5 cv-rating" />
-                  <span>Decade & Year Range:</span>
-                </label>
-                <div className="flex items-center gap-2">
-                  <span className="cv-rating-badge font-mono text-xs font-bold px-2 py-0.5 rounded border">
-                    {filters.min_year || 1950} — {filters.max_year || 2026}
+
+            {/* Year Range */}
+            <div className="pt-4 border-t cv-border-subtle space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold cv-text-secondary">Year range</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs cv-text tabular-nums">
+                    {filters.min_year || 1950} – {filters.max_year || 2026}
                   </span>
                   {(filters.min_year || filters.max_year) && (
                     <button
                       type="button"
                       onClick={() => onFilterChange({ min_year: undefined, max_year: undefined, decade: 'All', page: 1 })}
-                      className="text-[10px] cv-text-muted hover:text-[var(--cv-text)] underline cursor-pointer"
+                      className="text-xs cv-text-muted hover:text-[var(--cv-text)] underline underline-offset-4 cursor-pointer"
                     >
-                      Clear Range
+                      Clear
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Dual Range Sliders */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] cv-text-muted">
-                    <label htmlFor="filter-min-year">From Year:</label>
-                    <span className="font-mono font-bold cv-text">{filters.min_year || 1950}</span>
+                  <div className="flex justify-between text-[11px] cv-text-muted tabular-nums">
+                    <label htmlFor="filter-min-year">From</label>
+                    <span>{filters.min_year || 1950}</span>
                   </div>
                   <input
                     id="filter-min-year"
@@ -397,9 +402,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] cv-text-muted">
-                    <label htmlFor="filter-max-year">To Year:</label>
-                    <span className="font-mono font-bold cv-text">{filters.max_year || 2026}</span>
+                  <div className="flex justify-between text-[11px] cv-text-muted tabular-nums">
+                    <label htmlFor="filter-max-year">To</label>
+                    <span>{filters.max_year || 2026}</span>
                   </div>
                   <input
                     id="filter-max-year"
@@ -423,14 +428,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
               </div>
 
-              {/* Quick Era Presets */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[10px] uppercase font-bold cv-text-muted mr-1">Presets:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
                 {[
-                  { label: 'Classic Cinema (1970–1999)', min: 1970, max: 1999 },
-                  { label: 'Modern Era (2000–2019)', min: 2000, max: 2019 },
-                  { label: 'New Releases (2020–2026)', min: 2020, max: 2026 },
-                  { label: 'Golden Age (1950–1969)', min: 1950, max: 1969 },
+                  { label: '1950–1969', min: 1950, max: 1969 },
+                  { label: '1970–1999', min: 1970, max: 1999 },
+                  { label: '2000–2019', min: 2000, max: 2019 },
+                  { label: '2020–2026', min: 2020, max: 2026 },
                 ].map((preset) => {
                   const isActive = filters.min_year === preset.min && filters.max_year === preset.max;
                   return (
@@ -438,10 +441,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       key={preset.label}
                       type="button"
                       onClick={() => onFilterChange({ min_year: preset.min, max_year: preset.max, decade: 'All', page: 1 })}
-                      className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
-                        isActive
-                          ? 'cv-rating-badge font-bold'
-                          : 'cv-btn-secondary'
+                      className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
+                        isActive ? 'cv-nav-soft-active' : 'cv-btn-secondary'
                       }`}
                     >
                       {preset.label}
@@ -451,15 +452,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               </div>
             </div>
 
-            {/* Runtime & Codec Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Runtime Filter */}
-              <div className="cv-surface-muted p-3 rounded-xl border space-y-2">
-                <label className="block text-xs font-bold cv-text-secondary flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 cv-text-accent" />
-                  <span>Runtime Length:</span>
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
+            {/* Runtime & Codec */}
+            <div className="pt-4 border-t cv-border-subtle grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold cv-text-secondary">Runtime</span>
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5">
                   {RUNTIME_OPTIONS.map((rt) => {
                     const isActive = (filters.runtime_bracket || 'all') === rt.value;
                     return (
@@ -467,10 +464,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         key={rt.value}
                         type="button"
                         onClick={() => onFilterChange({ runtime_bracket: rt.value, page: 1 })}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition cursor-pointer border ${
-                          isActive
-                            ? 'cv-nav-soft-active'
-                            : 'cv-btn-secondary'
+                        className={`h-8 px-2.5 rounded-lg text-xs font-medium text-left transition-colors cursor-pointer border truncate ${
+                          isActive ? 'cv-nav-soft-active' : 'cv-btn-secondary'
                         }`}
                       >
                         {rt.label}
@@ -480,13 +475,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
               </div>
 
-              {/* Codec & Surround Sound Filter */}
-              <div className="cv-surface-muted p-3 rounded-xl border space-y-2">
-                <label className="block text-xs font-bold cv-text-secondary flex items-center gap-1.5">
-                  <Volume2 className="w-3.5 h-3.5 text-[var(--cv-success-soft-fg)]" />
-                  <span>Audio & Codec Filter:</span>
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold cv-text-secondary">Audio & codec</span>
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5">
                   {CODEC_AUDIO_OPTIONS.map((ca) => {
                     const isActive = (filters.codec || 'all') === ca.value;
                     return (
@@ -494,10 +485,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         key={ca.value}
                         type="button"
                         onClick={() => onFilterChange({ codec: ca.value, page: 1 })}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition cursor-pointer border ${
-                          isActive
-                            ? 'cv-badge-success'
-                            : 'cv-btn-secondary'
+                        className={`h-8 px-2.5 rounded-lg text-xs font-medium text-left transition-colors cursor-pointer border truncate ${
+                          isActive ? 'cv-nav-soft-active' : 'cv-btn-secondary'
                         }`}
                       >
                         {ca.label}
@@ -509,35 +498,20 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             </div>
           </div>
         )}
-
-        <div className="mt-4 pt-3 border-t cv-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs cv-text-muted">
-          <span>
-            Results:{' '}
-            {isLoading ? (
-              <span className="cv-text-accent animate-pulse">Loading...</span>
-            ) : (
-              <span className="cv-text font-bold">{totalResults.toLocaleString()} titles</span>
-            )}
-          </span>
-          {activeFilterCount > 0 && (
-            <span className="text-[11px] cv-rating font-mono font-semibold">
-              {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
-            </span>
-          )}
-        </div>
       </div>
 
-      {/* Quick Filter Pills */}
-      <nav className="space-y-2" aria-label="Quick filters">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
-          <span className="text-[11px] font-bold cv-text-muted uppercase shrink-0 mr-1">Genre:</span>
+      {/* Compact Horizontal Genre & Era Ribbons */}
+      <nav className="space-y-2" aria-label="Quick genre and era filters">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <span className="text-[11px] font-medium cv-text-muted shrink-0 mr-1">Genre</span>
           {GENRES.map((g) => (
             <button
               key={g}
+              type="button"
               onClick={() => onFilterChange({ genre: g, page: 1 })}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer border ${
+              className={`h-7 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0 cursor-pointer border ${
                 filters.genre.toLowerCase() === g.toLowerCase()
-                  ? 'cv-btn-primary shadow-sm'
+                  ? 'cv-btn-primary border-transparent'
                   : 'cv-btn-secondary'
               }`}
             >
@@ -546,24 +520,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
-          <span className="text-[11px] font-bold cv-text-muted uppercase shrink-0 mr-1">Era:</span>
-          {[
-            { label: 'All', value: 'All' },
-            { label: '2026', value: '2026' },
-            { label: '2025', value: '2025' },
-            { label: '2024', value: '2024' },
-            { label: '2010s', value: '2010-2019' },
-            { label: '2000s', value: '2000-2009' },
-            { label: '90s', value: '1990-1999' },
-            { label: '80s', value: '1980-1989' },
-          ].map((era) => (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <span className="text-[11px] font-medium cv-text-muted shrink-0 mr-1">Era</span>
+          {ERA_FILTERS.map((era) => (
             <button
               key={era.label}
+              type="button"
               onClick={() => onFilterChange({ year: era.value, page: 1 })}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0 cursor-pointer border ${
+              className={`h-7 px-2.5 rounded-lg text-xs font-medium tabular-nums whitespace-nowrap transition-colors shrink-0 cursor-pointer border ${
                 (filters.year || 'All') === era.value
-                  ? 'cv-rating-badge font-bold'
+                  ? 'cv-nav-soft-active'
                   : 'cv-btn-secondary'
               }`}
             >

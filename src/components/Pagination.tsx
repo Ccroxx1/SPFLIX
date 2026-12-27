@@ -60,25 +60,24 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 my-10">
-      
-      {/* First Page */}
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1.5 my-10">
       <button
+        type="button"
         onClick={() => handlePageClick(1)}
         disabled={currentPage === 1}
-        className="cv-card-interactive p-2 sm:px-3 sm:py-2 disabled:opacity-40 rounded-full border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+        className="hidden sm:flex cv-card-interactive h-9 px-3 disabled:opacity-35 rounded-lg border text-xs font-medium items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
         aria-label="First page"
         title="First page"
       >
         <ChevronsLeft className="w-4 h-4 shrink-0" />
-        <span className="hidden sm:inline">First</span>
+        <span>First</span>
       </button>
 
-      {/* Prev Page */}
       <button
+        type="button"
         onClick={() => handlePageClick(currentPage - 1)}
         disabled={currentPage === 1}
-        className="cv-card-interactive p-2 sm:px-3 sm:py-2 disabled:opacity-40 rounded-full border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+        className="cv-card-interactive h-9 px-2.5 sm:px-3 disabled:opacity-35 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
         aria-label="Previous page"
         title="Previous page"
       >
@@ -86,12 +85,11 @@ export const Pagination: React.FC<PaginationProps> = ({
         <span className="hidden sm:inline">Prev</span>
       </button>
 
-      {/* Page Numbers */}
       {getPageNumbers().map((p, idx) => {
         if (p === '...') {
           return (
-            <span key={`dots-${idx}`} className="px-2 cv-text-muted font-mono text-sm">
-              ...
+            <span key={`dots-${idx}`} className="px-1.5 cv-text-muted text-xs tabular-nums">
+              …
             </span>
           );
         }
@@ -101,12 +99,13 @@ export const Pagination: React.FC<PaginationProps> = ({
 
         return (
           <button
+            type="button"
             key={pageNum}
             onClick={() => handlePageClick(pageNum)}
             aria-current={isActive ? 'page' : undefined}
-            className={`min-w-9 h-9 px-3 rounded-full text-xs font-bold font-mono transition-colors cursor-pointer ${
+            className={`min-w-9 h-9 px-2.5 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
               isActive
-                ? 'cv-btn-primary shadow-md'
+                ? 'cv-btn-primary'
                 : 'cv-card-interactive border'
             }`}
           >
@@ -115,11 +114,11 @@ export const Pagination: React.FC<PaginationProps> = ({
         );
       })}
 
-      {/* Next Page */}
       <button
+        type="button"
         onClick={() => handlePageClick(currentPage + 1)}
         disabled={currentPage >= totalPages}
-        className="cv-card-interactive p-2 sm:px-3 sm:py-2 disabled:opacity-40 rounded-full border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+        className="cv-card-interactive h-9 px-2.5 sm:px-3 disabled:opacity-35 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
         aria-label="Next page"
         title="Next page"
       >
@@ -127,18 +126,17 @@ export const Pagination: React.FC<PaginationProps> = ({
         <ChevronRight className="w-4 h-4 shrink-0" />
       </button>
 
-      {/* Last Page */}
       <button
+        type="button"
         onClick={() => handlePageClick(totalPages)}
         disabled={currentPage >= totalPages}
-        className="cv-card-interactive p-2 sm:px-3 sm:py-2 disabled:opacity-40 rounded-full border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+        className="hidden sm:flex cv-card-interactive h-9 px-3 disabled:opacity-35 rounded-lg border text-xs font-medium items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
         aria-label="Last page"
         title={`Last page (${totalPages})`}
       >
-        <span className="hidden sm:inline">Last</span>
+        <span>Last</span>
         <ChevronsRight className="w-4 h-4 shrink-0" />
       </button>
-
-    </div>
+    </nav>
   );
 };

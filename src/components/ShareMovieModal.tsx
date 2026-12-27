@@ -67,7 +67,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     movie?.summary ||
     movie?.synopsis ||
     customSynopsis ||
-    'Download and stream in high-definition 720p, 1080p, and 4K Ultra HD on CineVault.';
+    'Download and stream in high-definition 720p, 1080p, and 4K Ultra HD on SPflix+.';
   
   // Clean short synopsis (concise description for 9:16 story display)
   const cleanSynopsis = rawSynopsis.replace(/\s+/g, ' ').trim();
@@ -98,7 +98,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     : customShareUrl || (typeof window !== 'undefined' ? window.location.href : SITE_BASE_URL);
 
   // Clean filename slug for story download
-  const fileSlug = (title || 'cinevault-movie')
+  const fileSlug = (title || 'spflix-movie')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
@@ -194,7 +194,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
 
   /**
    * Generates a 1080x1920 (9:16) high-resolution vertical story card on Canvas
-   * Includes: Movie Poster, Title, Concise Description, and "CineVault By Sasuu" branding
+   * Includes: Movie Poster, Title, Concise Description, and "SPflix+" branding
    */
   const generate9x16StoryBlob = async (): Promise<Blob | null> => {
     const canvas = canvasRef.current || document.createElement('canvas');
@@ -334,7 +334,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     ctx.stroke();
 
     // Calculate exact header content layout so dot never overlaps text
-    const headerText = 'CINEVAULT • STORIES & STATUS';
+    const headerText = 'SPFLIX+ • STORIES & STATUS';
     ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const headerTextWidth = ctx.measureText(headerText).width;
     const dotRadius = 6;
@@ -498,15 +498,14 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     drawWrappedText(ctx, `"${shortSynopsis}"`, 540, synopsisStartY, 920, 44, 3, 'center');
     ctx.restore();
 
-    // 10. The Requested "CineVault By Sasuu" Branding at the Bottom
+    // 10. SPflix+ Branding at the Bottom
     const brandingDividerY = 1630;
-    // Gradient Divider Line
     ctx.save();
     const lineGrad = ctx.createLinearGradient(140, 0, 940, 0);
     lineGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    lineGrad.addColorStop(0.2, 'rgba(225, 29, 72, 0.7)');
-    lineGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.9)');
-    lineGrad.addColorStop(0.8, 'rgba(225, 29, 72, 0.7)');
+    lineGrad.addColorStop(0.25, 'rgba(36, 59, 99, 0.85)');
+    lineGrad.addColorStop(0.5, 'rgba(230, 184, 63, 0.95)');
+    lineGrad.addColorStop(0.75, 'rgba(36, 59, 99, 0.85)');
     lineGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.strokeStyle = lineGrad;
     ctx.lineWidth = 3;
@@ -516,61 +515,65 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     ctx.stroke();
     ctx.restore();
 
-    // Branding Container Box - Generously sized (750px) so text never collides or overflows
     const brandBoxW = 750;
     const brandBoxH = 130;
-    const brandBoxX = (1080 - brandBoxW) / 2; // 165
+    const brandBoxX = (1080 - brandBoxW) / 2;
     const brandBoxY = 1665;
     ctx.save();
     drawRoundedRect(ctx, brandBoxX, brandBoxY, brandBoxW, brandBoxH, 24);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+    ctx.fillStyle = 'rgba(16, 24, 39, 0.92)';
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle = 'rgba(154, 166, 181, 0.25)';
     ctx.stroke();
 
-    // CineVault Logo Emblem Badge
+    // SP+ Monogram Badge
     const emblemSize = 74;
     const emblemX = brandBoxX + 28;
     const emblemY = brandBoxY + (brandBoxH - emblemSize) / 2;
-    drawRoundedRect(ctx, emblemX, emblemY, emblemSize, emblemSize, 18);
-    const emblemGrad = ctx.createLinearGradient(emblemX, emblemY, emblemX + emblemSize, emblemY + emblemSize);
-    emblemGrad.addColorStop(0, '#E11D48');
-    emblemGrad.addColorStop(1, '#9F1239');
-    ctx.fillStyle = emblemGrad;
+    drawRoundedRect(ctx, emblemX, emblemY, emblemSize, emblemSize, 16);
+    ctx.fillStyle = '#182334';
     ctx.fill();
-    ctx.font = 'bold 36px sans-serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center';
-    ctx.fillText('CV', emblemX + emblemSize / 2, emblemY + 49);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#243B63';
+    ctx.stroke();
 
-    // Primary Brand Text: "CineVault By Sasuu" with measured kerning gap
-    const textStartX = emblemX + emblemSize + 22;
+    ctx.font = '900 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
-    ctx.font = '900 40px -apple-system, BlinkMacSystemFont, "Montserrat", sans-serif';
-
-    const cineVaultWord = 'CineVault';
-    const cineVaultW = ctx.measureText(cineVaultWord).width;
-    const spaceW = ctx.measureText(' ').width + 8; // Proper distinct spacing
-
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(cineVaultWord, textStartX, brandBoxY + 56);
+    ctx.fillText('SP', emblemX + 12, emblemY + 47);
+    ctx.fillStyle = '#E6B83F';
+    ctx.fillText('+', emblemX + 49, emblemY + 47);
 
-    ctx.fillStyle = '#FB7185';
-    ctx.fillText('By Sasuu', textStartX + cineVaultW + spaceW, brandBoxY + 56);
+    // Official SPflix+ Wordmark
+    const textStartX = emblemX + emblemSize + 24;
+    ctx.textAlign = 'left';
+    ctx.font = '900 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const spWord = 'SP';
+    const spW = ctx.measureText(spWord).width;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(spWord, textStartX, brandBoxY + 58);
 
-    // Subtitle & Canonical Website (fits comfortably inside the 750px box)
-    ctx.font = '600 20.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillStyle = '#9CA3AF';
-    ctx.fillText('Watch Trailer & Stream HD • moviesandseries.xyz', textStartX, brandBoxY + 97);
+    ctx.font = '500 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const flixWord = 'flix';
+    const flixW = ctx.measureText(flixWord).width;
+    ctx.fillStyle = '#D6DEE8';
+    ctx.fillText(flixWord, textStartX + spW, brandBoxY + 58);
+
+    ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#E6B83F';
+    ctx.fillText('+', textStartX + spW + flixW + 2, brandBoxY + 56);
+
+    ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#9AA6B5';
+    ctx.fillText('Every story has a place. • spflix.net', textStartX, brandBoxY + 98);
     ctx.restore();
 
-    // Story Safe Zone Bottom Tip
     ctx.save();
     ctx.font = '500 20px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillStyle = 'rgba(156, 163, 175, 0.85)';
+    ctx.fillStyle = 'rgba(154, 166, 181, 0.85)';
     ctx.textAlign = 'center';
-    ctx.fillText('Optimized 9:16 Vertical Story • Tap to Stream in HD', 540, 1845);
+    ctx.fillText('Discover. Explore. Connect. • spflix.net', 540, 1845);
     ctx.restore();
 
     // Convert Canvas to Blob (with try-catch if cross-origin tainted)
@@ -675,8 +678,8 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
       const captionText = [
         headerBlock,
         linkBlock,
-        `— CineVault By Sasuu`,
-        `#CineVault #CineVaultBySasuu #FacebookStories #TVShows #Movies`
+        `— SPflix+`,
+        `#SPflix+ #SPflix+BySasuu #FacebookStories #TVShows #Movies`
       ].join('\n\n');
 
       if (blob && typeof navigator !== 'undefined' && navigator.canShare) {
@@ -684,7 +687,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: `${title} — CineVault By Sasuu`,
+            title: `${title} — SPflix+`,
             text: captionText,
             url: shareUrl
           });
@@ -696,7 +699,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
       // If file share is not supported, fallback to native text/url share
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({
-          title: `${title} — CineVault By Sasuu`,
+          title: `${title} — SPflix+`,
           text: captionText,
           url: shareUrl
         });
@@ -771,8 +774,8 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
     const caption = [
       headerBlock,
       linkBlock,
-      `— CineVault By Sasuu`,
-      `#CineVault #CineVaultBySasuu #FacebookStories #TVShows #Movies`
+      `— SPflix+`,
+      `#SPflix+ #SPflix+BySasuu #FacebookStories #TVShows #Movies`
     ].join('\n\n');
 
     navigator.clipboard.writeText(caption);
@@ -784,37 +787,37 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
    * Feed Sharing Actions
    */
   const handleFacebookShare = () => {
-    const quote = `🎬 ${title} (${year || 'Film'})${rating ? ` — ★ ${rating}/10 IMDb` : ''}\n\n"${shortSynopsis}"\n\nWatch trailer, view poster & download on CineVault By Sasuu:`;
+    const quote = `🎬 ${title} (${year || 'Film'})${rating ? ` — ★ ${rating}/10 IMDb` : ''}\n\n"${shortSynopsis}"\n\nWatch trailer, view poster & download on SPflix+:`;
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(quote)}`;
     window.open(fbUrl, '_blank', 'noopener,noreferrer,width=650,height=550');
   };
 
   const handleTwitterShare = () => {
-    const text = `🎬 ${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10]` : ''}\n\n"${shortSynopsis.slice(0, 130)}..."\n\n#CineVaultBySasuu #Movies`;
+    const text = `🎬 ${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10]` : ''}\n\n"${shortSynopsis.slice(0, 130)}..."\n\n#SPflix+BySasuu #Movies`;
     const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
     window.open(twitterUrl, '_blank', 'noopener,noreferrer,width=650,height=550');
   };
 
   const handleWhatsAppShare = () => {
-    const text = `🎬 *${title}* (${year || 'Film'})\n⭐ Rating: ${rating ? `${rating}/10 IMDb` : 'N/A'}${genres.length > 0 ? `\n🎭 Genres: ${genres.slice(0, 3).join(', ')}` : ''}\n\n📝 _"${shortSynopsis}"_\n\n🖼 Poster: ${absolutePosterUrl}\n🔗 Stream & Download: ${shareUrl}\n\n— *CineVault By Sasuu*`;
+    const text = `🎬 *${title}* (${year || 'Film'})\n⭐ Rating: ${rating ? `${rating}/10 IMDb` : 'N/A'}${genres.length > 0 ? `\n🎭 Genres: ${genres.slice(0, 3).join(', ')}` : ''}\n\n📝 _"${shortSynopsis}"_\n\n🖼 Poster: ${absolutePosterUrl}\n🔗 Stream & Download: ${shareUrl}\n\n— *SPflix+*`;
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleTelegramShare = () => {
-    const text = `🎬 ${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10 IMDb]` : ''}\n\n"${shortSynopsis}"\n\nCineVault By Sasuu:`;
+    const text = `🎬 ${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10 IMDb]` : ''}\n\n"${shortSynopsis}"\n\nSPflix+:`;
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
     window.open(tgUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleRedditShare = () => {
-    const redditTitle = `${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10 IMDb]` : ''} — CineVault By Sasuu`;
+    const redditTitle = `${title} (${year || 'Film'})${rating ? ` [★ ${rating}/10 IMDb]` : ''} — SPflix+`;
     const redditUrl = `https://reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(redditTitle)}`;
     window.open(redditUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handlePinterestShare = () => {
-    const desc = `${title} (${year || 'Film'})${rating ? ` — ★ ${rating}/10 IMDb` : ''}. ${shortSynopsis} | CineVault By Sasuu`;
+    const desc = `${title} (${year || 'Film'})${rating ? ` — ★ ${rating}/10 IMDb` : ''}. ${shortSynopsis} | SPflix+`;
     const pinUrl = `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl)}&media=${encodeURIComponent(absolutePosterUrl)}&description=${encodeURIComponent(desc)}`;
     window.open(pinUrl, '_blank', 'noopener,noreferrer,width=750,height=600');
   };
@@ -825,8 +828,8 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
   };
 
   const handleEmailShare = () => {
-    const subject = `Check out "${title}" (${year || 'Film'}) on CineVault By Sasuu`;
-    const body = `Hi,\n\nI thought you might enjoy this film:\n\n${title} (${year || 'Film'})\nIMDb Rating: ${rating ? `${rating}/10` : 'N/A'}\nGenres: ${genres.join(', ') || 'N/A'}\n\nSynopsis:\n"${cleanSynopsis}"\n\nPoster: ${absolutePosterUrl}\n\nWatch trailer and download high-speed torrents:\n${shareUrl}\n\nShared via CineVault By Sasuu`;
+    const subject = `Check out "${title}" (${year || 'Film'}) on SPflix+`;
+    const body = `Hi,\n\nI thought you might enjoy this film:\n\n${title} (${year || 'Film'})\nIMDb Rating: ${rating ? `${rating}/10` : 'N/A'}\nGenres: ${genres.join(', ') || 'N/A'}\n\nSynopsis:\n"${cleanSynopsis}"\n\nPoster: ${absolutePosterUrl}\n\nWatch trailer and download high-speed torrents:\n${shareUrl}\n\nShared via SPflix+`;
     window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
@@ -845,7 +848,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
       '',
       `🖼 Poster: ${absolutePosterUrl}`,
       `🔗 Watch & Download: ${shareUrl}`,
-      `— CineVault By Sasuu`
+      `— SPflix+`
     ].filter(Boolean).join('\n');
 
     navigator.clipboard.writeText(cardText);
@@ -1035,25 +1038,26 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
                         "{shortSynopsis}"
                       </p>
 
-                      {/* THE REQUESTED BRANDING AT THE BOTTOM: "CineVault By Sasuu" */}
-                      <div className="pt-2 border-t border-rose-500/30">
-                        <div className="p-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 flex items-center justify-between gap-2 shadow-lg">
+                      {/* SPflix+ branding at bottom */}
+                      <div className="pt-2 border-t border-[#E6B83F]/30">
+                        <div className="p-1.5 rounded-xl bg-[#101827]/90 backdrop-blur-md border border-white/15 flex items-center justify-between gap-2 shadow-lg">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center font-black text-[10px] text-white shrink-0 shadow-sm">
-                              CV
+                            <div className="w-6 h-6 rounded-md bg-[#182334] border border-[#243B63] flex items-center justify-center font-black text-[9px] text-white shrink-0">
+                              <span>SP</span><span className="text-[#E6B83F]">+</span>
                             </div>
                             <div className="min-w-0 leading-none">
-                              <div className="flex items-center gap-1.5 font-black text-[11px] tracking-tight">
-                                <span className="story-branding-title text-white">CineVault</span>
-                                <span className="text-rose-400 font-bold ml-0.5">By Sasuu</span>
+                              <div className="flex items-center font-black text-[11px] tracking-tight">
+                                <span className="story-branding-title text-white">SP</span>
+                                <span className="font-medium text-[#D6DEE8]">flix</span>
+                                <span className="text-[#E6B83F] font-extrabold">+</span>
                               </div>
-                              <div className="text-[8px] text-neutral-300 font-mono truncate mt-0.5">
-                                moviesandseries.xyz
+                              <div className="text-[8px] text-[#9AA6B5] font-mono truncate mt-0.5">
+                                spflix.net
                               </div>
                             </div>
                           </div>
-                          <span className="shrink-0 text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-600/40 text-rose-300 border border-rose-500/40">
-                            Stream HD
+                          <span className="shrink-0 text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E6B83F]/15 text-[#E6B83F] border border-[#E6B83F]/35">
+                            Explore
                           </span>
                         </div>
                       </div>
@@ -1075,7 +1079,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
                       Post to Facebook, Instagram &amp; WhatsApp Status
                     </h4>
                     <p className="text-xs leading-relaxed cv-text-muted">
-                      Download this high-resolution 9:16 card or share it straight to your device's story editor with the movie title, description, and CineVault By Sasuu branding.
+                      Download this high-resolution 9:16 card or share it straight to your device's story editor with the movie title, description, and SPflix+ branding.
                     </p>
                   </div>
 
@@ -1282,7 +1286,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
                     <div className="pt-1 flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold cv-badge-success border px-2 py-0.5 rounded-full">
                         <Sparkles size={10} />
-                        CineVault By Sasuu Official Link
+                        SPflix+ Official Link
                       </span>
                     </div>
                   </div>
@@ -1488,7 +1492,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--cv-nav-active-bg)' }} />
             <span className="cv-text-secondary font-semibold">
-              CineVault By Sasuu • 9:16 Stories &amp; Social Engine
+              SPflix+ • 9:16 Stories &amp; Social Engine
             </span>
           </div>
           <button

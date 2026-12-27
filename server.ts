@@ -194,7 +194,7 @@ async function fetchFromApi(endpoint: string, queryParams: Record<string, any>):
   }
 
   // Keep serverless requests bounded. A slow upstream API must never prevent
-  // Vercel from returning the CineVault application.
+  // Vercel from returning the SPflix+ application.
   const timeoutMs = 3500;
   const mirrors = API_BASE_URLS.slice(0, 4);
 
@@ -205,7 +205,7 @@ async function fetchFromApi(endpoint: string, queryParams: Record<string, any>):
     try {
       const res = await fetch(`${baseUrl}/${endpoint}?${queryString}`, {
         headers: {
-          'User-Agent': 'CineVault/1.0',
+          'User-Agent': 'SPflix+/1.0',
           'Accept': 'application/json'
         },
         signal: controller.signal
@@ -248,7 +248,7 @@ async function fetchFromApi(endpoint: string, queryParams: Record<string, any>):
 }
 
 // Common API Routes
-app.get('/api/health', (req, res) => res.send('CineVault OK'));
+app.get('/api/health', (req, res) => res.send('SPflix+ OK'));
 
 // Protected IndexNow Batch Submission Endpoint (requires INDEXNOW_SUBMIT_SECRET or CRON_SECRET)
 app.all('/api/indexnow', async (req, res) => {
@@ -324,7 +324,7 @@ async function generateLocalCineBotResponse(prompt: string, context?: any): Prom
 
   // 1. Check for specific famous TV series queries
   if (lower.includes('loki')) {
-    editorialPitch = 'Looking for **Loki**? The acclaimed Marvel Studios / Disney+ series stars Tom Hiddleston as the God of Mischief navigating the Time Variance Authority (TVA) across multiple timelines and realities. You can explore all seasons and episodes right here in CineVault!';
+    editorialPitch = 'Looking for **Loki**? The acclaimed Marvel Studios / Disney+ series stars Tom Hiddleston as the God of Mischief navigating the Time Variance Authority (TVA) across multiple timelines and realities. You can explore all seasons and episodes right here in SPflix+!';
     const lokiShow = await resolveTvShowByTitle('Loki');
     if (lokiShow) {
       suggestedShows.push({
@@ -511,7 +511,7 @@ async function generateLocalCineBotResponse(prompt: string, context?: any): Prom
             showData: foundShow
           });
           if (!editorialPitch) {
-            editorialPitch = `Found TV series **${foundShow.name}**${foundShow.year ? ` (${foundShow.year})` : ''} on ${foundShow.network || 'television'}. You can explore episodes, seasons, and torrent releases directly in CineVault:`;
+            editorialPitch = `Found TV series **${foundShow.name}**${foundShow.year ? ` (${foundShow.year})` : ''} on ${foundShow.network || 'television'}. You can explore episodes, seasons, and torrent releases directly in SPflix+:`;
           }
         }
       } catch {}
@@ -624,10 +624,10 @@ app.post('/api/cinebot/chat', async (req, res) => {
 
   if (ai) {
     try {
-      const systemInstruction = `You are CineBot, CineVault's conversational AI concierge and expert in both cinema and television series.
+      const systemInstruction = `You are Ask SP+, SPflix+'s movie and TV series discovery guide.
 You possess deep, encyclopedic knowledge of cinema history, directors, screenplays, cinematographers, cult classics, and blockbusters, AS WELL AS prestige television series across all networks and platforms (HBO, Netflix, Apple TV+, AMC, BBC, Disney+, Showtime, Prime Video, FX, Hulu, etc.).
 
-CineVault features BOTH a complete Movie catalog (powered by YTS) AND a Television Series catalog (powered by TVmaze and EZTV with full episode guides, season torrents, and playback).
+SPflix+ features BOTH a complete Movie catalog (powered by YTS) AND a Television Series catalog (powered by TVmaze and EZTV with full episode guides, season torrents, and playback).
 
 Your core objectives:
 1. Understand whether the user is asking about a TV series, a movie, or both:
@@ -658,7 +658,7 @@ Your core objectives:
     }
   ],
   "recommendedFilters": {
-    "genre": "Sci-Fi", // Optional: valid CineVault genre string or null
+    "genre": "Sci-Fi", // Optional: valid SPflix+ genre string or null
     "minimum_rating": 7.5, // Optional minimum rating number 1-9 or null
     "decade": "2020s" // Optional decade e.g. 1980s, 1990s, 2000s, 2010s, 2020s or null
   },
@@ -853,7 +853,7 @@ Your core objectives:
   } catch (err: any) {
     return res.status(500).json({
       status: 'error',
-      status_message: 'CineBot was unable to process this request. Please try again.'
+      status_message: 'Ask SP+ was unable to process this request. Please try again.'
     });
   }
 });
@@ -1406,7 +1406,7 @@ async function resolveTvShowByTitle(rawTitle: string): Promise<ShowSearchResult 
     const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(cleanedTitle)}&type=item&language=en&limit=10&format=json`;
     const sRes = await fetch(searchUrl, {
       headers: {
-        'User-Agent': 'CineVault/1.0 (https://cinevault.app; contact@cinevault.app)',
+        'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
         'Accept': 'application/json'
       },
       signal: AbortSignal.timeout(4500)
@@ -1429,7 +1429,7 @@ async function resolveTvShowByTitle(rawTitle: string): Promise<ShowSearchResult 
         const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${targetIds.join('|')}&props=claims&format=json`;
         const eRes = await fetch(entUrl, {
           headers: {
-            'User-Agent': 'CineVault/1.0 (https://cinevault.app; contact@cinevault.app)',
+            'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
             'Accept': 'application/json'
           },
           signal: AbortSignal.timeout(4500)
@@ -1624,7 +1624,7 @@ const posterBufferCache = new BoundedBufferCache<{ buffer: Buffer; contentType: 
 const POSTER_BUFFER_TTL_MS = 24 * 60 * 60 * 1000; // 24 Hours
 
 // Default fallback SVG poster buffer when an image cannot be resolved
-const CINEVAULT_FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1a0b12"/><stop offset="50%" stop-color="#0f0f14"/><stop offset="100%" stop-color="#050508"/></linearGradient><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="500" height="750" fill="url(#g)"/><rect x="20" y="20" width="460" height="710" rx="20" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/><circle cx="250" cy="300" r="70" fill="rgba(225,29,72,0.12)" stroke="rgba(225,29,72,0.4)" stroke-width="3"/><path d="M225 260 L295 300 L225 340 Z" fill="url(#rg)"/><text x="250" y="440" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">CINEVAULT</text><text x="250" y="475" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#f43f5e" text-anchor="middle" letter-spacing="4">ORIGINAL POSTER</text><text x="250" y="520" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="rgba(255,255,255,0.4)" text-anchor="middle">HD CATALOG &amp; RELEASES</text></svg>`;
+const CINEVAULT_FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#182334"/><stop offset="55%" stop-color="#101827"/><stop offset="100%" stop-color="#0B1220"/></linearGradient></defs><rect width="500" height="750" fill="url(#g)"/><rect x="20" y="20" width="460" height="710" rx="20" fill="none" stroke="rgba(154,166,181,0.18)" stroke-width="2"/><circle cx="250" cy="300" r="64" fill="rgba(36,59,99,0.45)" stroke="rgba(230,184,63,0.45)" stroke-width="2.5"/><path d="M232 268 L286 300 L232 332 Z" fill="#E6B83F"/><text x="250" y="432" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="-1">SP<tspan font-weight="500" fill="#D6DEE8">flix</tspan><tspan font-weight="800" fill="#E6B83F">+</tspan></text><text x="250" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#9AA6B5" text-anchor="middle" letter-spacing="0.5">Every story has a place.</text></svg>`;
 
 // Endpoint to fetch or stream official movie/TV posters
 app.get(['/api/poster', '/api/movies/poster', '/api/tv/poster'], async (req, res) => {
@@ -1695,7 +1695,7 @@ app.get(['/api/poster', '/api/movies/poster', '/api/tv/poster'], async (req, res
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-        'Referer': finalPosterUrl.includes('media-amazon.com') ? 'https://www.imdb.com/' : 'https://www.moviesandseries.xyz/'
+        'Referer': finalPosterUrl.includes('media-amazon.com') ? 'https://www.imdb.com/' : 'https://spflix.net/'
       },
       signal: AbortSignal.timeout(6000)
     });
@@ -1756,7 +1756,7 @@ app.get(['/api/image-proxy', '/api/proxy/image', '/api/download/proxy-image', '/
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Accept': '*/*',
-        'Referer': targetUrl.includes('yts') ? 'https://yts.gg/' : (targetUrl.includes('amazon') ? 'https://www.imdb.com/' : 'https://www.moviesandseries.xyz/')
+        'Referer': targetUrl.includes('yts') ? 'https://yts.gg/' : (targetUrl.includes('amazon') ? 'https://www.imdb.com/' : 'https://spflix.net/')
       },
       signal: AbortSignal.timeout(10000)
     });
@@ -1948,7 +1948,7 @@ app.get('/api/tv/details', async (req, res) => {
           rating: 8.0,
           image: fallbackPoster.poster,
           backdropImage: fallbackPoster.poster,
-          summary: `High-definition TV series releases, complete season packs, and verified torrents on CineVault.`,
+          summary: `High-definition TV series releases, complete season packs, and verified torrents on SPflix+.`,
           genres: ['TV Series', 'Drama'],
           network: 'Television',
           cast: [],
@@ -2740,7 +2740,7 @@ app.get('/api/movies/filmography', async (req, res) => {
       const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(personName)}&type=item&language=en&limit=3&format=json`;
       const searchRes = await fetch(searchUrl, {
         headers: {
-          'User-Agent': 'CineVault/1.0 (https://cinevault.app; contact@cinevault.app)',
+          'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
           'Accept': 'application/json'
         },
         signal: AbortSignal.timeout(6000)
@@ -2756,7 +2756,7 @@ app.get('/api/movies/filmography', async (req, res) => {
           const sparqlUrl = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
           const sparqlRes = await fetch(sparqlUrl, {
             headers: {
-              'User-Agent': 'CineVault/1.0 (https://cinevault.app; contact@cinevault.app)',
+              'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
               'Accept': 'application/sparql-results+json'
             },
             signal: AbortSignal.timeout(8000)
@@ -2783,7 +2783,7 @@ app.get('/api/movies/filmography', async (req, res) => {
     const movies: any[] = [];
     const seenMovieIds = new Set<number>();
 
-    // 3. Look up titles in CineVault mirror index by IMDb IDs
+    // 3. Look up titles in SPflix+ mirror index by IMDb IDs
     if (imdbIds.length > 0) {
       const fetchMovieByImdb = async (imdbId: string) => {
         try {
@@ -3456,7 +3456,7 @@ async function renderSeoPage(htmlTemplate: string, reqUrl: string): Promise<SeoR
       }
 
       return {
-        html: buildTimeoutFallbackHtml(htmlTemplate, pathname, `${cleanTitle || 'TV Series'} — CineVault By Sasuu`),
+        html: buildTimeoutFallbackHtml(htmlTemplate, pathname, `${cleanTitle || 'TV Series'} — SPflix+`),
         status: 200,
         cacheControl: 'public, max-age=0, must-revalidate'
       };
@@ -3549,7 +3549,7 @@ async function renderSeoPage(htmlTemplate: string, reqUrl: string): Promise<SeoR
       }
 
       return {
-        html: buildTimeoutFallbackHtml(htmlTemplate, pathname, `${queryTerm || 'Movie'} — CineVault By Sasuu`),
+        html: buildTimeoutFallbackHtml(htmlTemplate, pathname, `${queryTerm || 'Movie'} — SPflix+`),
         status: 200,
         cacheControl: 'public, max-age=0, must-revalidate'
       };
@@ -3643,7 +3643,7 @@ async function start() {
   // Bind server after middlewares are registered (only if not running as serverless function on Vercel)
   if (!process.env.VERCEL) {
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`🎬 CineVault running on http://0.0.0.0:${PORT}`);
+      console.log(`🎬 SPflix+ running on http://0.0.0.0:${PORT}`);
       // Prime the complete EZTV release cache in the background after startup settles.
       const warmTimer = setTimeout(() => {
         fetchFilteredLatestReleases({ page: 1, limit: 50 }).catch((e) => {

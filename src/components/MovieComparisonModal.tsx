@@ -439,7 +439,7 @@ export const MovieComparisonModal: React.FC<MovieComparisonModalProps> = ({
                 <div className="p-4 rounded-2xl cv-nav-soft-active space-y-2">
                   <div className="flex items-center gap-2 cv-text-accent font-bold text-sm">
                     <Zap className="w-4 h-4" />
-                    <span>CineVault Recommendation</span>
+                    <span>SPflix+ Recommendation</span>
                   </div>
                   <p className="text-xs cv-text-secondary leading-relaxed">
                     Based on ratings and technical specs,{' '}

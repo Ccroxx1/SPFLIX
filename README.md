@@ -1,4 +1,4 @@
-# CineVault — Setup & Deployment Guide
+# SPflix+ — Setup & Deployment Guide
 
 A high-performance, cinematic movie discovery platform with subtitle downloads, AI recommendations, and an atomic Upstash Redis visitor counter.
 

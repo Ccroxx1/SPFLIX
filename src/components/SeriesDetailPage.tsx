@@ -889,8 +889,8 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
   useEffect(() => {
     if (!show) return;
 
-    const seoTitle = `${show.name} (${show.year || 'TV Series'}) — Watch Series Details & Torrents | CineVault By Sasuu`;
-    const seoDescription = show.summary || `Download & stream ${show.name} TV episodes in 1080p, 720p, and HEVC. High-speed EZTV magnets and complete season guides on CineVault.`;
+    const seoTitle = `${show.name} (${show.year || 'TV Series'}) — Watch Series Details & Torrents | SPflix+`;
+    const seoDescription = show.summary || `Download & stream ${show.name} TV episodes in 1080p, 720p, and HEVC. High-speed EZTV magnets and complete season guides on SPflix+.`;
     const canonicalPath = getSeriesPath(show);
 
     updateDocumentSeo({
@@ -1243,50 +1243,54 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
         </span>
       </nav>
 
-      {/* Hero Series Presentation Header - Identical to MovieDetailPage Cinema Layout */}
-      <header className="movie-detail-hero hero-cinema-container relative rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
-        
+      {/* Hero Series Presentation Header */}
+      <header className="movie-detail-hero hero-cinema-container relative rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a]">
         {/* Backdrop Banner */}
-        <div className="relative h-72 sm:h-96 md:h-[420px] w-full overflow-hidden bg-[#050505]">
+        <div className="relative h-64 sm:h-80 md:h-[380px] w-full overflow-hidden bg-[#050505]">
           {backdropImage ? (
             <img
               src={backdropImage}
               alt={`${show?.name || 'TV Series'} Backdrop Still`}
               loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
               width="1280"
               height="720"
-              className="w-full h-full object-cover object-center filter brightness-40 blur-[1px] transform scale-105"
+              className="w-full h-full object-cover object-center brightness-[0.45] scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-tr from-rose-950/40 via-neutral-900 to-[#0a0a0a]" />
+            <div className="w-full h-full bg-gradient-to-tr from-rose-950/35 via-neutral-900 to-[#0a0a0a]" />
           )}
 
           {/* Gradients */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-transparent to-[#0a0a0a]/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/65 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/95 via-transparent to-[#0a0a0a]/55" />
 
           {/* Top Quick Actions Bar */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
             <button
+              type="button"
               onClick={onBack || (() => onNavigateToSeries())}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-black/75 hover:bg-black/90 text-neutral-100 hover:text-white rounded-full border border-white/15 text-xs font-semibold shadow-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/70 hover:bg-black/90 text-neutral-100 hover:text-white rounded-lg border border-white/15 text-xs font-medium transition-colors cursor-pointer backdrop-blur-sm"
               aria-label="Go back"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft size={14} />
               <span>Back</span>
             </button>
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleSharePage}
-                className="flex items-center gap-1.5 px-3 py-2 bg-black/75 hover:bg-black/90 text-neutral-100 hover:text-white rounded-full border border-white/15 text-xs font-semibold shadow-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/70 hover:bg-black/90 text-neutral-100 hover:text-white rounded-lg border border-white/15 text-xs font-medium transition-colors cursor-pointer backdrop-blur-sm"
                 title="Share this series URL"
                 aria-label="Share series link"
               >
                 {copiedLink ? (
                   <>
                     <Check size={14} className="text-emerald-400" />
-                    <span className="text-emerald-400 font-semibold">Copied!</span>
+                    <span className="text-emerald-400 font-semibold">Copied</span>
                   </>
                 ) : (
                   <>
@@ -1298,15 +1302,16 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
 
               {onToggleWatchlist && show && (
                 <button
+                  type="button"
                   onClick={() => onToggleWatchlist(show)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold shadow-lg transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer backdrop-blur-sm ${
                     isCurrentWatchlisted
-                      ? 'cv-btn-playback'
-                      : 'bg-black/75 hover:bg-black/90 text-neutral-100 hover:text-white border-white/15'
+                      ? 'cv-btn-playback border-transparent'
+                      : 'bg-black/70 hover:bg-black/90 text-neutral-100 hover:text-white border-white/15'
                   }`}
                 >
-                  {isCurrentWatchlisted ? <BookmarkIcon size={16} /> : <BookmarkPlusIcon size={16} />}
-                  <span>{isCurrentWatchlisted ? 'Watchlisted' : 'Add to Watchlist'}</span>
+                  {isCurrentWatchlisted ? <BookmarkIcon size={15} /> : <BookmarkPlusIcon size={15} />}
+                  <span>{isCurrentWatchlisted ? 'Saved' : 'Watchlist'}</span>
                 </button>
               )}
             </div>
@@ -1314,166 +1319,152 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
         </div>
 
         {/* Content Overlap Banner */}
-        <div className="relative px-4 sm:px-8 pb-8 -mt-36 sm:-mt-48 z-10">
-          <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
-            
+        <div className="relative px-4 sm:px-8 pb-7 sm:pb-8 -mt-32 sm:-mt-44 z-10">
+          <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start md:items-end">
             {/* Poster Card */}
-            <div className="shrink-0 mx-auto md:mx-0 w-48 sm:w-56 md:w-64 aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/10 bg-[#050505] relative group">
+            <div className="shrink-0 mx-auto md:mx-0 w-44 sm:w-52 md:w-56 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/15 bg-[#050505] relative group">
               <img
                 key={`series-poster-${show?.name || effectiveImdb || 'series'}-${posterIndex}`}
                 src={currentPosterSrc}
                 alt={`${show?.name || 'TV Series'} Official Poster`}
-                width="256"
-                height="384"
+                width="224"
+                height="336"
                 loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 onError={handlePosterError}
-                className="w-full h-full object-cover transition-opacity duration-300"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
-
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white pointer-events-none">
-                <Tv size={32} className="text-rose-400" />
-                <span className="text-xs font-bold uppercase tracking-wider">Television Series</span>
-              </div>
             </div>
 
-            {/* Title & Metadata Header */}
-            <div className="flex-1 space-y-4 text-center md:text-left">
-              
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                <span className="movie-hero-badge px-2.5 py-1 text-xs font-black uppercase tracking-wider cv-btn-primary rounded-lg shadow-md">
-                  {show?.year || 'Series'}
-                </span>
-
-                {show?.network && (
-                  <span className="movie-hero-badge px-2.5 py-1 text-xs font-bold tracking-wider bg-neutral-800/90 text-neutral-100 border border-white/15 rounded-lg">
-                    {show.network}
-                  </span>
-                )}
-
-                {show?.status && (
-                  <span className={`movie-hero-badge px-2.5 py-1 text-xs font-bold tracking-wider rounded-lg border inline-flex items-center gap-1.5 ${
-                    show.status.toLowerCase() === 'running'
-                      ? 'bg-emerald-950/80 text-emerald-200 border-emerald-500/40'
-                      : show.status.toLowerCase() === 'ended'
-                      ? 'bg-neutral-800/90 text-neutral-200 border-white/15'
-                      : 'bg-amber-950/80 text-amber-200 border-amber-500/40'
-                  }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${
-                      show.status.toLowerCase() === 'running'
-                        ? 'bg-emerald-400 animate-pulse'
-                        : show.status.toLowerCase() === 'ended'
-                        ? 'bg-neutral-400'
-                        : 'bg-amber-400'
-                    }`} />
-                    <span>
-                      {show.status.toLowerCase() === 'running'
-                        ? (show.schedule?.days && show.schedule.days.length > 0
-                            ? `Currently Airing (${show.schedule.days.join(', ')}${show.schedule.time ? ` • ${show.schedule.time}` : ''})`
-                            : 'Currently Airing')
-                        : show.status.toLowerCase() === 'ended'
-                        ? 'Series Complete'
-                        : show.status}
-                    </span>
-                  </span>
-                )}
-
-                {torrents.some(t => parseQualityFromEztv(t.title, t.filename).is4k) && (
-                  <span className="movie-hero-badge px-2 py-1 text-xs font-extrabold uppercase tracking-wider bg-amber-950/80 text-amber-200 border border-amber-500/40 rounded-lg">
-                    4K Ultra HD
-                  </span>
-                )}
-
-                {torrents.some(t => parseQualityFromEztv(t.title, t.filename).isHevc) && (
-                  <span className="movie-hero-badge px-2 py-1 text-xs font-bold uppercase tracking-wider bg-indigo-950/80 text-indigo-200 border border-indigo-400/40 rounded-lg">
-                    x265 / HEVC
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <h1 className="movie-hero-title text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-display text-white tracking-tight leading-tight drop-shadow-md">
+            {/* Title & Unboxed Metadata Header */}
+            <div className="flex-1 min-w-0 space-y-3.5 text-center md:text-left">
+              <div className="space-y-1.5">
+                <h1 className="movie-hero-title text-2xl sm:text-4xl lg:text-[2.75rem] font-black font-display text-white tracking-tight leading-[1.08] [text-wrap:balance]">
                   {show?.name || 'Loading Series...'}
                 </h1>
-                {show?.language && (
-                  <p className="movie-hero-subtitle text-sm text-neutral-200 font-medium mt-1">
-                    Language: {show.language} {show.type ? `• ${show.type}` : ''}
+                {(show?.language || show?.type || show?.network) && (
+                  <p className="movie-hero-subtitle text-xs sm:text-sm text-neutral-300 font-medium">
+                    {[show?.network, show?.type, show?.language].filter(Boolean).join(' · ')}
                   </p>
                 )}
               </div>
 
-              <div className="movie-hero-meta-row flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6 py-2 text-xs sm:text-sm text-neutral-100">
-                <div className="movie-imdb-badge flex items-center gap-1.5 bg-amber-500/20 border border-amber-500/35 px-3 py-1.5 rounded-xl text-amber-300 font-bold">
-                  <span className="text-base font-extrabold">
-                    {show?.rating ? show.rating.toFixed(1) : (torrents.length > 0 ? '7.9' : 'NR')}
-                  </span>
-                  <span className="text-[10px] text-amber-200/90 font-medium">/10 Rating</span>
-                </div>
-
+              {/* Unboxed Metadata Line */}
+              <div className="movie-hero-meta-row flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1 text-xs sm:text-[13px] text-neutral-200 tabular-nums">
+                <span className="inline-flex items-center gap-1 font-bold text-amber-300">
+                  <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                  {show?.rating ? show.rating.toFixed(1) : (torrents.length > 0 ? '7.9' : 'NR')}
+                  <span className="text-neutral-400 font-normal">/ 10</span>
+                </span>
+                {show?.year && (
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span>{show.year}</span>
+                  </>
+                )}
                 {show?.averageRuntime && (
-                  <div className="movie-meta-pill flex items-center gap-1.5 text-neutral-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                    <Clock size={14} className="text-neutral-200" />
-                    <span>~{show.averageRuntime} min / episode</span>
-                  </div>
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span>~{show.averageRuntime} min</span>
+                  </>
                 )}
-
                 {seasonStats.allKnownSeasons.length > 0 && (
-                  <div className="movie-meta-pill flex items-center gap-1.5 text-neutral-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                    <span>{seasonStats.allKnownSeasons.length} Season{seasonStats.allKnownSeasons.length > 1 ? 's' : ''}</span>
-                  </div>
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span>
+                      {seasonStats.allKnownSeasons.length} Season{seasonStats.allKnownSeasons.length > 1 ? 's' : ''}
+                    </span>
+                  </>
                 )}
-
-                <div className="movie-meta-pill flex items-center gap-1.5 text-neutral-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                  <span>{torrents.length} Download Releases</span>
-                </div>
+                {show?.status && (
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span className={show.status.toLowerCase() === 'running' ? 'text-emerald-300 font-medium' : 'text-neutral-300'}>
+                      {show.status.toLowerCase() === 'running'
+                        ? (show.schedule?.days && show.schedule.days.length > 0
+                            ? `Airing (${show.schedule.days.join(', ')})`
+                            : 'Airing')
+                        : show.status.toLowerCase() === 'ended'
+                        ? 'Ended'
+                        : show.status}
+                    </span>
+                  </>
+                )}
+                {torrents.length > 0 && (
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span className="text-neutral-300">{torrents.length} Releases</span>
+                  </>
+                )}
+                {torrents.some(t => parseQualityFromEztv(t.title, t.filename).is4k) && (
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-white">4K UHD</span>
+                  </>
+                )}
+                {torrents.some(t => parseQualityFromEztv(t.title, t.filename).isHevc) && (
+                  <>
+                    <span className="text-neutral-600" aria-hidden="true">·</span>
+                    <span className="font-mono text-[11px] font-semibold uppercase text-sky-300">x265</span>
+                  </>
+                )}
               </div>
 
+              {/* Unboxed Interactive Genres */}
               {show?.genres && show.genres.length > 0 && (
-                <div className="movie-hero-genres flex flex-wrap items-center justify-center md:justify-start gap-1.5">
-                  {show.genres.map((genre) => (
-                    <button
-                      key={genre}
-                      onClick={() => onSelectGenre && onSelectGenre(genre)}
-                      className="movie-genre-chip px-3 py-1 text-xs font-semibold text-neutral-100 bg-white/10 hover:bg-rose-600/40 hover:text-white hover:border-rose-500/50 rounded-full border border-white/15 transition-colors cursor-pointer backdrop-blur-sm"
-                    >
-                      {genre}
-                    </button>
+                <div className="movie-hero-genres flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-xs">
+                  {show.genres.map((genre, idx) => (
+                    <React.Fragment key={genre}>
+                      {idx > 0 && <span className="text-neutral-600" aria-hidden="true">·</span>}
+                      <button
+                        type="button"
+                        onClick={() => onSelectGenre && onSelectGenre(genre)}
+                        className="text-neutral-300 hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer font-medium"
+                      >
+                        {genre}
+                      </button>
+                    </React.Fragment>
                   ))}
                 </div>
               )}
 
               {/* Action Toolbar */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-2">
                 {onPlayTrailer && (
                   <button
+                    type="button"
                     onClick={() => onPlayTrailer('', `${show?.name || cleanInitialTitle} Official Trailer`)}
-                    className="movie-trailer-btn px-4 sm:px-5 py-2.5 cv-btn-playback font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                    className="movie-trailer-btn px-4 py-2.5 cv-btn-playback font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
                     title="Watch Official Trailer"
                   >
-                    <PlayIcon size={16} />
-                    <span>Watch Trailer</span>
+                    <PlayIcon size={15} />
+                    <span>Trailer</span>
                   </button>
                 )}
 
                 {primaryTorrent && (
                   <>
                     <button
+                      type="button"
                       onClick={(e) => handleDirectDownload(e, primaryTorrent)}
-                      className="px-4 sm:px-5 py-2.5 cv-btn-magnet font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                      className="px-4 py-2.5 cv-btn-magnet font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
                       title={`Launch ${primaryTorrent.title} Magnet Download directly`}
                     >
-                      <Magnet size={16} />
+                      <Magnet size={15} />
                       <span>Magnet Download</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleCopyMagnetLink(primaryTorrent)}
-                      className="px-4 py-2.5 bg-white text-slate-900 hover:bg-neutral-200 font-bold text-xs sm:text-sm rounded-full shadow-lg flex items-center gap-2 transition-all cursor-pointer"
+                      className="px-4 py-2.5 bg-white text-slate-900 hover:bg-neutral-200 font-semibold text-xs sm:text-sm rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
                       title="Copy complete Magnet URI"
                     >
-                      <CopyIcon size={16} />
+                      <CopyIcon size={15} />
                       {copiedHash === primaryTorrent.hash ? (
-                        <span className="text-emerald-700 font-semibold">URI Copied!</span>
+                        <span className="text-emerald-700 font-semibold">Copied</span>
                       ) : (
                         <span>Copy URI</span>
                       )}
@@ -1482,20 +1473,22 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                 )}
 
                 <button
+                  type="button"
                   onClick={onOpenGuide}
-                  className="movie-action-pill px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm rounded-full border border-white/20 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+                  className="movie-action-pill px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
                 >
                   <Info size={14} />
-                  <span>How to Download</span>
+                  <span>Guide</span>
                 </button>
 
                 {onAskCineBot && show && (
                   <button
+                    type="button"
                     onClick={() => onAskCineBot(`Tell me about the television series "${show.name}" (${show.year || ''}) and recommend 3 similar binge-worthy shows.`)}
-                    className="px-4 py-2.5 cv-nav-soft-active font-bold text-xs sm:text-sm rounded-full transition-all flex items-center cursor-pointer shadow-sm"
-                    title="Ask CineBot AI about this series"
+                    className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/15 transition-colors flex items-center cursor-pointer backdrop-blur-sm"
+                    title="Ask SP+ about this series"
                   >
-                    <span>Ask CineBot AI</span>
+                    <span>Ask SP+</span>
                   </button>
                 )}
               </div>
@@ -1708,8 +1701,8 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                     <button
                       onClick={() => onAskCineBot(`Tell me about episode ${nextUpEpisode.tag} of "${show.name}" titled "${nextUpEpisode.ep.name}". Give me a spoiler-free vibe check and themes!`)}
                       className="p-2 rounded-xl cv-btn-secondary text-xs cursor-pointer"
-                      title="Ask CineBot about this episode"
-                      aria-label="Ask CineBot about this episode"
+                      title="Ask SP+ about this episode"
+                      aria-label="Ask SP+ about this episode"
                     >
                       <Bot size={15} />
                     </button>
@@ -2166,7 +2159,7 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                                     </div>
 
                                     {/* Action Buttons */}
-                                    <div className="flex items-center gap-2 shrink-0 self-start sm:self-center pt-1 sm:pt-0">
+                                    <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center pt-1 sm:pt-0 w-full sm:w-auto">
                                       <button
                                         type="button"
                                         onClick={(e) => handleDirectDownload(e, torrent)}
@@ -2290,7 +2283,7 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                           </div>
 
                           {/* Right: Actions Toolbar */}
-                          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center w-full sm:w-auto">
                             <button
                               type="button"
                               onClick={(e) => handleDirectDownload(e, torrent)}
@@ -2791,7 +2784,7 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                                 type="button"
                                 onClick={() => onAskCineBot(`Tell me about episode ${epTag} of "${show.name}" titled "${ep.name}". Give me a spoiler-free review and what to look out for!`)}
                                 className="p-1 rounded-md cv-btn-secondary text-xs cursor-pointer"
-                                title="Ask CineBot about this episode"
+                                title="Ask SP+ about this episode"
                               >
                                 <Bot size={13} />
                               </button>
@@ -2892,7 +2885,7 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold cv-text">Popular Television Series</h2>
-            <p className="text-xs cv-text-muted">Explore other acclaimed shows available on CineVault</p>
+            <p className="text-xs cv-text-muted">Explore other acclaimed shows available on SPflix+</p>
           </div>
           <button
             type="button"

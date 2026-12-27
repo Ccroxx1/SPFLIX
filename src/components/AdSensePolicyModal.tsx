@@ -37,7 +37,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
               Legal &amp; Compliance Center
             </h2>
             <p className="text-xs cv-text-muted">
-              CineVault Site Policies &amp; Authoritative Information
+              SPflix+ Site Policies &amp; Authoritative Information
             </p>
           </div>
 
@@ -79,7 +79,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
             <div className="space-y-3">
               <h3 className="text-base font-bold cv-text">Privacy Policy</h3>
               <p className="cv-text-muted">Last updated: September 2026.</p>
-              <p>At CineVault (<a href="https://www.moviesandseries.xyz" className="cv-text-accent underline">moviesandseries.xyz</a>), accessible from our official website, the privacy of our visitors is one of our top priorities. This Privacy Policy document outlines the types of information collected and recorded by CineVault and how we use it.</p>
+              <p>At SPflix+ (<a href="https://spflix.net" className="cv-text-accent underline">spflix.net</a>), accessible from our official website, the privacy of our visitors is one of our top priorities. This Privacy Policy document outlines the types of information collected and recorded by SPflix+ and how we use it.</p>
               
               <h4 className="text-sm font-bold cv-text pt-2">1. Ezoic Service Privacy Policy &amp; Ad Serving</h4>
               <p>This website uses the services of Ezoic Inc. (&quot;Ezoic&quot;) for advertising optimization, analytics, and site personalization. Ezoic employs various technologies to serve tailored advertisements and enhance user experience. A comprehensive overview of Ezoic’s privacy practices and how your data is processed by Ezoic can be found at <a href="https://www.ezoic.com/privacy-policy/" target="_blank" rel="noopener noreferrer" className="cv-text-accent underline">https://www.ezoic.com/privacy-policy/</a>.</p>
@@ -102,17 +102,17 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
           {activeTab === 'terms' && (
             <div className="space-y-3">
               <h3 className="text-base font-bold cv-text">Terms of Service</h3>
-              <p>By using CineVault, you agree to comply with all applicable local and international laws. CineVault is provided &quot;as is&quot; without warranty.</p>
+              <p>By using SPflix+, you agree to comply with all applicable local and international laws. SPflix+ is provided &quot;as is&quot; without warranty.</p>
               <h4 className="text-sm font-bold cv-text pt-2">Metadata Indexing Only</h4>
-              <p>CineVault operates strictly as a metadata directory and film indexer. We aggregate data from public REST APIs for informational and educational purposes. We do not host, store, or upload media files on our servers.</p>
+              <p>SPflix+ operates strictly as a metadata directory and film indexer. We aggregate data from public REST APIs for informational and educational purposes. We do not host, store, or upload media files on our servers.</p>
             </div>
           )}
 
           {activeTab === 'about' && (
             <div className="space-y-3">
-              <h3 className="text-base font-bold cv-text">About CineVault</h3>
-              <p>CineVault is an authoritative cinematic directory dedicated to simplifying movie discovery. Our platform is built and maintained by Sasuu, an independent developer focused on creating high-performance web experiences.</p>
-              <p>Our core mission is to provide a clean, ad-compliant, and feature-rich interface for exploring the world of cinema through legitimate public metadata APIs.</p>
+              <h3 className="text-base font-bold cv-text">About SPflix+</h3>
+              <p>SPflix+ (Sasuu Prosper Flix Plus) is a movie and TV series discovery platform dedicated to simplifying entertainment exploration. Every story has a place. Built and maintained by Sasuu.</p>
+              <p>Our core mission is to provide a clean, fast, and responsive interface to discover movies, explore TV series, find trailers and organise your favourite entertainment.</p>
               <h4 className="text-sm font-bold cv-text pt-2">Our Standards</h4>
               <ul className="list-disc list-inside space-y-1 cv-text-secondary pl-2">
                 <li>High-quality metadata verification</li>
@@ -130,7 +130,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
               <div className="p-4 rounded-xl cv-surface-muted border space-y-2">
                 <p className="cv-text font-semibold">Official Contact Email:</p>
                 <p className="font-mono cv-text-accent">prospersasuu808@gmail.com</p>
-                <p className="text-[11px] cv-text-muted">Publisher: CineVault by Sasuu</p>
+                <p className="text-[11px] cv-text-muted">Publisher: SPflix+ (Sasuu Prosper Flix Plus)</p>
               </div>
             </div>
           )}
@@ -138,7 +138,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
           {activeTab === 'dmca' && (
             <div className="space-y-3">
               <h3 className="text-base font-bold cv-text">DMCA &amp; Copyright Notice</h3>
-              <p>CineVault respects intellectual property rights. All content displayed (posters, trailers, synopses) is sourced from public APIs for identification and review purposes.</p>
+              <p>SPflix+ respects intellectual property rights. All content displayed (posters, trailers, synopses) is sourced from public APIs for identification and review purposes.</p>
               <p>If you represent a copyright owner and have concerns about specific metadata indexed on our site, please send a formal DMCA notification to <span className="cv-text-accent font-mono">prospersasuu808@gmail.com</span> with specific URLs and proof of ownership.</p>
             </div>
           )}
@@ -146,7 +146,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
           {activeTab === 'agreement' && (
             <div className="space-y-3">
               <h3 className="text-base font-bold cv-text">User Agreement</h3>
-              <p>By using this website, you acknowledge that CineVault is a search engine and directory. You are responsible for how you use the information provided. Use of third-party services linked from this site is subject to their own respective terms and policies.</p>
+              <p>By using this website, you acknowledge that SPflix+ is a search engine and directory. You are responsible for how you use the information provided. Use of third-party services linked from this site is subject to their own respective terms and policies.</p>
             </div>
           )}
         </div>

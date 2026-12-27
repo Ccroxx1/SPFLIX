@@ -1,8 +1,8 @@
 import { Movie, Torrent, buildMagnetLink, RECOMMENDED_TRACKERS } from '../types';
 import { getMovieSlug } from './seo';
 
-export const SITE_URL = 'https://www.moviesandseries.xyz';
-export const SITE_NAME = 'CineVault By Sasuu';
+export const SITE_URL = 'https://spflix.net';
+export const SITE_NAME = 'SPflix+';
 
 /**
  * Clean string for safe file/folder names
@@ -19,88 +19,23 @@ export function sanitizeTitle(name: string): string {
 }
 
 /**
- * SVG Logo Content for CineVault
+ * SVG Logo Content for SPflix+ (exported as CINEVAULT_SVG_LOGO for compatibility)
  */
-export const CINEVAULT_SVG_LOGO = `<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="cv-red-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF3355" />
-      <stop offset="35%" stop-color="#E50914" />
-      <stop offset="75%" stop-color="#B30012" />
-      <stop offset="100%" stop-color="#550009" />
-    </linearGradient>
-    <linearGradient id="cv-silver-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="25%" stop-color="#E2E8F0" />
-      <stop offset="55%" stop-color="#94A3B8" />
-      <stop offset="85%" stop-color="#CBD5E1" />
-      <stop offset="100%" stop-color="#475569" />
-    </linearGradient>
-    <radialGradient id="cv-silver-inner" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
-      <stop offset="60%" stop-color="#94A3B8" />
-      <stop offset="90%" stop-color="#334155" />
-      <stop offset="100%" stop-color="#0F172A" />
-    </radialGradient>
-    <linearGradient id="cv-ribbon-grad" x1="0%" y1="0%" x2="100%" y2="50%">
-      <stop offset="0%" stop-color="#1E293B" />
-      <stop offset="30%" stop-color="#0F172A" />
-      <stop offset="70%" stop-color="#334155" />
-      <stop offset="100%" stop-color="#E2E8F0" />
-    </linearGradient>
-    <filter id="cv-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#E50914" flood-opacity="0.5" />
-    </filter>
-  </defs>
-  <circle cx="58" cy="56" r="44" fill="#E50914" opacity="0.15" />
-  <path d="M 68 18 C 40 16, 20 34, 20 60 C 20 86, 40 102, 68 100 C 74 99.5, 78 98, 80 96 C 76 92, 70 88, 64 87 C 46 86, 33 74, 33 60 C 33 46, 46 32, 64 31 C 72 30.5, 76 26, 80 22 C 76 20, 72 18.5, 68 18 Z" fill="url(#cv-red-grad)" stroke="#FF5577" stroke-width="1.2" />
-  <path d="M 72 19.5 C 44 18, 23 35, 23 60 C 23 83, 42 98, 66 97" fill="none" stroke="#FFAAB8" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
-  <path d="M 60 40 L 74 88 L 84 88 L 68 36 Z" fill="url(#cv-red-grad)" opacity="0.95" />
-  <path d="M 74 88 L 94 30 L 108 30 L 84 88 Z" fill="url(#cv-red-grad)" stroke="#FF5577" stroke-width="1" />
-  <path d="M 94 30 L 108 30 L 84 88" fill="none" stroke="#FFAAB8" stroke-width="1.2" opacity="0.85" />
-  <g fill="#080808" stroke="#334155" stroke-width="0.5">
-    <rect x="94.5" y="36" width="7" height="4.5" rx="1" transform="rotate(-18 94.5 36)" />
-    <rect x="90" y="46" width="7" height="4.5" rx="1" transform="rotate(-18 90 46)" />
-    <rect x="85.5" y="56" width="7" height="4.5" rx="1" transform="rotate(-18 85.5 56)" />
-    <rect x="81" y="66" width="7" height="4.5" rx="1" transform="rotate(-18 81 66)" />
-    <rect x="76.5" y="76" width="7" height="4.5" rx="1" transform="rotate(-18 76.5 76)" />
-  </g>
-  <path d="M 45 68 C 55 76, 68 84, 88 84 L 84 94 C 62 94, 48 86, 38 76 Z" fill="url(#cv-ribbon-grad)" stroke="#64748B" stroke-width="0.8" />
-  <g fill="#050505">
-    <rect x="44" y="72" width="2.5" height="3" rx="0.5" transform="rotate(20 44 72)" />
-    <rect x="52" y="76" width="2.5" height="3" rx="0.5" transform="rotate(15 52 76)" />
-    <rect x="61" y="79" width="2.5" height="3" rx="0.5" transform="rotate(10 61 79)" />
-    <rect x="71" y="81" width="2.5" height="3" rx="0.5" transform="rotate(5 71 81)" />
-    <rect x="80" y="82" width="2.5" height="3" rx="0.5" transform="rotate(0 80 82)" />
-    <rect x="42" y="78" width="2.5" height="3" rx="0.5" transform="rotate(20 42 78)" />
-    <rect x="50" y="82" width="2.5" height="3" rx="0.5" transform="rotate(15 50 82)" />
-    <rect x="59" y="85" width="2.5" height="3" rx="0.5" transform="rotate(10 59 85)" />
-    <rect x="69" y="87" width="2.5" height="3" rx="0.5" transform="rotate(5 69 87)" />
-    <rect x="78" y="88" width="2.5" height="3" rx="0.5" transform="rotate(0 78 88)" />
-  </g>
-  <g filter="url(#cv-glow)">
-    <circle cx="52" cy="50" r="23" fill="url(#cv-silver-grad)" stroke="#FFFFFF" stroke-width="1.2" />
-    <circle cx="52" cy="50" r="20" fill="url(#cv-silver-inner)" stroke="#475569" stroke-width="0.8" />
-    <circle cx="52" cy="37" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="63" cy="43.5" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="63" cy="56.5" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="52" cy="63" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="41" cy="56.5" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="41" cy="43.5" r="4.2" fill="#0A0A0A" stroke="#CBD5E1" stroke-width="0.7" />
-    <circle cx="52" cy="50" r="6" fill="url(#cv-silver-grad)" stroke="#FFFFFF" stroke-width="0.8" />
-    <circle cx="52" cy="50" r="2.4" fill="#0A0A0A" stroke="#94A3B8" stroke-width="0.5" />
-    <path d="M 37 38 C 42 32, 52 30, 62 34 C 54 33, 44 36, 37 38 Z" fill="#FFFFFF" opacity="0.8" />
-  </g>
+export const CINEVAULT_SVG_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SPflix+">
+  <rect width="64" height="64" rx="14" fill="#101827"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#243B63" stroke-width="2"/>
+  <text x="10" y="42" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="900" letter-spacing="-1.5" fill="#FFFFFF">SP</text>
+  <path d="M49 21v14M42 28h14" stroke="#E6B83F" stroke-width="4.5" stroke-linecap="round"/>
 </svg>`;
 
 /**
  * Generate standard desktop .url Internet Shortcut file
  */
-export function generateInternetShortcut(url: string, name: string = 'CineVault By Sasuu'): string {
+export function generateInternetShortcut(url: string, name: string = 'SPflix+'): string {
   return `[InternetShortcut]
 URL=${url}
 IconIndex=0
-Comment=Visit ${name} for HD Movie Downloads and Streaming
+Comment=Visit ${name} on SPflix+ — Every story has a place.
 `;
 }
 
@@ -124,17 +59,17 @@ export function generateWebsiteDetailsTxt(movie: Movie, torrent?: Torrent): stri
   const magnetUri = torrent ? buildMagnetLink(torrent.hash, movie.title_long || movie.title) : '';
   const genres = movie.genres?.join(', ') || 'Cinema / Feature Film';
   const castList = movie.cast?.map(c => `• ${c.name} as ${c.character_name || 'Actor'}`).join('\n') || 'Cast metadata available on website.';
-  const synopsis = movie.description_full || movie.summary || movie.synopsis || 'Explore full movie overview, trailers, and subtitles on CineVault.';
+  const synopsis = movie.description_full || movie.summary || movie.synopsis || 'Explore full movie overview, trailers, and subtitles on SPflix+.';
   
   return `================================================================================
-                           CINEVAULT BY SASUU
-                    High-Definition Cinema & Movie Vault
-                    Downloaded from CineVault By Sasuu
+                                 SPFLIX+
+                         Every story has a place.
+                       Downloaded from SPflix+
 ================================================================================
 
 Official Website   : ${SITE_URL}
 Direct Movie Link  : ${movieUrl}
-Curator / Admin    : Sasuu (prospersasuu808@gmail.com)
+Curator            : Sasuu (prospersasuu808@gmail.com)
 Date Downloaded    : ${new Date().toUTCString()}
 
 --------------------------------------------------------------------------------
@@ -187,14 +122,13 @@ RECOMMENDED SOFTWARE & PLAYBACK
    - IINA Player (macOS)
 
 3. Subtitles & Extras:
-   - Download synchronized SRT/VTT subtitles on CineVault: ${movieUrl}
+   - Download synchronized SRT/VTT subtitles on SPflix+: ${movieUrl}
 
 --------------------------------------------------------------------------------
-ABOUT CINEVAULT BY SASUU
+ABOUT SPFLIX+
 --------------------------------------------------------------------------------
-CineVault By Sasuu is your premier destination for curated, high-definition 
-movies. Download high-speed torrents, magnet links, subtitles, and detailed 
-film specifications in 720p, 1080p, and 4K Ultra HD.
+SPflix+ (Sasuu Prosper Flix Plus) is a movie and TV series discovery platform.
+Every story has a place. Discover. Explore. Connect.
 
 • Website    : ${SITE_URL}
 • Contact    : prospersasuu808@gmail.com
@@ -218,7 +152,7 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
   const magnetUri = torrent ? buildMagnetLink(torrent.hash, movie.title_long || movie.title) : '';
   const genres = movie.genres?.join(', ') || 'Cinema / Feature Film';
   const castList = movie.cast?.map(c => `<li><strong>${escapeHtml(c.name)}</strong> as ${escapeHtml(c.character_name || 'Cast Member')}</li>`).join('') || '<li>Full cast metadata available online.</li>';
-  const synopsis = movie.description_full || movie.summary || movie.synopsis || 'Explore full movie overview, trailers, and subtitles on CineVault.';
+  const synopsis = movie.description_full || movie.summary || movie.synopsis || 'Explore full movie overview, trailers, and subtitles on SPflix+.';
   const downloadDate = new Date().toUTCString();
   const quality = torrent?.quality || '1080p';
   const source = torrent?.type || 'BluRay / WEB-DL';
@@ -233,12 +167,12 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>${escapeHtml(movie.title)} (${movie.year || 'HD'}) — Downloaded from CineVault By Sasuu</title>
+  <title>${escapeHtml(movie.title)} (${movie.year || 'HD'}) — Downloaded from SPflix+</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #050505;
-      color: #e5e5e5;
+      background-color: #101827;
+      color: #FFFFFF;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
       line-height: 1.6;
       padding: 32px 16px;
@@ -250,16 +184,16 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
     .container {
       width: 100%;
       max-width: 880px;
-      background: #0a0a0a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
+      background: #182334;
+      border: 1px solid rgba(154, 166, 181, 0.2);
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(229, 9, 20, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(4, 8, 16, 0.8);
     }
     .header {
-      background: linear-gradient(135deg, #1c0407 0%, #0d0d0d 60%, #050505 100%);
+      background: linear-gradient(135deg, #243B63 0%, #182334 60%, #101827 100%);
       padding: 32px 28px;
-      border-bottom: 1px solid rgba(225, 29, 72, 0.25);
+      border-bottom: 1px solid rgba(230, 184, 63, 0.25);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -305,11 +239,11 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
       margin-bottom: 2px;
     }
     .brand-title span {
-      color: #e50914;
+      color: #E6B83F;
     }
     .brand-sub {
       font-size: 12px;
-      color: #fda4af;
+      color: #9AA6B5;
       font-weight: 500;
       letter-spacing: 0.4px;
       line-height: 1.2;
@@ -548,16 +482,16 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
     <header class="header">
       <div class="brand">
         <div class="brand-logo-svg">
-          ${CINEVAULT_SVG_LOGO.replace(/width="120"\s+height="120"/i, 'width="54" height="54"')}
+          ${CINEVAULT_SVG_LOGO.replace(/width="64"\s+height="64"/i, 'width="54" height="54"')}
         </div>
         <div class="brand-text">
-          <div class="brand-title">Cine<span>Vault</span></div>
-          <div class="brand-sub">By Sasuu — Cinema Vault & Discovery</div>
+          <div class="brand-title">SPflix<span>+</span></div>
+          <div class="brand-sub">Every story has a place.</div>
         </div>
       </div>
       <div class="badge">
         <span class="badge-dot"></span>
-        <span>Downloaded from CineVault By Sasuu</span>
+        <span>Downloaded from SPflix+</span>
       </div>
     </header>
 
@@ -598,17 +532,16 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
           </div>
 
           <div class="actions">
-            <a href="${escapeHtml(movieUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              <span>Visit CineVault Online</span>
-              <span></span>
+            <a href="${escapeHtml(movieUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#E6B83F;color:#101827;box-shadow:0 4px 18px rgba(230,184,63,0.3);">
+              <span>Visit SPflix+ Online</span>
             </a>
             ${magnetUri ? `
             <a href="${escapeHtml(magnetUri)}" class="btn btn-emerald">
-              <span> Launch BitTorrent Client</span>
+              <span>Launch BitTorrent Client</span>
             </a>
             ` : ''}
             <a href="${SITE_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <span>Browse CineVault Library</span>
+              <span>Browse SPflix+ Library</span>
             </a>
           </div>
         </div>
@@ -636,7 +569,7 @@ export function generateBrandedHtmlCompanion(movie: Movie, torrent?: Torrent): s
       <p class="synopsis" style="margin-bottom: 8px;">
         • <strong>BitTorrent Clients:</strong> <a href="https://www.qbittorrent.org" target="_blank" rel="noopener noreferrer" style="color: #60a5fa;">qBittorrent</a> (Recommended, Open-Source & Ad-Free), <a href="https://transmissionbt.com" target="_blank" rel="noopener noreferrer" style="color: #60a5fa;">Transmission</a><br>
         • <strong>Video Players:</strong> <a href="https://www.videolan.org" target="_blank" rel="noopener noreferrer" style="color: #60a5fa;">VLC Media Player</a>, PotPlayer (Windows), IINA (macOS)<br>
-        • <strong>Subtitles:</strong> Download synchronized SRT/VTT subtitles on CineVault: <a href="${escapeHtml(movieUrl)}" target="_blank" rel="noopener noreferrer" style="color: #fda4af;">${escapeHtml(movieUrl)}</a>
+        • <strong>Subtitles:</strong> Download synchronized SRT/VTT subtitles on SPflix+: <a href="${escapeHtml(movieUrl)}" target="_blank" rel="noopener noreferrer" style="color: #E6B83F;">${escapeHtml(movieUrl)}</a>
       </p>
     </main>
 
@@ -668,7 +601,7 @@ export function downloadBrandedCompanionFile(movie: Movie, torrent?: Torrent): b
     const htmlContent = generateBrandedHtmlCompanion(movie, torrent);
     const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
     const cleanTitle = sanitizeFileName(movie.title);
-    const fileName = `CineVault-${cleanTitle}-Download-Info.html`;
+    const fileName = `SPflixPlus-${cleanTitle}-Download-Info.html`;
     
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -778,7 +711,7 @@ export async function downloadMoviePackage(
   onProgress?: (status: string) => void
 ): Promise<boolean> {
   try {
-    onProgress?.('Preparing your CineVault download...');
+    onProgress?.('Preparing your SPflix+ download...');
     const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
 
@@ -786,19 +719,19 @@ export async function downloadMoviePackage(
     const quality = torrent?.quality || '720p';
     const year = movie.year || 'HD';
     const baseName = `${cleanTitle}-${year}-${quality}`;
-    const zipName = `CineVault-${baseName}.zip`;
+    const zipName = `SPflixPlus-${baseName}.zip`;
 
-    // 1. Add Interactive Branded HTML Companion File: CineVault-Download-Info.html
+    // 1. Add Interactive Branded HTML Companion File
     const brandedHtml = generateBrandedHtmlCompanion(movie, torrent);
-    zip.file('CineVault-Download-Info.html', brandedHtml);
+    zip.file('SPflixPlus-Download-Info.html', brandedHtml);
 
-    // 2. Add CineVault Official Vector Logo: CineVault-Logo.svg
-    zip.file('CineVault-Logo.svg', CINEVAULT_SVG_LOGO);
+    // 2. Add SPflix+ Vector Logo
+    zip.file('SPflixPlus-Logo.svg', CINEVAULT_SVG_LOGO);
 
     // 3. Add Site Details & Movie Specs Text File
     const detailsTxt = generateWebsiteDetailsTxt(movie, torrent);
-    zip.file('CineVault_By_Sasuu_Details.txt', detailsTxt);
-    zip.file('WWW_CINEVAULT_MOVIES.url', generateInternetShortcut(`${SITE_URL}/movies/${getMovieSlug(movie)}`, movie.title));
+    zip.file('SPflixPlus_Details.txt', detailsTxt);
+    zip.file('SPFLIX_NET.url', generateInternetShortcut(`${SITE_URL}/movies/${getMovieSlug(movie)}`, movie.title));
 
     // 4. Add Magnet URI Shortcut & Text
     if (torrent) {
@@ -857,7 +790,7 @@ export async function downloadMoviePackage(
 
     return true;
   } catch (error) {
-    console.error('Error generating CineVault download package:', error);
+    console.error('Error generating SPflix+ download package:', error);
     // Fallback: trigger standalone branded HTML companion download
     downloadBrandedCompanionFile(movie, torrent);
     return true;

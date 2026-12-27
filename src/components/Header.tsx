@@ -271,21 +271,22 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header className={`cv-header sticky top-0 z-40 w-full transform-gpu border-b transition-[box-shadow] duration-200 ${
-        isScrolled ? 'shadow-lg' : 'shadow-none'
+        isScrolled ? 'shadow-md' : 'shadow-none'
       }`}>
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 md:h-20 gap-1.5 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3 xl:gap-5">
             
             {/* Left: Mobile Menu Button + Brand Logo */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button
+                type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="p-1.5 sm:p-2 -ml-1 cv-nav-pill rounded-xl transition-colors cursor-pointer lg:hidden"
+                className="p-2 -ml-1 cv-nav-pill rounded-lg transition-colors cursor-pointer lg:hidden"
                 aria-label="Open Navigation Menu"
               >
-                <div className="w-5 sm:w-6 h-0.5 bg-current mb-1"></div>
-                <div className="w-5 sm:w-6 h-0.5 bg-current mb-1"></div>
-                <div className="w-5 sm:w-6 h-0.5 bg-current"></div>
+                <div className="w-5 h-0.5 bg-current mb-1"></div>
+                <div className="w-5 h-0.5 bg-current mb-1"></div>
+                <div className="w-5 h-0.5 bg-current"></div>
               </button>
 
               <div
@@ -303,17 +304,17 @@ export const Header: React.FC<HeaderProps> = ({
                     setIsMobileMenuOpen(false);
                   }
                 }}
-                aria-label="CineVault Home"
+                aria-label="SPflix+ Home"
               >
                 <CineVaultLogo variant="header" size="md" />
               </div>
             </div>
 
             {/* Middle: Search Bar with Live Quick Dropdown */}
-            <div className="relative flex-1 min-w-0 max-w-xs sm:max-w-md lg:max-w-lg mx-0.5 sm:mx-2">
+            <div className="relative flex-1 min-w-0 max-w-none sm:max-w-md lg:max-w-xs xl:max-w-md">
               <form onSubmit={handleFormSubmit} className="relative" role="search">
                 <div className="relative flex items-center">
-                  <Search className="absolute left-2.5 sm:left-3.5 w-3.5 sm:w-4 h-3.5 sm:h-4 cv-text-muted pointer-events-none" />
+                  <Search className="absolute left-3 w-4 h-4 cv-text-muted pointer-events-none" />
                   <label htmlFor="movie-search-input" className="sr-only">Search movies</label>
                   <input
                     id="movie-search-input"
@@ -323,19 +324,19 @@ export const Header: React.FC<HeaderProps> = ({
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                     onFocus={() => setIsSearchFocused(true)}
-                    placeholder={currentNav === 'series' ? 'Search TV...' : 'Search...'}
-                    className="cv-input w-full min-w-0 pl-7 sm:pl-10 pr-7 sm:pr-14 py-1.5 sm:py-2.5 text-xs sm:text-sm border rounded-xl focus:outline-none transition-colors"
+                    placeholder={currentNav === 'series' ? 'Search TV series...' : 'Search films...'}
+                    className="cv-input w-full min-w-0 h-9 sm:h-10 pl-9 pr-8 sm:pr-10 text-xs sm:text-sm border rounded-lg focus:outline-none transition-colors"
                   />
                   
                   {searchQuery ? (
-                    <div className="absolute right-1.5 sm:right-2.5 flex items-center">
+                    <div className="absolute right-1.5 flex items-center">
                       <button
                         type="button"
                         onClick={() => {
                           onSearchChange('');
                           searchInputRef.current?.focus();
                         }}
-                        className="p-1 cv-text-muted hover:text-[var(--cv-text)] rounded cursor-pointer"
+                        className="p-1 cv-text-muted hover:text-[var(--cv-text)] rounded-md cursor-pointer"
                         title="Clear search"
                         aria-label="Clear search"
                       >
@@ -343,8 +344,8 @@ export const Header: React.FC<HeaderProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <div className="absolute right-2 sm:right-2.5 hidden sm:flex items-center pointer-events-none select-none">
-                      <kbd className="cv-kbd px-1.5 py-0.5 text-[10px] font-mono font-medium border rounded shadow-xs" title="Press 'S' or '/' to search">
+                    <div className="absolute right-2 hidden sm:flex items-center pointer-events-none select-none">
+                      <kbd className="cv-kbd px-1.5 py-0.5 text-[10px] font-mono font-medium border rounded" title="Press 'S' or '/' to search">
                         S
                       </kbd>
                     </div>
@@ -356,23 +357,23 @@ export const Header: React.FC<HeaderProps> = ({
               {isSearchFocused && searchQuery.trim().length >= 2 && (
                 <div
                   ref={dropdownRef}
-                  className="cv-surface-elevated fixed left-2.5 right-2.5 top-14 sm:absolute sm:top-full sm:left-0 sm:right-0 mt-1 sm:mt-2 border rounded-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="cv-surface-elevated fixed left-2.5 right-2.5 top-14 sm:absolute sm:top-full sm:left-0 sm:right-0 mt-1 sm:mt-2 border rounded-xl overflow-hidden z-50 animate-in fade-in duration-150"
                 >
-                  <div className="cv-surface-muted p-2.5 border-b cv-border text-[11px] font-semibold cv-text-muted flex items-center justify-between">
-                    <span>Quick Search Results</span>
-                    {isSearchingQuick && <span className="cv-text-accent animate-pulse">Searching...</span>}
+                  <div className="cv-surface-muted px-3 py-2 border-b cv-border text-xs font-medium cv-text-muted flex items-center justify-between">
+                    <span>Quick results</span>
+                    {isSearchingQuick && <span className="cv-text-accent">Searching…</span>}
                   </div>
 
-                  <div className="max-h-96 overflow-y-auto divide-y divide-[var(--cv-border-subtle)]">
-                    {/* If TV series are found */}
+                  <div className="max-h-[min(24rem,65vh)] overflow-y-auto divide-y divide-[var(--cv-border-subtle)]">
+                    {/* TV series results */}
                     {quickTvResults.length > 0 && (
-                      <div className="p-1.5 bg-[var(--cv-nav-active-soft-bg)]/40">
-                        <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider cv-text-accent flex items-center gap-1">
-                          <Tv className="w-3 h-3" />
-                          <span>TV Series (EZTV)</span>
+                      <div className="p-1.5">
+                        <div className="px-2.5 py-1 text-[11px] font-semibold cv-text-accent">
+                          TV Series
                         </div>
                         {quickTvResults.slice(0, 4).map((tvShow) => (
                           <button
+                            type="button"
                             key={tvShow.imdb_code || tvShow.id}
                             onClick={() => {
                               setIsSearchFocused(false);
@@ -382,14 +383,16 @@ export const Header: React.FC<HeaderProps> = ({
                                 onNavSelect('series');
                               }
                             }}
-                            className="w-full flex items-center gap-2.5 p-2 hover:bg-[var(--cv-surface-hover)] rounded-xl cursor-pointer transition-colors text-left group"
+                            className="w-full flex items-center gap-2.5 p-2 hover:bg-[var(--cv-surface-hover)] rounded-lg cursor-pointer transition-colors text-left group"
                           >
-                            <div className="w-8 h-11 sm:w-9 sm:h-12 cv-surface-muted rounded overflow-hidden shrink-0 border cv-border">
+                            <div className="w-9 h-12 cv-surface-muted rounded-md overflow-hidden shrink-0">
                               {tvShow.image ? (
                                 <img
                                   src={tvShow.image}
                                   alt={`${tvShow.name} Poster`}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover"
                                   referrerPolicy="no-referrer"
                                 />
                               ) : (
@@ -399,23 +402,23 @@ export const Header: React.FC<HeaderProps> = ({
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <h4 className="text-xs sm:text-sm font-semibold cv-text truncate cv-group-hover-accent">
-                                  {tvShow.name}
-                                </h4>
-                                <span className="cv-badge-info px-1.5 py-0.2 rounded border text-[10px] font-bold">
-                                  TV
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 text-[11px] cv-text-muted mt-0.5">
+                              <h4 className="text-xs sm:text-sm font-semibold cv-text truncate cv-group-hover-accent">
+                                {tvShow.name}
+                              </h4>
+                              <div className="flex items-center gap-1.5 text-[11px] cv-text-muted mt-0.5 tabular-nums">
                                 {tvShow.year && <span>{tvShow.year}</span>}
                                 {tvShow.rating && (
-                                  <span className="cv-rating flex items-center gap-0.5 font-semibold">
-                                    <Star className="w-3 h-3 fill-current" />
-                                    {tvShow.rating}
-                                  </span>
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="cv-rating font-semibold">★ {tvShow.rating}</span>
+                                  </>
                                 )}
-                                {tvShow.network && <span className="cv-text-subtle">• {tvShow.network}</span>}
+                                {tvShow.network && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="truncate">{tvShow.network}</span>
+                                  </>
+                                )}
                               </div>
                             </div>
                           </button>
@@ -427,26 +430,29 @@ export const Header: React.FC<HeaderProps> = ({
                     {quickResults.length > 0 && (
                       <div className="p-1.5">
                         {quickTvResults.length > 0 && (
-                          <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider cv-text-muted">
-                            Movies (YTS)
+                          <div className="px-2.5 py-1 text-[11px] font-semibold cv-text-muted">
+                            Movies
                           </div>
                         )}
                         {quickResults.map((movie) => (
                           <button
+                            type="button"
                             key={movie.id}
                             onClick={() => {
                               onSelectMovie(movie);
                               setIsSearchFocused(false);
                             }}
-                            className="w-full flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 hover:bg-[var(--cv-surface-hover)] rounded-xl cursor-pointer transition-colors text-left group"
+                            className="w-full flex items-center gap-2.5 p-2 hover:bg-[var(--cv-surface-hover)] rounded-lg cursor-pointer transition-colors text-left group"
                           >
                             <img
                               src={getPrimaryMoviePoster(movie)}
                               alt={`${movie.title} (${movie.year || 'Film'}) Poster`}
-                              loading="eager"
-                              width="40"
-                              height="56"
-                              className="w-8 h-11 sm:w-10 sm:h-14 object-cover rounded cv-surface-muted shrink-0"
+                              loading="lazy"
+                              decoding="async"
+                              width="36"
+                              height="52"
+                              referrerPolicy="no-referrer"
+                              className="w-9 h-[52px] object-cover rounded-md cv-surface-muted shrink-0"
                               onError={(e) => {
                                 e.currentTarget.src = CINEVAULT_POSTER_FALLBACK;
                               }}
@@ -455,13 +461,10 @@ export const Header: React.FC<HeaderProps> = ({
                               <h4 className="text-xs sm:text-sm font-semibold cv-text truncate cv-group-hover-accent">
                                 {movie.title}
                               </h4>
-                              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs cv-text-muted mt-0.5">
+                              <div className="flex items-center gap-1.5 text-[11px] cv-text-muted mt-0.5 tabular-nums">
                                 <span>{movie.year}</span>
-                                <span>•</span>
-                                <div className="cv-rating flex items-center gap-0.5 font-semibold">
-                                  <Star className="w-3 h-3 fill-current" />
-                                  {movie.rating || '7.5'}
-                                </div>
+                                <span aria-hidden="true">·</span>
+                                <span className="cv-rating font-semibold">★ {movie.rating || 'NR'}</span>
                               </div>
                             </div>
                           </button>
@@ -471,14 +474,15 @@ export const Header: React.FC<HeaderProps> = ({
 
                     {/* Bottom Submit Action */}
                     <button
+                      type="button"
                       onClick={() => {
                         onSearchSubmit(searchQuery);
                         setIsSearchFocused(false);
                       }}
-                      className="w-full p-3 text-center text-xs cv-text-accent font-bold hover:bg-[var(--cv-nav-active-soft-bg)] cursor-pointer transition-colors"
+                      className="w-full p-3 text-center text-xs cv-text-accent font-semibold hover:bg-[var(--cv-nav-active-soft-bg)] cursor-pointer transition-colors"
                     >
                       {currentNav === 'series'
-                        ? `Search EZTV index for "${searchQuery}"`
+                        ? `Search TV series for "${searchQuery}"`
                         : `View all results for "${searchQuery}"`}
                     </button>
 
@@ -493,77 +497,59 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* Desktop Navigation Links */}
-            <nav aria-label="Desktop Navigation" className="hidden lg:flex items-center gap-1.5">
-              <button
-                onClick={() => onNavSelect('browse')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === 'browse' ? 'cv-nav-soft-active shadow-xs' : 'cv-nav-pill'
-                }`}
-              >
-                <span>Browse</span>
-              </button>
+            {/* Desktop Navigation Links (Clean Editorial Typography) */}
+            <nav aria-label="Desktop Navigation" className="hidden lg:flex items-center gap-3 xl:gap-5 shrink-0">
+              {[
+                { id: 'browse', label: 'Browse' },
+                { id: 'trending', label: 'Trending' },
+                { id: '4k', label: '4K' },
+                { id: 'top', label: 'Top Rated' },
+                { id: 'series', label: 'TV Series' },
+              ].map((item) => {
+                const isActive = currentNav === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavSelect(item.id)}
+                    className={`relative py-1.5 text-xs xl:text-[13px] whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                      isActive
+                        ? 'font-semibold cv-text border-[var(--cv-brand)]'
+                        : 'font-medium cv-text-muted hover:text-[var(--cv-text)] border-transparent'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
 
-              <button
-                onClick={() => onNavSelect('trending')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === 'trending' ? 'cv-nav-soft-active shadow-xs' : 'cv-nav-pill'
-                }`}
-              >
-                <span>Trending</span>
-              </button>
-
-              <button
-                onClick={() => onNavSelect('4k')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === '4k' ? 'cv-nav-pill-active shadow-md' : 'cv-nav-pill'
-                }`}
-              >
-                <span>4K UHD</span>
-              </button>
-
-              <button
-                onClick={() => onNavSelect('top')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === 'top' ? 'cv-nav-pill-active shadow-md' : 'cv-nav-pill'
-                }`}
-              >
-                <span>Top Rated</span>
-              </button>
-
-              <button
-                onClick={() => onNavSelect('series')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === 'series' ? 'cv-nav-pill-active shadow-md' : 'cv-nav-pill'
-                }`}
-                title="EZTV TV Series & Episode Releases"
-              >
-                <Tv className="w-3.5 h-3.5" />
-                <span>TV Series</span>
-              </button>
-
-              {/* Genres Mega-Dropdown */}
+              {/* Genres Dropdown */}
               <div className="relative" ref={genreMenuRef}>
                 <button
+                  type="button"
                   onClick={() => setIsGenreDropdownOpen(!isGenreDropdownOpen)}
                   aria-expanded={isGenreDropdownOpen}
                   aria-haspopup="true"
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    isGenreDropdownOpen ? 'cv-nav-soft-active' : 'cv-nav-pill'
+                  className={`flex items-center gap-1 py-1.5 text-xs xl:text-[13px] whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                    isGenreDropdownOpen
+                      ? 'font-semibold cv-text border-[var(--cv-brand)]'
+                      : 'font-medium cv-text-muted hover:text-[var(--cv-text)] border-transparent'
                   }`}
                 >
                   <span>Genres</span>
+                  <ChevronDown size={13} className={`transition-transform duration-150 ${isGenreDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {isGenreDropdownOpen && (
-                  <div className="cv-surface-elevated absolute top-full right-0 mt-2 w-72 p-3 border rounded-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="text-[10px] font-bold uppercase tracking-wider cv-text-muted px-2 pb-2 mb-1 border-b cv-border flex items-center justify-between">
-                      <span>Explore by Genre</span>
+                  <div className="cv-surface-elevated absolute top-full right-0 mt-2.5 w-72 p-3 border rounded-xl z-50 animate-in fade-in duration-150">
+                    <div className="text-xs font-semibold cv-text-muted px-2 pb-2 mb-1.5 border-b cv-border">
+                      Explore by Genre
                     </div>
 
                     <div className="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto pr-1">
                       {GENRES.map((g) => (
                         <button
+                          type="button"
                           key={g}
                           onClick={() => handleGenreClick(g)}
                           className="px-2.5 py-1.5 text-left text-xs rounded-lg cv-text-secondary hover:bg-[var(--cv-nav-active-soft-bg)] hover:text-[var(--cv-nav-active-soft-fg)] transition-colors cursor-pointer"
@@ -577,42 +563,38 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               <button
+                type="button"
                 onClick={() => onNavSelect('watchlist')}
-                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  currentNav === 'watchlist' ? 'cv-nav-pill-active shadow-md' : 'cv-nav-pill'
+                className={`relative flex items-center gap-1.5 py-1.5 text-xs xl:text-[13px] whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                  currentNav === 'watchlist'
+                    ? 'font-semibold cv-text border-[var(--cv-brand)]'
+                    : 'font-medium cv-text-muted hover:text-[var(--cv-text)] border-transparent'
                 }`}
                 title="My Saved Movies"
               >
-                <BookmarkIcon size={15} />
                 <span>Watchlist</span>
                 {watchlistCount > 0 && (
-                  <span className={`ml-0.5 px-1.5 py-0.2 text-[10px] font-mono font-bold rounded-full ${
-                    currentNav === 'watchlist'
-                      ? 'bg-white text-[var(--cv-nav-active-bg)]'
-                      : 'cv-nav-soft-active'
-                  }`}>
-                    {watchlistCount}
+                  <span className="cv-text-accent font-mono text-[11px] font-semibold tabular-nums">
+                    ({watchlistCount})
                   </span>
                 )}
               </button>
 
-              {/* Movie Night Roulette - kept directly on navbar */}
               {onOpenSpinner && (
                 <button
+                  type="button"
                   id="header-roulette-btn"
                   onClick={onOpenSpinner}
-                  className="cv-rating-badge flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs hover:brightness-110"
+                  className="cv-btn-secondary h-8 flex items-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title="Surprise Me - Movie Night Roulette (Hot key: R)"
+                  aria-label="Movie Night Roulette"
                 >
-                  <Dices className="w-3.5 h-3.5" />
-                  <span>Roulette</span>
-                  <kbd className="hidden sm:inline-flex items-center justify-center px-1 text-[9px] font-mono border border-current/30 rounded font-bold">
-                    R
-                  </kbd>
+                  <Dices className="w-3.5 h-3.5 cv-rating shrink-0" />
+                  <span className="hidden xl:inline">Roulette</span>
                 </button>
               )}
 
-              {/* Dropdown Menu: CineBot AI, Install App, Guide, and Theme */}
+              {/* More Menu */}
               <div className="relative" ref={moreMenuRef}>
                 <button
                   id="header-more-menu-btn"
@@ -620,22 +602,22 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
                   aria-expanded={isMoreMenuOpen}
                   aria-haspopup="true"
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    isMoreMenuOpen ? 'cv-nav-soft-active' : 'cv-nav-pill'
+                  className={`h-8 flex items-center gap-1 px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    isMoreMenuOpen ? 'cv-nav-soft-active' : 'cv-btn-secondary'
                   }`}
-                  title="More options & features"
+                  title="More options & theme"
                 >
                   <span>More</span>
                   <ChevronDown
-                    size={14}
-                    className={`transition-transform duration-200 ${isMoreMenuOpen ? 'rotate-180' : ''}`}
+                    size={13}
+                    className={`transition-transform duration-150 ${isMoreMenuOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
                 {isMoreMenuOpen && (
                   <div className="cv-surface-elevated absolute top-full right-0 mt-2 w-64 p-2 rounded-2xl z-50 animate-in fade-in zoom-in-95 duration-150 border">
                     <div className="space-y-1">
-                      {/* CineBot AI */}
+                      {/* Ask SP+ */}
                       {onOpenCineBot && (
                         <button
                           type="button"
@@ -645,18 +627,13 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-left cv-text-secondary hover:bg-[var(--cv-nav-active-soft-bg)] hover:text-[var(--cv-nav-active-soft-fg)] transition-colors cursor-pointer group"
                         >
-                          <div className="w-7 h-7 rounded-lg cv-nav-soft-active border flex items-center justify-center group-hover:bg-[var(--cv-nav-active-bg)] group-hover:text-white transition-colors shrink-0">
-                            <Sparkles className="w-3.5 h-3.5" />
+                          <div className="w-7 h-7 rounded-lg cv-nav-soft-active border flex items-center justify-center transition-colors shrink-0">
+                            <Sparkles className="w-3.5 h-3.5 text-[#E6B83F]" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold">CineBot AI</span>
-                              <span className="cv-nav-soft-active text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded border">
-                                Gemini
-                              </span>
-                            </div>
+                            <div className="font-bold cv-text">Ask SP+</div>
                             <div className="text-[10px] truncate cv-text-muted">
-                              Film Concierge & Vibe Discovery
+                              Find movies and TV shows
                             </div>
                           </div>
                         </button>
@@ -762,18 +739,19 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={onOpenCineBot}
                   className="hidden sm:inline-flex p-2 cv-text-accent hover:bg-[var(--cv-nav-active-soft-bg)] rounded-xl cursor-pointer relative"
-                  aria-label="CineBot AI Concierge"
-                  title="CineBot AI Concierge"
+                  aria-label="Ask SP+"
+                  title="Ask SP+"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span className="sr-only">AI Concierge Ready</span>
+                  <span className="sr-only">Ask SP+</span>
                 </button>
               )}
 
               {onOpenSpinner && (
                 <button
+                  type="button"
                   onClick={onOpenSpinner}
-                  className="p-1.5 sm:p-2 cv-rating hover:bg-[var(--cv-rating-soft-bg)] rounded-xl cursor-pointer"
+                  className="hidden sm:inline-flex p-2 cv-rating hover:bg-[var(--cv-rating-soft-bg)] rounded-xl cursor-pointer"
                   aria-label="Movie Night Roulette"
                   title="Movie Night Roulette"
                 >
@@ -888,15 +866,10 @@ export const Header: React.FC<HeaderProps> = ({
                 {onOpenCineBot && (
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); onOpenCineBot(); }}
-                    className="cv-nav-soft-active w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold border flex items-center justify-between cursor-pointer"
+                    className="cv-nav-soft-active w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-2 cursor-pointer"
                   >
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4" />
-                      <span>CineBot AI Concierge</span>
-                    </div>
-                    <span className="text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded border border-current/25">
-                      Gemini
-                    </span>
+                    <Sparkles className="w-4 h-4 text-[#E6B83F]" />
+                    <span>Ask SP+</span>
                   </button>
                 )}
                 {onOpenSpinner && (
@@ -963,8 +936,8 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="pt-4 border-t cv-border space-y-3">
               <VisitorCountBadge variant="compact" />
               <div className="text-[10px] cv-text-muted">
-                <p className="font-semibold cv-text-secondary">CineVault Cinema Portal</p>
-                <p>© 2026 Sasuu. All media from public APIs.</p>
+                <p className="font-semibold cv-text-secondary">SPflix+ — Every story has a place.</p>
+                <p>© 2026 SPflix+. Discover. Explore. Connect.</p>
               </div>
             </div>
           </nav>

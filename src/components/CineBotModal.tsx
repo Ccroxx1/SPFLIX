@@ -1,23 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Bot, 
-  Sparkles, 
-  X, 
-  Send, 
-  RotateCcw, 
-  Star, 
-  Play, 
-  SlidersHorizontal, 
-  Bookmark, 
-  BookmarkCheck, 
-  ExternalLink,
-  ChevronDown,
+import {
+  Sparkles,
+  X,
+  Send,
+  RotateCcw,
+  Star,
+  Play,
+  SlidersHorizontal,
+  Bookmark,
+  BookmarkCheck,
   Minimize2,
   Maximize2,
   Film,
   Tv
 } from 'lucide-react';
-import { Movie, CineBotMessage, FilterParams, CineBotShowSuggestion, TvShowInfo } from '../types';
+import { Movie, CineBotMessage, FilterParams, CineBotShowSuggestion } from '../types';
 import { sendCineBotMessage, CINEBOT_QUICK_PROMPTS } from '../services/cinebotService';
 import { CINEVAULT_POSTER_FALLBACK, normalizeImageUrl, getPrimaryMoviePoster, getPrimarySeriesPoster } from '../utils/imageFallback';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -55,22 +52,14 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
   onSelectSeries,
   onNavigateToSeries
 }) => {
-  const [messages, setMessages] = useState<CineBotMessage[]>(() => {
-    return [
-      {
-        id: 'welcome-msg',
-        sender: 'cinebot',
-        text: "👋 Welcome to **CineBot**! I'm your AI cinema and TV series concierge.\n\nHere are some things you can ask me:\n- 📺 **TV Series & Shows:** *\"Search Loki series\"*, *\"Shows like Dark or Severance\"*, *\"Best HBO crime drama\"*\n- 🔍 **Forgotten Plots:** *\"What is the movie where magicians rob a bank during a show?\"*\n- 🍿 **Nuanced Vibes:** *\"Fast-paced 90s cyber thriller\"* or *\"Binge-worthy mini-series\"*\n- 🍷 **Date Night:** *\"Sharp, funny, non-cringe romance under 100 minutes\"*",
-        timestamp: Date.now(),
-        followUpSuggestions: [
-          "Tell me about the Loki TV series",
-          "Suggest a mind-bending sci-fi series with twist endings",
-          "What are the best prestige crime dramas?",
-          "Find a fast-paced survival action film"
-        ]
-      }
-    ];
-  });
+  const [messages, setMessages] = useState<CineBotMessage[]>([
+    {
+      id: 'welcome-msg',
+      sender: 'cinebot',
+      text: "What would you like to watch?\n\nDescribe a mood, name a show you loved, or sketch a scene you barely remember — I'll find matches from the catalog.",
+      timestamp: Date.now()
+    }
+  ]);
 
   const [inputVal, setInputVal] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -78,10 +67,11 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   useBodyScrollLock(isOpen && !isMinimized && isMobile);
 
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Close CineBot on Escape key
+  // Close Ask SP+ on Escape key
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -207,7 +197,7 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
         }
       }
     } catch (err) {
-      console.warn('[CineBot] Could not resolve movie:', err);
+      console.warn('[Ask SP+] Could not resolve movie:', err);
     }
   };
 
@@ -253,11 +243,16 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
     }
   };
 
-  // Auto-scroll on new messages
+  // Keep welcome message anchored at top; auto-scroll only once conversation begins
   useEffect(() => {
-    if (isOpen && !isMinimized) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isOpen || isMinimized) return;
+    if (messages.length <= 1 && !isLoading) {
+      if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = 0;
+      }
+      return;
     }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading, isOpen, isMinimized]);
 
   // Handle incoming initial prompt
@@ -344,13 +339,8 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
       {
         id: `welcome-${Date.now()}`,
         sender: 'cinebot',
-        text: "Fresh slate! What cinematic journey are we embarking on next? Ask me for recommendations, vague plot memories, or specific director styles.",
-        timestamp: Date.now(),
-        followUpSuggestions: [
-          "Atmospheric neo-noir crime thrillers",
-          "Best psychological horror movies of the 2010s",
-          "Under-the-radar sci-fi gems"
-        ]
+        text: "What would you like to watch?\n\nDescribe a mood, name a show you loved, or sketch a scene you barely remember — I'll find matches from the catalog.",
+        timestamp: Date.now()
       }
     ]);
   };
@@ -387,14 +377,21 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
   };
 
   const renderInlineFormatting = (text: string) => {
-    // Bold formatting: **text**
-    const parts = text.split(/(\*\*.*?\*\*)/g);
+    // Support both **bold** and *italic* without leaking raw asterisks
+    const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
     return parts.map((part, i) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
         return (
-          <strong key={i} className="font-bold tracking-wide cv-text">
+          <strong key={i} className="font-semibold cv-text">
             {part.slice(2, -2)}
           </strong>
+        );
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return (
+          <em key={i} className="italic cv-text-secondary">
+            {part.slice(1, -1)}
+          </em>
         );
       }
       return part;
@@ -410,23 +407,13 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full text-xs font-bold transition-all cursor-pointer group cv-surface-elevated border hover:bg-[var(--cv-surface-hover)] hover:border-[var(--cv-border-hover)]"
-          title="Restore CineBot AI Concierge"
+          className="flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer group cv-surface-elevated border hover:border-[#E6B83F]/60 shadow-lg"
+          title="Restore Ask SP+"
         >
-          <div className="relative flex items-center justify-center w-6 h-6 rounded-full cv-btn-primary">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span
-              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full animate-ping"
-              style={{ backgroundColor: 'var(--cv-success-soft-fg)' }}
-              aria-hidden="true"
-            />
-          </div>
-          <span className="cv-text-accent font-bold">
-            CineBot AI
+          <span className="font-display font-black text-xs tracking-tight text-white">
+            SP<span className="text-[#E6B83F]">+</span>
           </span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full cv-surface-muted cv-text-muted">
-            {messages.length - 1} msgs
-          </span>
+          <span className="cv-text">Ask SP+</span>
           <Maximize2 className="w-3.5 h-3.5 cv-text-muted group-hover:text-[var(--cv-text)]" aria-hidden="true" />
         </button>
       </div>
@@ -436,27 +423,22 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
   return (
     <div 
       id="cinebot-modal-window"
-      className="fixed inset-0 sm:inset-auto sm:bottom-4 sm:right-4 sm:w-[460px] sm:h-[660px] max-h-[100vh] sm:max-h-[calc(100vh-2rem)] z-50 flex flex-col sm:border sm:rounded-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 cinebot-modal-window cv-surface-elevated modal-dialog-surface"
+      className="fixed inset-0 sm:inset-auto sm:bottom-4 sm:right-4 sm:w-[420px] sm:h-[600px] max-h-[100vh] sm:max-h-[calc(100vh-2rem)] z-50 flex flex-col sm:border sm:rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 cinebot-modal-window cv-surface-elevated modal-dialog-surface"
       role="dialog"
       aria-modal="true"
-      aria-label="CineBot AI Movie Concierge"
+      aria-label="Ask SP+"
     >
       {/* Top Header */}
       <header className="flex items-center justify-between px-4 py-3 border-b shrink-0 cinebot-header cv-surface-muted cv-border-subtle">
-        <div className="flex items-center">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black tracking-tight flex items-center gap-1.5 cinebot-header-title cv-text">
-                <span>CineBot AI</span>
-                <span className="cv-nav-soft-active text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded">
-                  Gemini AI
-                </span>
-              </h2>
-            </div>
-            <p className="text-[11px] leading-tight cinebot-header-sub cv-text-muted">
-              Film Concierge & Vibe Discovery
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold tracking-tight flex items-baseline gap-0.5 cinebot-header-title cv-text">
+            <span>Ask</span>
+            <span className="ml-1 font-black">SP</span>
+            <span className="text-[#E6B83F] font-extrabold">+</span>
+          </h2>
+          <p className="text-[11px] leading-tight cinebot-header-sub cv-text-muted mt-0.5">
+            Find movies and TV shows
+          </p>
         </div>
 
         <div className="flex items-center gap-1 cv-text-muted">
@@ -464,8 +446,8 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
             type="button"
             onClick={handleClearHistory}
             className="p-1.5 rounded-lg transition-colors cursor-pointer cinebot-header-btn hover:text-[var(--cv-text)] hover:bg-[var(--cv-surface-hover)]"
-            title="Reset conversation"
-            aria-label="Reset conversation"
+            title="New chat"
+            aria-label="New chat"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -473,7 +455,7 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
             type="button"
             onClick={() => setIsMinimized(true)}
             className="hidden sm:flex p-1.5 rounded-lg transition-colors cursor-pointer cinebot-header-btn hover:text-[var(--cv-text)] hover:bg-[var(--cv-surface-hover)]"
-            title="Minimize to floating widget"
+            title="Minimize"
             aria-label="Minimize"
           >
             <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -482,7 +464,7 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg transition-colors cursor-pointer cinebot-header-btn hover:text-[var(--cv-text)] hover:bg-[var(--cv-surface-hover)]"
-            title="Close CineBot"
+            title="Close"
             aria-label="Close"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -507,7 +489,10 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
       )}
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 scrollbar-thin cinebot-messages-area cv-shell">
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 scrollbar-thin cinebot-messages-area cv-shell"
+      >
         {messages.map((msg) => {
           const isBot = msg.sender === 'cinebot';
           return (
@@ -819,36 +804,35 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
 
         {/* Typing Loading Indicator */}
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs px-3 py-2 rounded-2xl border cv-card cv-text-muted w-max animate-pulse">
-            <Sparkles className="w-3.5 h-3.5 cv-text-accent animate-spin" aria-hidden="true" />
-            <span>CineBot is researching films...</span>
+          <div className="flex items-center gap-2 text-xs px-3 py-2 rounded-xl border cv-card cv-text-muted w-max">
+            <Sparkles className="w-3.5 h-3.5 cv-text-accent" aria-hidden="true" />
+            <span>Finding matches...</span>
+          </div>
+        )}
+
+        {/* Single clean starter prompt list on fresh chat */}
+        {messages.length <= 1 && !isLoading && (
+          <div className="pt-1 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider cv-text-muted px-0.5">
+              Try asking
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {CINEBOT_QUICK_PROMPTS.slice(0, 4).map((qp, qIdx) => (
+                <button
+                  type="button"
+                  key={qIdx}
+                  onClick={() => handleSendMessage(qp.prompt)}
+                  className="cv-btn-secondary w-full text-left text-xs px-3 py-2.5 rounded-xl transition-colors cursor-pointer hover:border-[#E6B83F]/45"
+                >
+                  {qp.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
         <div ref={messagesEndRef} />
       </div>
-
-      {/* Suggested Starting Prompts Bar (when only welcome message exists) */}
-      {messages.length <= 1 && (
-        <div className="px-3 py-2 border-t shrink-0 cinebot-quick-prompts-bar cv-surface-muted cv-border-subtle">
-          <div className="text-[10px] font-bold uppercase tracking-wider mb-1.5 px-1 cv-text-muted">
-            Quick Prompts
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            {CINEBOT_QUICK_PROMPTS.map((qp, qIdx) => (
-              <button
-                type="button"
-                key={qIdx}
-                onClick={() => handleSendMessage(qp.prompt)}
-                className="cv-btn-secondary flex items-center gap-1.5 text-[11px] px-2.5 py-1.5 rounded-xl whitespace-nowrap transition-colors cursor-pointer shrink-0 shadow-2xs"
-              >
-                <span aria-hidden="true">{qp.icon}</span>
-                <span>{qp.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Input Form Bar */}
       <footer className="p-3 border-t shrink-0 cinebot-footer-area cv-card cv-border">
@@ -861,7 +845,7 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
         >
           <div className="relative flex-1">
             <label htmlFor="cinebot-chat-input" className="sr-only">
-              Ask CineBot
+              Ask SP+
             </label>
             <input
               id="cinebot-chat-input"
@@ -870,7 +854,7 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="Ask CineBot (e.g. 'Loki series', 'shows like Dark', '90s sci-fi')..."
+              placeholder="Ask for a movie, show, or mood..."
               className="cv-input w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border focus:outline-none transition-colors cinebot-input-field"
               disabled={isLoading}
             />
@@ -879,9 +863,9 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
           <button
             type="submit"
             disabled={!inputVal.trim() || isLoading}
-            className={`p-2.5 rounded-xl flex items-center justify-center transition-all ${
+            className={`p-2.5 rounded-xl flex items-center justify-center transition-colors ${
               inputVal.trim() && !isLoading
-                ? 'cv-btn-primary shadow-md cursor-pointer'
+                ? 'cv-btn-playback shadow-sm cursor-pointer'
                 : 'cv-surface-muted cv-text-subtle cursor-not-allowed'
             }`}
             aria-label="Send Message"
@@ -889,9 +873,6 @@ export const CineBotModal: React.FC<CineBotModalProps> = ({
             <Send className="w-4 h-4" aria-hidden="true" />
           </button>
         </form>
-        <div className="mt-1.5 text-center text-[10px] cinebot-footer-caption cv-text-muted">
-          Powered by Gemini 3.8 Flash • Real catalog sync & smart mood recommendations
-        </div>
       </footer>
     </div>
   );
