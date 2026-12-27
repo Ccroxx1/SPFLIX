@@ -23,8 +23,8 @@ export function isAdHostEligible(): boolean {
     const host = window.location.hostname.toLowerCase();
     const search = window.location.search;
     const isAllowedProductionHost =
-      host === 'spflix.net' ||
-      host.endsWith('.spflix.net') ||
+      host === 'spflix.xyz' ||
+      host.endsWith('.spflix.xyz') ||
       host === 'cinevaultmovies.online' ||
       host.endsWith('.cinevaultmovies.online') ||
       host === 'moviesandseries.xyz' ||

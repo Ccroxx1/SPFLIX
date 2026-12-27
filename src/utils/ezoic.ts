@@ -28,8 +28,8 @@ export function isEzoicEligible(): boolean {
       window.location.search.includes('ez_js_debugger=1') ||
       window.location.search.includes('force_ezoic=1');
     const isEligibleHost =
-      host === 'spflix.net' ||
-      host.endsWith('.spflix.net') ||
+      host === 'spflix.xyz' ||
+      host.endsWith('.spflix.xyz') ||
       host === 'cinevaultmovies.online' ||
       host.endsWith('.cinevaultmovies.online') ||
       host === 'moviesandseries.xyz' ||

@@ -95,7 +95,7 @@ function readExistingSitemapMovies(sitemapPath: string): Array<{ slug: string; d
   const urlBlocks = xml.match(/<url>[\s\S]*?<\/url>/g) || [];
   const preserved: Array<{ slug: string; date: string }> = [];
   for (const block of urlBlocks) {
-    const locMatch = block.match(/<loc>https:\/\/(?:spflix\.net|www\.moviesandseries\.xyz)\/movies\/([^<]+)<\/loc>/);
+    const locMatch = block.match(/<loc>https:\/\/(?:spflix\.xyz|www\.moviesandseries\.xyz)\/movies\/([^<]+)<\/loc>/);
     if (!locMatch) continue;
     const lastmodMatch = block.match(/<lastmod>([^<]+)<\/lastmod>/);
     preserved.push({

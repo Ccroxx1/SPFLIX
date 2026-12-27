@@ -20,7 +20,7 @@ const MIRRORS = [
 ];
 
 const FETCH_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (compatible; SPflixPlusPrerender/1.0; +https://spflix.net)',
+  'User-Agent': 'Mozilla/5.0 (compatible; SPflixPlusPrerender/1.0; +https://spflix.xyz)',
   'Accept': 'application/json, text/plain, */*'
 };
 

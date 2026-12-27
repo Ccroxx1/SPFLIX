@@ -566,14 +566,14 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
 
     ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#9AA6B5';
-    ctx.fillText('Every story has a place. • spflix.net', textStartX, brandBoxY + 98);
+    ctx.fillText('Every story has a place. • spflix.xyz', textStartX, brandBoxY + 98);
     ctx.restore();
 
     ctx.save();
     ctx.font = '500 20px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillStyle = 'rgba(154, 166, 181, 0.85)';
     ctx.textAlign = 'center';
-    ctx.fillText('Discover. Explore. Connect. • spflix.net', 540, 1845);
+    ctx.fillText('Discover. Explore. Connect. • spflix.xyz', 540, 1845);
     ctx.restore();
 
     // Convert Canvas to Blob (with try-catch if cross-origin tainted)
@@ -1052,7 +1052,7 @@ export const ShareMovieModal: React.FC<ShareMovieModalProps> = ({
                                 <span className="text-[#E6B83F] font-extrabold">+</span>
                               </div>
                               <div className="text-[8px] text-[#9AA6B5] font-mono truncate mt-0.5">
-                                spflix.net
+                                spflix.xyz
                               </div>
                             </div>
                           </div>

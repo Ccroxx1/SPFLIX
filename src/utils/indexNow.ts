@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-export const INDEXNOW_HOST = 'spflix.net';
+export const INDEXNOW_HOST = 'spflix.xyz';
 export const DEFAULT_INDEXNOW_KEY = '270e74e5dd8240a79bcaaaae8ca88614';
 export const LEGACY_INDEXNOW_KEY = 'e35378d088b04d1694d7df64ce04a4dc';
 

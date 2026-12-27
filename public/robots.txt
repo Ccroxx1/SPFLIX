@@ -44,5 +44,5 @@ User-agent: CCBot
 Allow: /
 
 # Sitemaps & AI Disclosures
-Sitemap: https://spflix.net/sitemap.xml
-# LLM Site Specification: https://spflix.net/llms.txt
+Sitemap: https://spflix.xyz/sitemap.xml
+# LLM Site Specification: https://spflix.xyz/llms.txt

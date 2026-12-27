@@ -1,7 +1,7 @@
 import { Movie, Torrent, buildMagnetLink, RECOMMENDED_TRACKERS } from '../types';
 import { getMovieSlug } from './seo';
 
-export const SITE_URL = 'https://spflix.net';
+export const SITE_URL = 'https://spflix.xyz';
 export const SITE_NAME = 'SPflix+';
 
 /**

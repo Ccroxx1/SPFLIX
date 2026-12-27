@@ -212,7 +212,7 @@
     <script>
       (function() {
         var host = window.location.hostname.toLowerCase();
-        var isProd = host === 'spflix.net' || host.endsWith('.spflix.net') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
+        var isProd = host === 'spflix.xyz' || host.endsWith('.spflix.xyz') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
 
         // Sync CookieHub decisions into first-party consent state without blocking app render
         var syncConsentState = function(isInit) {
@@ -282,7 +282,7 @@
     <meta name="description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
     <meta name="theme-color" content="#101827" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://spflix.net/" />
+    <link rel="canonical" href="https://spflix.xyz/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -290,11 +290,11 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:site_name" content="SPflix+" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://spflix.net/" />
+    <meta property="og:url" content="https://spflix.xyz/" />
     <meta property="og:title" content="SPflix+ — Every story has a place." />
     <meta property="og:description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
-    <meta property="og:image" content="https://spflix.net/og-image.jpg" />
-    <meta property="og:image:secure_url" content="https://spflix.net/og-image.jpg" />
+    <meta property="og:image" content="https://spflix.xyz/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://spflix.xyz/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -307,7 +307,7 @@
     <meta name="twitter:creator" content="@Sasuu" />
     <meta name="twitter:title" content="SPflix+ — Every story has a place." />
     <meta name="twitter:description" content="Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+." />
-    <meta name="twitter:image" content="https://spflix.net/og-image.jpg" />
+    <meta name="twitter:image" content="https://spflix.xyz/og-image.jpg" />
     <meta name="twitter:image:alt" content="SPflix+ — Every story has a place." />
 
     <!-- Search Engine Verifications -->
@@ -321,8 +321,8 @@
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://spflix.net/#website",
-          "url": "https://spflix.net/",
+          "@id": "https://spflix.xyz/#website",
+          "url": "https://spflix.xyz/",
           "name": "SPflix+",
           "alternateName": "Sasuu Prosper Flix Plus",
           "description": "Discover movies, explore TV series, find trailers and organise your favourite entertainment.",
@@ -331,20 +331,20 @@
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://spflix.net/?q={search_term_string}"
+              "urlTemplate": "https://spflix.xyz/?q={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
         },
         {
           "@type": "Organization",
-          "@id": "https://spflix.net/#organization",
+          "@id": "https://spflix.xyz/#organization",
           "name": "SPflix+",
           "alternateName": "Sasuu Prosper Flix Plus",
-          "url": "https://spflix.net/",
+          "url": "https://spflix.xyz/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://spflix.net/favicon-192.png",
+            "url": "https://spflix.xyz/favicon-192.png",
             "width": 192,
             "height": 192
           },
@@ -381,7 +381,7 @@
     <script>
       (function(c,l,a,r,i,t,y){
         var host = window.location.hostname;
-        var isProd = host === 'spflix.net' || host.endsWith('.spflix.net') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
+        var isProd = host === 'spflix.xyz' || host.endsWith('.spflix.xyz') || host === 'cinevaultmovies.online' || host.endsWith('.cinevaultmovies.online') || host === 'moviesandseries.xyz' || host.endsWith('.moviesandseries.xyz');
         if (!isProd) return;
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";

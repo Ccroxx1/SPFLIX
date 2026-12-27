@@ -1,4 +1,4 @@
-export const SITE_BASE_URL = 'https://spflix.net';
+export const SITE_BASE_URL = 'https://spflix.xyz';
 export const SITE_NAME = 'SPflix+';
 export const DEFAULT_DESCRIPTION =
   'Explore, search, and download high-quality curated films and TV series with rich metadata, trailers, IMDb ratings, torrents, and magnet links.';
@@ -979,7 +979,7 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
 export function buildPrivacyHtml(baseHtmlTemplate) {
   const canonicalUrl = `${SITE_BASE_URL}/privacy-policy`;
   const pageTitle = 'Privacy Policy & Terms — SPflix+';
-  const metaDescription = 'Privacy Policy, Cookie Notice, DMCA compliance, and Terms of Use for SPflix+ (spflix.net).';
+  const metaDescription = 'Privacy Policy, Cookie Notice, DMCA compliance, and Terms of Use for SPflix+ (spflix.xyz).';
 
   const withHead = applyHeadMetadata(baseHtmlTemplate, {
     title: pageTitle,
@@ -1003,7 +1003,7 @@ export function buildPrivacyHtml(baseHtmlTemplate) {
           <span class="text-neutral-200 font-semibold">Privacy Policy</span>
         </nav>
         <h1 class="text-3xl font-black text-white">Privacy Policy — SPflix+</h1>
-        <p class="text-sm text-neutral-300 leading-relaxed">At SPflix+ (spflix.net), your privacy is a priority. This page outlines cookie preferences, analytics, advertising disclosures, and DMCA contact information.</p>
+        <p class="text-sm text-neutral-300 leading-relaxed">At SPflix+ (spflix.xyz), your privacy is a priority. This page outlines cookie preferences, analytics, advertising disclosures, and DMCA contact information.</p>
       </main>`;
 
   return replaceRootContent(withHead, semanticBody);

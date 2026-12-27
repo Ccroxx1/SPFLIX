@@ -1406,7 +1406,7 @@ async function resolveTvShowByTitle(rawTitle: string): Promise<ShowSearchResult 
     const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(cleanedTitle)}&type=item&language=en&limit=10&format=json`;
     const sRes = await fetch(searchUrl, {
       headers: {
-        'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
+        'User-Agent': 'SPflix+/1.0 (https://spflix.xyz; prospersasuu808@gmail.com)',
         'Accept': 'application/json'
       },
       signal: AbortSignal.timeout(4500)
@@ -1429,7 +1429,7 @@ async function resolveTvShowByTitle(rawTitle: string): Promise<ShowSearchResult 
         const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${targetIds.join('|')}&props=claims&format=json`;
         const eRes = await fetch(entUrl, {
           headers: {
-            'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
+            'User-Agent': 'SPflix+/1.0 (https://spflix.xyz; prospersasuu808@gmail.com)',
             'Accept': 'application/json'
           },
           signal: AbortSignal.timeout(4500)
@@ -1695,7 +1695,7 @@ app.get(['/api/poster', '/api/movies/poster', '/api/tv/poster'], async (req, res
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-        'Referer': finalPosterUrl.includes('media-amazon.com') ? 'https://www.imdb.com/' : 'https://spflix.net/'
+        'Referer': finalPosterUrl.includes('media-amazon.com') ? 'https://www.imdb.com/' : 'https://spflix.xyz/'
       },
       signal: AbortSignal.timeout(6000)
     });
@@ -1756,7 +1756,7 @@ app.get(['/api/image-proxy', '/api/proxy/image', '/api/download/proxy-image', '/
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Accept': '*/*',
-        'Referer': targetUrl.includes('yts') ? 'https://yts.gg/' : (targetUrl.includes('amazon') ? 'https://www.imdb.com/' : 'https://spflix.net/')
+        'Referer': targetUrl.includes('yts') ? 'https://yts.gg/' : (targetUrl.includes('amazon') ? 'https://www.imdb.com/' : 'https://spflix.xyz/')
       },
       signal: AbortSignal.timeout(10000)
     });
@@ -2740,7 +2740,7 @@ app.get('/api/movies/filmography', async (req, res) => {
       const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(personName)}&type=item&language=en&limit=3&format=json`;
       const searchRes = await fetch(searchUrl, {
         headers: {
-          'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
+          'User-Agent': 'SPflix+/1.0 (https://spflix.xyz; prospersasuu808@gmail.com)',
           'Accept': 'application/json'
         },
         signal: AbortSignal.timeout(6000)
@@ -2756,7 +2756,7 @@ app.get('/api/movies/filmography', async (req, res) => {
           const sparqlUrl = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
           const sparqlRes = await fetch(sparqlUrl, {
             headers: {
-              'User-Agent': 'SPflix+/1.0 (https://spflix.net; prospersasuu808@gmail.com)',
+              'User-Agent': 'SPflix+/1.0 (https://spflix.xyz; prospersasuu808@gmail.com)',
               'Accept': 'application/sparql-results+json'
             },
             signal: AbortSignal.timeout(8000)

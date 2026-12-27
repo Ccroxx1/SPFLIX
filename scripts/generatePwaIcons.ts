@@ -105,7 +105,7 @@ async function generate() {
     <text x="4" y="210" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#9AA6B5">Discover movies, explore TV series, find trailers</text>
     <text x="4" y="242" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#9AA6B5">and organise your favourite entertainment.</text>
     <rect x="4" y="278" width="64" height="4" rx="2" fill="#E6B83F"/>
-    <text x="84" y="287" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="1.5" fill="#E6B83F">SPFLIX.NET</text>
+    <text x="84" y="287" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="1.5" fill="#E6B83F">SPFLIX.XYZ</text>
   </g>
 </svg>`;
 

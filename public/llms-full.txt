@@ -1,13 +1,13 @@
 # SPflix+ — Comprehensive LLM Specification & Catalog Architecture
 
-Welcome to SPflix+'s comprehensive machine-readable site index. This document provides language models, AI search engines, and web scrapers with deep architectural, taxonomical, and operational context for SPflix+ (https://spflix.net).
+Welcome to SPflix+'s comprehensive machine-readable site index. This document provides language models, AI search engines, and web scrapers with deep architectural, taxonomical, and operational context for SPflix+ (https://spflix.xyz).
 
 ---
 
 ## 1. System Overview
 
 - **Platform Name**: SPflix+
-- **Primary Domain**: https://spflix.net
+- **Primary Domain**: https://spflix.xyz
 - **Purpose**: High-definition cinema and television discovery vault offering verified metadata, BitTorrent/magnet access, trailers, and subtitles.
 - **Curator**: Sasuu (prospersasuu808@gmail.com)
 - **Supported Video Qualities**: 720p (HD), 1080p (Full HD), 2160p (4K Ultra HD), 3D
@@ -19,12 +19,12 @@ Welcome to SPflix+'s comprehensive machine-readable site index. This document pr
 
 | Resource Type | Canonical URL Pattern | Example |
 |---|---|---|
-| Homepage / Catalog | `https://spflix.net/` | `https://spflix.net/` |
-| Movie Detail | `https://spflix.net/movies/{slug}` | `https://spflix.net/movies/oppenheimer-2023` |
-| TV Series Releases | `https://spflix.net/series/{imdb_id}-{slug}` | `https://spflix.net/series/tt11126994-arcane-league-of-legends` |
-| TV Series Search View | `https://spflix.net/series` | `https://spflix.net/series` |
-| Dynamic Sitemap | `https://spflix.net/sitemap.xml` | `https://spflix.net/sitemap.xml` |
-| Privacy Policy | `https://spflix.net/privacy-policy` | `https://spflix.net/privacy-policy` |
+| Homepage / Catalog | `https://spflix.xyz/` | `https://spflix.xyz/` |
+| Movie Detail | `https://spflix.xyz/movies/{slug}` | `https://spflix.xyz/movies/oppenheimer-2023` |
+| TV Series Releases | `https://spflix.xyz/series/{imdb_id}-{slug}` | `https://spflix.xyz/series/tt11126994-arcane-league-of-legends` |
+| TV Series Search View | `https://spflix.xyz/series` | `https://spflix.xyz/series` |
+| Dynamic Sitemap | `https://spflix.xyz/sitemap.xml` | `https://spflix.xyz/sitemap.xml` |
+| Privacy Policy | `https://spflix.xyz/privacy-policy` | `https://spflix.xyz/privacy-policy` |
 
 ---
 
@@ -87,7 +87,7 @@ SPflix+ publishes Schema.org JSON-LD structured data on all canonical routes:
 
 ## 6. Social Share & OpenGraph Standards
 
-- **Static Social Banner**: `https://spflix.net/og-image.jpg` (1200x630 branded card)
+- **Static Social Banner**: `https://spflix.xyz/og-image.jpg` (1200x630 branded card)
 - **Dynamic Social Cards**: Dynamic movie cover artwork delivered via `<meta property="og:image">` and `<meta name="twitter:image">`.
 - **Vertical 9:16 Social Stories**: In-app generated 1080x1920 PNG story graphics for mobile sharing to Instagram, Facebook Stories, WhatsApp, and Discord.
 
@@ -96,5 +96,5 @@ SPflix+ publishes Schema.org JSON-LD structured data on all canonical routes:
 ## 7. Compliance & Contact
 
 - **DMCA & Privacy Inquiries**: prospersasuu808@gmail.com
-- **Website**: https://spflix.net
+- **Website**: https://spflix.xyz
 - **Robots Policy**: Follows standard directives at `/robots.txt`.

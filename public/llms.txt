@@ -13,15 +13,15 @@
 
 ## Canonical URLs & Structure
 
-- Official Website: https://spflix.net
-- Movie Detail Route: `https://spflix.net/movies/{movie-slug}` (e.g., `/movies/inception-2010`)
-- TV Series Route: `https://spflix.net/series/{imdb-id}-{series-slug}` (e.g., `/series/tt0903747-breaking-bad`)
-- Sitemaps: https://spflix.net/sitemap.xml
-- Full LLM Specification: https://spflix.net/llms-full.txt
-- Privacy Policy: https://spflix.net/privacy-policy
+- Official Website: https://spflix.xyz
+- Movie Detail Route: `https://spflix.xyz/movies/{movie-slug}` (e.g., `/movies/inception-2010`)
+- TV Series Route: `https://spflix.xyz/series/{imdb-id}-{series-slug}` (e.g., `/series/tt0903747-breaking-bad`)
+- Sitemaps: https://spflix.xyz/sitemap.xml
+- Full LLM Specification: https://spflix.xyz/llms-full.txt
+- Privacy Policy: https://spflix.xyz/privacy-policy
 
 ## Key Sections & Endpoints
 
-- [Browse Movies](https://spflix.net/): Explore trending, top-rated, 4K UHD, and newly released films.
-- [TV Series Index](https://spflix.net/series): Search full television seasons and individual episode torrents.
+- [Browse Movies](https://spflix.xyz/): Explore trending, top-rated, 4K UHD, and newly released films.
+- [TV Series Index](https://spflix.xyz/series): Search full television seasons and individual episode torrents.
 - [Contact & Curator](mailto:prospersasuu808@gmail.com): Curator Sasuu (prospersasuu808@gmail.com).

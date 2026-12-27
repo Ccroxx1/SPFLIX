@@ -1,6 +1,6 @@
 import { Movie } from '../types';
 
-export const SITE_BASE_URL = 'https://spflix.net';
+export const SITE_BASE_URL = 'https://spflix.xyz';
 export const SITE_NAME = 'SPflix+';
 export const DEFAULT_DESCRIPTION = 'Discover movies, explore TV series, find trailers and organise your favourite entertainment on SPflix+.';
 export const DEFAULT_TITLE = 'SPflix+ — Every story has a place.';

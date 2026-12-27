@@ -79,7 +79,7 @@ export const AdSensePolicyModal: React.FC<AdSensePolicyModalProps> = ({
             <div className="space-y-3">
               <h3 className="text-base font-bold cv-text">Privacy Policy</h3>
               <p className="cv-text-muted">Last updated: September 2026.</p>
-              <p>At SPflix+ (<a href="https://spflix.net" className="cv-text-accent underline">spflix.net</a>), accessible from our official website, the privacy of our visitors is one of our top priorities. This Privacy Policy document outlines the types of information collected and recorded by SPflix+ and how we use it.</p>
+              <p>At SPflix+ (<a href="https://spflix.xyz" className="cv-text-accent underline">spflix.xyz</a>), accessible from our official website, the privacy of our visitors is one of our top priorities. This Privacy Policy document outlines the types of information collected and recorded by SPflix+ and how we use it.</p>
               
               <h4 className="text-sm font-bold cv-text pt-2">1. Ezoic Service Privacy Policy &amp; Ad Serving</h4>
               <p>This website uses the services of Ezoic Inc. (&quot;Ezoic&quot;) for advertising optimization, analytics, and site personalization. Ezoic employs various technologies to serve tailored advertisements and enhance user experience. A comprehensive overview of Ezoic’s privacy practices and how your data is processed by Ezoic can be found at <a href="https://www.ezoic.com/privacy-policy/" target="_blank" rel="noopener noreferrer" className="cv-text-accent underline">https://www.ezoic.com/privacy-policy/</a>.</p>
