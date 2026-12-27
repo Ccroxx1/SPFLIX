@@ -32,14 +32,6 @@ export const CURATED_SECTIONS: CuratedSectionConfig[] = [
     badge: 'Popular Now',
     accentColor: 'from-orange-500/20 text-orange-400 border-orange-500/30',
     filterParams: { sort_by: 'download_count', order_by: 'desc' }
-  },
-  {
-    id: 'family-animation',
-    title: 'Animation & Family Gems',
-    subtitle: 'Timeless studio animation and heartwarming journeys',
-    badge: 'Universal Appeal',
-    accentColor: 'from-teal-500/20 text-teal-400 border-teal-500/30',
-    filterParams: { genre: 'Animation', sort_by: 'rating', order_by: 'desc', minimum_rating: 7.5 }
   }
 ];
 

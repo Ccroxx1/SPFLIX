@@ -6,6 +6,7 @@ import { FALLBACK_FEATURED_MOVIES } from './data/fallbackMovies';
 import { Header } from './components/Header';
 import { FeaturedHero } from './components/FeaturedHero';
 import { MovieSectionRow, CURATED_SECTIONS } from './components/MovieSectionRow';
+import { PopularEpisodesRow } from './components/PopularEpisodesRow';
 import { FilterBar } from './components/FilterBar';
 import { MovieCard } from './components/MovieCard';
 import { Pagination } from './components/Pagination';
@@ -1423,6 +1424,11 @@ export default function App() {
                     }}
                   />
                 ))}
+                <PopularEpisodesRow
+                  onSelectSeries={handleSelectSeries}
+                  onCopyMagnet={handleCopyMagnet}
+                  onViewAll={() => handleNavigateSeries()}
+                />
               </div>
             )}
           </>
