@@ -136,7 +136,7 @@ export const MOVIE_SORT_OPTIONS: SortOptionItem[] = [
     sortBy: 'date_added',
     orderBy: 'desc',
     badge: 'Latest',
-    description: 'Newest uploads and releases from the live catalog'
+    description: 'Most actively downloaded movies from recent uploads'
   },
   {
     key: 'year_desc',
@@ -736,6 +736,110 @@ export async function fetchMovies(
       page
     };
   }
+}
+
+/**
+ * Computes live download activity for a movie using torrent swarm peers (active downloaders)
+ * and seeders across all available quality releases.
+ */
+export function getMovieActiveDownloadScore(movie: Movie): number {
+  const torrents = Array.isArray(movie.torrents) ? movie.torrents : [];
+  let totalSeeds = 0;
+  let totalPeers = 0;
+  for (const t of torrents) {
+    totalSeeds += Math.max(0, Number(t?.seeds) || 0);
+    totalPeers += Math.max(0, Number(t?.peers) || 0);
+  }
+  return totalPeers * 2 + totalSeeds;
+}
+
+/**
+ * Ranks movies by most active download demand first, breaking ties by total download count
+ * and upload recency.
+ */
+export function rankMoviesByActiveDownloads(movies: Movie[]): Movie[] {
+  return [...movies].sort((a, b) => {
+    const scoreDiff = getMovieActiveDownloadScore(b) - getMovieActiveDownloadScore(a);
+    if (scoreDiff !== 0) return scoreDiff;
+
+    const dlDiff = (Number(b.download_count) || 0) - (Number(a.download_count) || 0);
+    if (dlDiff !== 0) return dlDiff;
+
+    const dateA = Number(a.date_uploaded_unix) || Number(a.id) || 0;
+    const dateB = Number(b.date_uploaded_unix) || Number(b.id) || 0;
+    return dateB - dateA;
+  });
+}
+
+/**
+ * Fetches recent catalog uploads and ranks them by live download activity
+ * (active peers + seeders) so "Recently Added & Latest Films" surfaces the
+ * most actively downloaded movies from recent uploads.
+ */
+export async function fetchActiveRecentMovies(
+  params: Partial<FilterParams> = {},
+  options: { bypassCache?: boolean } = {}
+): Promise<{
+  movies: Movie[];
+  totalCount: number;
+  limit: number;
+  page: number;
+}> {
+  const limit = params.limit || 20;
+  const page = params.page || 1;
+  const startIndex = (page - 1) * limit;
+  const poolLimit = 50;
+  const maxPooledItems = poolLimit * 2;
+
+  if (startIndex < maxPooledItems) {
+    const baseParams: Partial<FilterParams> = {
+      ...params,
+      sort_by: 'date_added',
+      order_by: 'desc',
+      limit: poolLimit
+    };
+
+    const [firstRes, secondRes] = await Promise.allSettled([
+      fetchMovies({ ...baseParams, page: 1 }, options),
+      fetchMovies({ ...baseParams, page: 2 }, options)
+    ]);
+
+    const poolMap = new Map<number, Movie>();
+    let totalCount = 0;
+
+    for (const res of [firstRes, secondRes]) {
+      if (res.status === 'fulfilled' && res.value) {
+        totalCount = Math.max(totalCount, res.value.totalCount || 0);
+        for (const m of res.value.movies || []) {
+          if (m?.id && !poolMap.has(m.id)) {
+            poolMap.set(m.id, m);
+          }
+        }
+      }
+    }
+
+    if (poolMap.size > 0) {
+      const rankedPool = rankMoviesByActiveDownloads(Array.from(poolMap.values()));
+      const pagedMovies = rankedPool.slice(startIndex, startIndex + limit);
+      if (pagedMovies.length > 0 || startIndex === 0) {
+        return {
+          movies: pagedMovies,
+          totalCount: totalCount || rankedPool.length,
+          limit,
+          page
+        };
+      }
+    }
+  }
+
+  const fallbackRes = await fetchMovies(
+    { ...params, sort_by: 'date_added', order_by: 'desc', limit, page },
+    options
+  );
+  return {
+    ...fallbackRes,
+    movies: rankMoviesByActiveDownloads(fallbackRes.movies || [])
+  };
 }
 
 export async function fetchMovieDetails(movieId: number | string): Promise<Movie | null> {

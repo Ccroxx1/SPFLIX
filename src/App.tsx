@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Movie, FilterParams } from './types';
-import { fetchMovies, fetchMovieBySlug, validateAndCleanMovies, filterMoviesByParams } from './services/movieApi';
+import { fetchMovies, fetchActiveRecentMovies, fetchMovieBySlug, validateAndCleanMovies, filterMoviesByParams } from './services/movieApi';
 import { FALLBACK_FEATURED_MOVIES } from './data/fallbackMovies';
 import { Header } from './components/Header';
 import { FeaturedHero } from './components/FeaturedHero';
@@ -706,20 +706,27 @@ export default function App() {
     }
 
     try {
-      const data = await fetchMovies(filters, { bypassCache });
+      const isActiveRecentMode =
+        filters.sort_by === 'date_added' &&
+        filters.order_by === 'desc' &&
+        !filters.query_term;
+
+      const data = isActiveRecentMode
+        ? await fetchActiveRecentMovies(filters, { bypassCache })
+        : await fetchMovies(filters, { bypassCache });
       const newMovies = data.movies || [];
       const newTotal = data.totalCount || 0;
 
-      // If new movies arrived while browsing page 1 of recently added catalog
+      // If top recent release changed while browsing page 1
       if (
         isSilent &&
         filters.page === 1 &&
-        filters.sort_by === 'date_added' &&
+        isActiveRecentMode &&
         newMovies.length > 0 &&
         previousFirstMovieIdRef.current &&
         newMovies[0].id !== previousFirstMovieIdRef.current
       ) {
-        addToast('info', 'Catalog Updated', `New release added: "${newMovies[0].title}"`);
+        addToast('info', 'Catalog Updated', `Top recent upload: "${newMovies[0].title}"`);
       }
 
       if (newMovies.length > 0) {
@@ -1184,6 +1191,8 @@ export default function App() {
                   <p className="text-xs sm:text-sm mt-0.5 cv-text-muted">
                     {filters.query_term
                       ? 'Displaying matching titles across all years from the full cinematic archive'
+                      : filters.sort_by === 'date_added' && filters.order_by === 'desc' && (!filters.genre || filters.genre === 'All') && currentNav !== 'trending' && currentNav !== 'top'
+                      ? 'Most actively downloaded movies from recent catalog uploads'
                       : 'Stream trailers, view metadata, and download high-quality files with magnet links'}
                   </p>
                 </div>
