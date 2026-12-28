@@ -16,7 +16,6 @@ import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdsterraBanner } from './components/AdsterraBanner';
 import { Footer } from './components/Footer';
 import { RecentlyViewedStrip } from './components/RecentlyViewedStrip';
-import { PersonalizedRecommendations } from './components/PersonalizedRecommendations';
 import { MovieComparisonBar } from './components/MovieComparisonBar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CineBotLauncher } from './components/CineBotLauncher';
@@ -1385,20 +1384,6 @@ export default function App() {
             <div className="my-10 py-3 border-y cv-border-subtle flex justify-center overflow-hidden [contain:layout_style]">
               <AdsterraBanner />
             </div>
-
-            {currentNav === 'browse' && !filters.query_term && (watchlist.length > 0 || recentlyViewed.length > 0) && (
-              <div className="my-10 pt-8 border-t cv-border-subtle min-h-[420px] [contain:layout_style]">
-                <PersonalizedRecommendations
-                  watchlist={watchlist}
-                  recentlyViewed={recentlyViewed}
-                  onSelectMovie={handleSelectMovie}
-                  onPlayTrailer={handlePlayTrailer}
-                  onCopyMagnet={handleCopyMagnet}
-                  isWatchlisted={isMovieWatchlisted}
-                  onToggleWatchlist={handleToggleWatchlist}
-                />
-              </div>
-            )}
 
             {currentNav === 'browse' && !filters.query_term && filters.page === 1 && filters.genre === 'All' && filters.quality === 'All' && (
               <div className="space-y-6 my-10 border-t cv-border-subtle pt-8 [contain:layout_style]">
