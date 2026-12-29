@@ -6,6 +6,41 @@ export const DEFAULT_DESCRIPTION = 'Discover movies, explore TV series, find tra
 export const DEFAULT_TITLE = 'SPflix+ — Every story has a place.';
 
 /**
+ * Format a page <title> guaranteed to stay within maxLength (default 65 chars, safely under Bing's 70-char limit).
+ */
+export function formatPageTitle(
+  baseTitle: string,
+  opts: { year?: string | number; suffix?: string; fallbackSuffix?: string; maxLength?: number } = {}
+): string {
+  const maxLength = opts.maxLength || 65;
+  const cleanBase = String(baseTitle || SITE_NAME).replace(/\s+/g, ' ').trim();
+  const yearStr = opts.year ? ` (${String(opts.year).trim().replace(/^\(|\)$/g, '')})` : '';
+  const suffixes = [opts.suffix, opts.fallbackSuffix, SITE_NAME]
+    .filter((s, i, arr): s is string => typeof s === 'string' && s.trim().length > 0 && arr.indexOf(s) === i);
+
+  for (const suffix of suffixes) {
+    const full = `${cleanBase}${yearStr} — ${suffix}`;
+    if (full.length <= maxLength) return full;
+  }
+
+  const shortSuffix = ` — ${suffixes[suffixes.length - 1] || SITE_NAME}`;
+  const availableForBase = maxLength - yearStr.length - shortSuffix.length;
+
+  if (availableForBase >= 12) {
+    let trimmed = cleanBase.slice(0, availableForBase - 1).trim();
+    const lastSpace = trimmed.lastIndexOf(' ');
+    if (lastSpace > availableForBase * 0.6) {
+      trimmed = trimmed.slice(0, lastSpace).trim();
+    }
+    trimmed = trimmed.replace(/[:;,—–-]+$/, '').trim();
+    return `${trimmed}…${yearStr}${shortSuffix}`;
+  }
+
+  const rawMax = maxLength - 1;
+  return cleanBase.length <= maxLength ? cleanBase : `${cleanBase.slice(0, rawMax).trim()}…`;
+}
+
+/**
  * Standardize text into URL-friendly slug
  */
 export function slugify(text: string): string {
@@ -88,7 +123,8 @@ export interface SeoMetaOptions {
 export function updateDocumentSeo(options: SeoMetaOptions): void {
   if (typeof document === 'undefined') return;
 
-  const title = options.title || DEFAULT_TITLE;
+  const rawTitle = (options.title || DEFAULT_TITLE).replace(/\s+/g, ' ').trim();
+  const title = rawTitle.length > 65 ? `${rawTitle.slice(0, 64).trim()}…` : rawTitle;
   const description = (options.description || DEFAULT_DESCRIPTION).slice(0, 160);
   const canonicalUrl = options.canonicalUrl || SITE_BASE_URL;
   const ogImage = options.ogImage || `${SITE_BASE_URL}/og-image.jpg`;

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Share2, Check, Archive, Magnet, FileDown, Layers } from 'lucide-react';
 import { Movie, Torrent, ParentalGuide, buildMagnetLink, RECOMMENDED_TRACKERS } from '../types';
 import { fetchMovieDetails, fetchMovieSuggestions, fetchParentalGuides } from '../services/movieApi';
-import { getMoviePath, getMovieCanonicalUrl, updateDocumentSeo } from '../utils/seo';
+import { getMoviePath, getMovieCanonicalUrl, updateDocumentSeo, formatPageTitle } from '../utils/seo';
 import { downloadMoviePackage, downloadBrandedCompanionFile, handleBrandedMagnetDownload } from '../utils/downloadPack';
 import { getSafeExternalUrl } from '../utils/safeUrl';
 import { AdSenseSlot } from './AdSenseSlot';
@@ -72,7 +72,10 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
   // Update dynamic SEO head tags & Schema.org JSON-LD whenever movie changes
   useEffect(() => {
     const canonicalUrl = getMovieCanonicalUrl(movie);
-    const seoTitle = `${movie.title} (${movie.year || 'HD'}) — Watch Movie Details | SPflix+`;
+    const seoTitle = formatPageTitle(movie.title, {
+      year: movie.year || 'HD',
+      suffix: 'SPflix+'
+    });
     const seoDescription = movie.description_full || movie.summary || movie.synopsis || 
       `Download & stream ${movie.title} (${movie.year}) in 720p, 1080p, and 4K Ultra HD. View cast, trailers, IMDb ratings, and high-speed magnet links on SPflix+.`;
 

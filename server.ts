@@ -1723,12 +1723,16 @@ app.get(['/api/poster', '/api/movies/poster', '/api/tv/poster'], async (req, res
     // If proxy fetch fails, fallback to 302 redirect
   }
 
+  // Avoid 302-redirecting crawlers/browsers to a failing upstream image URL
+  const safeLabel = (typeof req.query.title === 'string' && req.query.title.trim() ? req.query.title.trim() : 'SPflix+').slice(0, 32).replace(/[<>&"']/g, '');
+  const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="#101827"/><rect x="16" y="16" width="268" height="418" rx="14" fill="#182334" stroke="rgba(230,184,63,0.28)"/><text x="150" y="218" text-anchor="middle" fill="#E6B83F" font-family="system-ui,sans-serif" font-size="20" font-weight="800">SPflix+</text><text x="150" y="248" text-anchor="middle" fill="#9AA6B5" font-family="system-ui,sans-serif" font-size="13">${safeLabel}</text></svg>`;
   res.set({
-    'Cache-Control': 'public, max-age=604800, s-maxage=604800, immutable',
-    'Access-Control-Allow-Origin': '*'
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+    'Access-Control-Allow-Origin': '*',
+    'X-Poster-Fallback': '1'
   });
-
-  return res.redirect(302, finalPosterUrl);
+  return res.status(200).send(fallbackSvg);
 });
 
 // Dedicated Proxy for external images & files (max 200 items / 24 MB)
@@ -3124,10 +3128,22 @@ app.post('/api/visitors/record', async (req, res) => {
   });
 });
 
+// Helper to resolve static files from either public/ or built dist/
+function resolveStaticPublicFile(fileName: string): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', fileName),
+    path.join(detectedDistPath, fileName)
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 // SEO & Crawler Directives
 app.get('/robots.txt', (req, res) => {
-  const robotsPath = path.resolve(process.cwd(), 'public/robots.txt');
-  if (fs.existsSync(robotsPath)) {
+  const robotsPath = resolveStaticPublicFile('robots.txt');
+  if (robotsPath) {
     res.set({
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=3600, must-revalidate',
@@ -3139,8 +3155,8 @@ app.get('/robots.txt', (req, res) => {
 
 app.get(['/llms.txt', '/llms-full.txt'], (req, res) => {
   const fileName = req.path.includes('llms-full') ? 'llms-full.txt' : 'llms.txt';
-  const filePath = path.resolve(process.cwd(), `public/${fileName}`);
-  if (fs.existsSync(filePath)) {
+  const filePath = resolveStaticPublicFile(fileName);
+  if (filePath) {
     res.set({
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=3600, must-revalidate',
@@ -3151,18 +3167,13 @@ app.get(['/llms.txt', '/llms-full.txt'], (req, res) => {
 });
 
 app.get('/sitemap.xml', (req, res) => {
-  const candidates = [
-    path.resolve(process.cwd(), 'public/sitemap.xml'),
-    path.join(detectedDistPath, 'sitemap.xml')
-  ];
-  for (const sitemapPath of candidates) {
-    if (fs.existsSync(sitemapPath)) {
-      res.set({
-        'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600, s-maxage=43200, stale-while-revalidate=86400',
-      });
-      return res.sendFile(sitemapPath);
-    }
+  const sitemapPath = resolveStaticPublicFile('sitemap.xml');
+  if (sitemapPath) {
+    res.set({
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, s-maxage=43200, stale-while-revalidate=86400',
+    });
+    return res.sendFile(sitemapPath);
   }
   res.status(404).end();
 });
@@ -3170,12 +3181,12 @@ app.get('/sitemap.xml', (req, res) => {
 // Serve IndexNow verification key files directly
 for (const key of getIndexNowKeyFiles()) {
   app.get(`/${key}.txt`, (req, res) => {
-    const keyPath = path.resolve(process.cwd(), `public/${key}.txt`);
+    const keyPath = resolveStaticPublicFile(`${key}.txt`);
     res.set({
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, max-age=86400',
     });
-    if (fs.existsSync(keyPath)) {
+    if (keyPath) {
       return res.sendFile(keyPath);
     }
     return res.status(200).send(key);
@@ -3183,8 +3194,8 @@ for (const key of getIndexNowKeyFiles()) {
 }
 
 app.get('/og-image.jpg', (req, res) => {
-  const ogPath = path.resolve(process.cwd(), 'public/og-image.jpg');
-  if (fs.existsSync(ogPath)) {
+  const ogPath = resolveStaticPublicFile('og-image.jpg');
+  if (ogPath) {
     res.set({
       'Content-Type': 'image/jpeg',
       'Cache-Control': 'public, max-age=2592000, immutable',
@@ -3195,13 +3206,37 @@ app.get('/og-image.jpg', (req, res) => {
   res.status(404).end();
 });
 
+// Serve local ads.txt directly with HTTP 200 (avoids broken external 301 redirect)
 app.get('/ads.txt', (req, res) => {
-  res.redirect(301, 'https://srv.adstxtmanager.com/85131/moviesandseries.xyz');
+  const adsPath = resolveStaticPublicFile('ads.txt');
+  if (adsPath) {
+    res.set({
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=86400',
+    });
+    return res.sendFile(adsPath);
+  }
+  res.status(404).end();
 });
 
+// Serve favicon.ico directly with HTTP 200 (avoids 302 redirect to /favicon.svg)
 app.get('/favicon.ico', (req, res) => {
-  const favPath = path.resolve(detectedDistPath, 'favicon.svg');
-  if (fs.existsSync(favPath)) return res.redirect('/favicon.svg');
+  const icoPath = resolveStaticPublicFile('favicon.ico');
+  if (icoPath) {
+    res.set({
+      'Content-Type': 'image/x-icon',
+      'Cache-Control': 'public, max-age=2592000, immutable',
+    });
+    return res.sendFile(icoPath);
+  }
+  const svgPath = resolveStaticPublicFile('favicon.svg');
+  if (svgPath) {
+    res.set({
+      'Content-Type': 'image/svg+xml',
+      'Cache-Control': 'public, max-age=2592000, immutable',
+    });
+    return res.sendFile(svgPath);
+  }
   res.status(404).end();
 });
 
@@ -3266,18 +3301,32 @@ async function resolveSeriesForSsr(slug: string, imdbCode?: string, cleanTitle?:
     }
 
     if (!tvmazeShow && targetTitle) {
-      const searchRes = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(targetTitle)}`, {
-        headers: { 'Accept': 'application/json' },
-        signal: AbortSignal.timeout(2500)
-      });
-      if (searchRes.ok) {
+      const searchCandidates = [targetTitle];
+      const strippedWords = targetTitle
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !/^(the|and|for|with|from|into|that|this|its|cant|dont|wont|didnt|isnt|wasnt|youre|im|hes|shes)$/i.test(w) && !/[a-z]s$/i.test(w));
+      if (strippedWords.length >= 1) {
+        const altQuery = strippedWords.slice(0, 3).join(' ');
+        if (altQuery.toLowerCase() !== targetTitle.toLowerCase()) searchCandidates.push(altQuery);
+      }
+
+      const normalizedTarget = slugify(targetTitle);
+      for (const candidateQuery of searchCandidates) {
+        const searchRes = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(candidateQuery)}`, {
+          headers: { 'Accept': 'application/json' },
+          signal: AbortSignal.timeout(2500)
+        });
+        if (!searchRes.ok) continue;
         apiReachable = true;
         const items: any[] = await searchRes.json();
-        const normalizedTarget = slugify(targetTitle);
         const exact = items.find((item) => slugify(item?.show?.name || '') === normalizedTarget);
-        const picked = exact || (!targetImdb && items[0]?.show?.name && slugify(items[0].show.name).includes(normalizedTarget) ? items[0] : null);
+        const imdbExact = targetImdb
+          ? items.find((item) => (item?.show?.externals?.imdb || '').toLowerCase() === targetImdb.toLowerCase())
+          : null;
+        const picked = imdbExact || exact || (!targetImdb && items[0]?.show?.name && slugify(items[0].show.name).includes(normalizedTarget) ? items[0] : null);
         if (picked?.show) {
           tvmazeShow = picked.show;
+          break;
         }
       }
     }
@@ -3463,9 +3512,15 @@ async function renderSeoPage(htmlTemplate: string, reqUrl: string): Promise<SeoR
     }
 
     // 6. Movie Detail (/movies/:slug)
-    const movieMatch = pathname.match(/^\/movies\/([a-zA-Z0-9_-]+)\/?$/);
+    const movieMatch = pathname.match(/^\/movies\/([^/]+)\/?$/i);
     if (movieMatch) {
-      const slug = movieMatch[1].toLowerCase();
+      let decodedSlug = movieMatch[1];
+      try {
+        decodedSlug = decodeURIComponent(movieMatch[1]);
+      } catch {
+        // keep raw slug if malformed percent-encoding
+      }
+      const slug = slugify(decodedSlug) || decodedSlug.toLowerCase();
       const ssrMovieCacheKey = `ssr_movie:${slug}`;
       const cachedMovie = cache.get(ssrMovieCacheKey);
       if (cachedMovie && Date.now() - cachedMovie.timestamp < 3600000) {
@@ -3486,45 +3541,85 @@ async function renderSeoPage(htmlTemplate: string, reqUrl: string): Promise<SeoR
         ? yearMatch[1].replace(/-/g, ' ')
         : slug.replace(/-/g, ' ');
 
-      let listData: any = null;
-      let apiReachable = false;
-      try {
-        const seoTimeoutMs = 2800;
-        const seoPromise = fetchFromApi('list_movies.json', {
-          query_term: queryTerm,
-          limit: '20'
-        });
-        const timeoutPromise = new Promise<null>((resolve) => {
-          setTimeout(() => resolve(null), seoTimeoutMs);
-        });
-        listData = await Promise.race([seoPromise, timeoutPromise]);
-        if (listData && listData.status === 'ok') {
-          apiReachable = true;
-        }
-      } catch {
-        // upstream API unavailable
-      }
-
-      const movies: any[] = Array.isArray(listData?.data?.movies) ? listData.data.movies : [];
-      let movie: any = null;
-      if (movies.length > 0) {
-        movie = movies.find((m) =>
-          (m.slug && m.slug.toLowerCase() === slug) ||
+      const matchMovieFromList = (list: any[]): any | null => {
+        if (!Array.isArray(list) || list.length === 0) return null;
+        let found = list.find((m) =>
+          (m.slug && slugify(m.slug) === slug) ||
           getMovieSlug(m).toLowerCase() === slug
         );
-        if (!movie && targetYear && yearMatch) {
-          movie = movies.find((m) => m.year === targetYear && slugify(m.title) === slugify(yearMatch[1]));
-          if (!movie) {
-            movie = movies.find((m) => m.year === targetYear);
+        if (!found && targetYear && yearMatch) {
+          const targetNorm = slugify(yearMatch[1]);
+          found = list.find((m) => m.year === targetYear && slugify(m.title || '') === targetNorm);
+          if (!found) {
+            found = list.find((m) => m.year === targetYear && (slugify(m.title_english || '') === targetNorm));
+          }
+          if (!found) {
+            // Loose punctuation/apostrophe-insensitive match for same year
+            const targetWords = targetNorm.split('-').filter((w) => w.length >= 2);
+            found = list.find((m) => {
+              if (m.year !== targetYear) return false;
+              const mNorm = slugify(m.title || m.title_english || '');
+              const overlap = targetWords.filter((w) => mNorm.includes(w)).length;
+              return targetWords.length > 0 && overlap >= Math.max(1, Math.ceil(targetWords.length * 0.6));
+            });
           }
         }
-        if (!movie) {
-          movie = movies.find((m) => slugify(m.title) === slugify(queryTerm));
+        if (!found) {
+          found = list.find((m) => slugify(m.title || '') === slugify(queryTerm));
+        }
+        return found || null;
+      };
+
+      const searchQueries: string[] = [queryTerm];
+      // Build fallback query dropping apostrophe-stripped tokens/contractions (e.g., "zack snyders justice league" -> "justice league")
+      const distinctiveWords = queryTerm
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !/^(the|and|for|with|from|into|that|this|its|cant|dont|wont|didnt|isnt|wasnt|youre|im|hes|shes|are|you|not|but|all)$/i.test(w))
+        .filter((w) => !/(?:s|nt|re|ve|ll)$/.test(w) || w.length >= 6);
+      if (distinctiveWords.length > 0) {
+        const sortedByLen = [...distinctiveWords].sort((a, b) => b.length - a.length);
+        const altQuery = sortedByLen.slice(0, 2).join(' ');
+        if (altQuery && altQuery.toLowerCase() !== queryTerm.toLowerCase()) {
+          searchQueries.push(altQuery);
+        }
+      }
+      if (distinctiveWords.length > 0) {
+        const longestWord = [...distinctiveWords].sort((a, b) => b.length - a.length)[0];
+        if (longestWord && longestWord.length >= 5 && !searchQueries.some((q) => q.toLowerCase() === longestWord.toLowerCase())) {
+          searchQueries.push(longestWord);
         }
       }
 
-      if (!movie && fallbackMovie) {
-        movie = fallbackMovie;
+      let movies: any[] = [];
+      let movie: any = fallbackMovie || null;
+      let apiReachable = false;
+
+      if (!movie) {
+        const deadline = Date.now() + 3200;
+        for (const q of searchQueries.slice(0, 3)) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 200) break;
+          try {
+            const listData = await Promise.race([
+              fetchFromApi('list_movies.json', { query_term: q, limit: '25' }),
+              new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.min(remaining, 2400)))
+            ]);
+            if (listData && listData.status === 'ok') {
+              apiReachable = true;
+              const batch: any[] = Array.isArray(listData?.data?.movies) ? listData.data.movies : [];
+              if (batch.length > 0) {
+                movies = batch;
+                const matched = matchMovieFromList(batch);
+                if (matched) {
+                  movie = matched;
+                  break;
+                }
+              }
+            }
+          } catch {
+            // upstream API unavailable
+          }
+        }
       }
 
       if (movie) {

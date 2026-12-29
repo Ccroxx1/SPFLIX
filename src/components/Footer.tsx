@@ -55,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({
             <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-terms"
-              href="/privacy?tab=terms"
+              href="/privacy-policy?tab=terms"
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                   e.preventDefault();
@@ -69,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({
             <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-dmca"
-              href="/privacy?tab=dmca"
+              href="/privacy-policy?tab=dmca"
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                   e.preventDefault();
@@ -83,7 +83,7 @@ export const Footer: React.FC<FooterProps> = ({
             <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-about"
-              href="/privacy?tab=about"
+              href="/privacy-policy?tab=about"
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                   e.preventDefault();
@@ -97,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({
             <span className="hidden sm:inline cv-text-subtle" aria-hidden="true">·</span>
             <a
               id="footer-link-contact"
-              href="/privacy?tab=contact"
+              href="/privacy-policy?tab=contact"
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                   e.preventDefault();

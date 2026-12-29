@@ -47,7 +47,7 @@ import {
   getSeriesSlug,
   extractShowTitleFromRelease
 } from '../services/eztvApi';
-import { updateDocumentSeo } from '../utils/seo';
+import { updateDocumentSeo, formatPageTitle } from '../utils/seo';
 import { AdSenseSlot } from './AdSenseSlot';
 import { TorrentSwarmHealthBadge } from './TorrentSwarmHealthBadge';
 import { DownloadSpeedEstimator } from './DownloadSpeedEstimator';
@@ -889,7 +889,11 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
   useEffect(() => {
     if (!show) return;
 
-    const seoTitle = `${show.name} (${show.year || 'TV Series'}) — Watch Series Details & Torrents | SPflix+`;
+    const seoTitle = formatPageTitle(show.name, {
+      year: show.year,
+      suffix: 'TV Series | SPflix+',
+      fallbackSuffix: 'SPflix+'
+    });
     const seoDescription = show.summary || `Download & stream ${show.name} TV episodes in 1080p, 720p, and HEVC. High-speed EZTV magnets and complete season guides on SPflix+.`;
     const canonicalPath = getSeriesPath(show);
 

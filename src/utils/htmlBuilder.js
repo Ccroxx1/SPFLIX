@@ -19,6 +19,41 @@ export function slugify(text) {
 }
 
 /**
+ * Format an SEO <title> guaranteed to stay within maxLength (default 65 chars, safely under Bing's 70-char limit).
+ * @param {string} baseTitle
+ * @param {{ year?: string | number; suffix?: string; fallbackSuffix?: string; maxLength?: number }} [opts]
+ * @returns {string}
+ */
+export function formatPageTitle(baseTitle, opts = {}) {
+  const maxLength = opts.maxLength || 65;
+  const cleanBase = String(baseTitle || SITE_NAME).replace(/\s+/g, ' ').trim();
+  const yearStr = opts.year ? ` (${String(opts.year).trim().replace(/^\(|\)$/g, '')})` : '';
+  const suffixes = [opts.suffix, opts.fallbackSuffix, SITE_NAME]
+    .filter((s, i, arr) => typeof s === 'string' && s.trim() && arr.indexOf(s) === i);
+
+  for (const suffix of suffixes) {
+    const full = `${cleanBase}${yearStr} — ${suffix}`;
+    if (full.length <= maxLength) return full;
+  }
+
+  const shortSuffix = ` — ${suffixes[suffixes.length - 1] || SITE_NAME}`;
+  const availableForBase = maxLength - yearStr.length - shortSuffix.length;
+
+  if (availableForBase >= 12) {
+    let trimmed = cleanBase.slice(0, availableForBase - 1).trim();
+    const lastSpace = trimmed.lastIndexOf(' ');
+    if (lastSpace > availableForBase * 0.6) {
+      trimmed = trimmed.slice(0, lastSpace).trim();
+    }
+    trimmed = trimmed.replace(/[:;,—–-]+$/, '').trim();
+    return `${trimmed}…${yearStr}${shortSuffix}`;
+  }
+
+  const rawMax = maxLength - 1;
+  return cleanBase.length <= maxLength ? cleanBase : `${cleanBase.slice(0, rawMax).trim()}…`;
+}
+
+/**
  * @param {{ title: string; year?: number; slug?: string; id?: number }} movie
  * @returns {string}
  */
@@ -160,7 +195,9 @@ export function replaceRootContent(html, semanticBody) {
  */
 function applyHeadMetadata(baseHtmlTemplate, opts) {
   let html = baseHtmlTemplate;
-  const safeTitle = escapeHtml(opts.title);
+  const rawTitle = String(opts.title || SITE_NAME).replace(/\s+/g, ' ').trim();
+  const clampedTitle = rawTitle.length > 65 ? `${rawTitle.slice(0, 64).trim()}…` : rawTitle;
+  const safeTitle = escapeHtml(clampedTitle);
   const safeDesc = escapeHtml((opts.description || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 160));
   const safeCanonical = escapeHtml(opts.canonicalUrl);
   const robots = opts.robots || 'index, follow, max-image-preview:large';
@@ -417,7 +454,7 @@ export function buildSeriesHubHtml(baseHtmlTemplate, shows = [], options = {}) {
   const canonicalUrl = `${SITE_BASE_URL}/series`;
   const genreLabel = options.genre && options.genre.toLowerCase() !== 'all' ? options.genre.trim() : '';
   const pageTitle = genreLabel
-    ? `${genreLabel} TV Series & Season Packs — SPflix+`
+    ? formatPageTitle(`${genreLabel} TV Series`, { suffix: 'Season Packs | SPflix+', fallbackSuffix: SITE_NAME })
     : 'TV Series & Complete Season Packs — SPflix+';
   const metaDescription = genreLabel
     ? `Browse and download ${genreLabel} TV series, complete season packs, and latest HD episodes with IMDb ratings and cast guides on SPflix+.`
@@ -509,7 +546,11 @@ export function buildSeriesHtml(baseHtmlTemplate, show, relatedShows = [], overr
   const slug = overrideSlug || getSeriesSlug(showTitle, imdb);
   const canonicalUrl = `${SITE_BASE_URL}/series/${slug}`;
   const showYear = show.year ? ` (${show.year})` : '';
-  const pageTitle = `${showTitle}${showYear} — TV Series & Episodes | SPflix+`;
+  const pageTitle = formatPageTitle(showTitle, {
+    year: show.year,
+    suffix: 'TV Series & Episodes | SPflix+',
+    fallbackSuffix: SITE_NAME
+  });
 
   const rawSummary = show.summary
     ? String(show.summary).replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim()
@@ -751,7 +792,10 @@ export function buildMovieHtml(baseHtmlTemplate, movie, relatedMovies = [], over
   const canonicalUrl = `${SITE_BASE_URL}/movies/${slug}`;
   const movieTitle = movie.title || 'Movie';
   const movieYear = movie.year ? ` (${movie.year})` : '';
-  const pageTitle = `${movieTitle}${movieYear} — SPflix+`;
+  const pageTitle = formatPageTitle(movieTitle, {
+    year: movie.year,
+    suffix: SITE_NAME
+  });
 
   const rawSynopsis = movie.description_full || movie.summary || movie.synopsis ||
     `Explore ${movieTitle}${movieYear} on SPflix+. Watch trailers, check IMDb ratings, cast, genres, and high-speed magnet downloads.`;
@@ -1067,7 +1111,9 @@ export function buildNotFoundHtml(baseHtmlTemplate, pathname) {
  */
 export function buildTimeoutFallbackHtml(baseHtmlTemplate, pathname, fallbackTitle) {
   const canonicalUrl = `${SITE_BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
-  const title = fallbackTitle || 'SPflix+ — HD Movie & TV Series Library';
+  const title = fallbackTitle
+    ? formatPageTitle(fallbackTitle.replace(/\s*[—–|]\s*SPflix\+$/i, '').trim(), { suffix: SITE_NAME })
+    : 'SPflix+ — HD Movie & TV Series Library';
   return applyHeadMetadata(baseHtmlTemplate, {
     title,
     description: DEFAULT_DESCRIPTION,

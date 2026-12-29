@@ -22,7 +22,7 @@ import { CineBotLauncher } from './components/CineBotLauncher';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { TvShowDetails, TvShowInfo, EztvTorrent } from './types';
 import { getSeriesSlug, extractShowTitleFromRelease } from './services/eztvApi';
-import { getMoviePath, getMovieSlug, updateDocumentSeo } from './utils/seo';
+import { getMoviePath, getMovieSlug, updateDocumentSeo, formatPageTitle } from './utils/seo';
 import { refreshEzoicAds } from './utils/ezoic';
 import { ensureConsentGatedGlobalAds, onConsentChange } from './utils/consent';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
@@ -357,7 +357,9 @@ export default function App() {
         setRoute(parsed.route);
         setCurrentNav('series');
         updateDocumentSeo({
-          title: parsed.route.seriesQuery ? `"${parsed.route.seriesQuery}" — TV Series & Episodes | SPflix+` : 'TV Series & Complete Season Packs — SPflix+',
+          title: parsed.route.seriesQuery
+            ? formatPageTitle(parsed.route.seriesQuery, { suffix: 'TV Series | SPflix+', fallbackSuffix: 'SPflix+' })
+            : 'TV Series & Complete Season Packs — SPflix+',
           description: 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links.',
           canonicalUrl: `${window.location.origin}/series`,
           breadcrumbs: [
@@ -507,7 +509,9 @@ export default function App() {
     }
 
     updateDocumentSeo({
-      title: safeQuery ? `"${safeQuery}" — TV Series & Episodes | SPflix+` : 'TV Series & Complete Season Packs — SPflix+',
+      title: safeQuery
+        ? formatPageTitle(safeQuery, { suffix: 'TV Series | SPflix+', fallbackSuffix: 'SPflix+' })
+        : 'TV Series & Complete Season Packs — SPflix+',
       description: 'Browse and download top TV series, complete season packs, and latest HD episodes with episode guides, cast info, and verified magnet links.',
       canonicalUrl: `${window.location.origin}/series`,
       breadcrumbs: [
