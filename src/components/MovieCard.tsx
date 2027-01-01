@@ -253,7 +253,7 @@ const MovieCardInner: React.FC<MovieCardProps> = ({
                     onStart: () => {
                       onCopyMagnet(
                         buildMagnetLink(primaryTorrent.hash, movie.title_long || movie.title),
-                        `${movie.title} (${primaryTorrent.quality}) — Starting Download & SPflix+ Info`
+                        `${movie.title} (${primaryTorrent.quality})`
                       );
                     },
                   });

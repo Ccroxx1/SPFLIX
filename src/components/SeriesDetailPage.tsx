@@ -515,7 +515,7 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
         imdb_code: initialShow.imdb_code || (initialShow.imdb_id ? `tt${initialShow.imdb_id}` : ''),
         imdb_id: initialShow.imdb_id || (initialShow.imdb_code ? initialShow.imdb_code.replace(/^tt/i, '') : ''),
         year: initialShow.year,
-        rating: initialShow.rating || 7.9,
+        rating: initialShow.rating,
         image: initialShow.image,
         summary: initialShow.summary,
         genres: initialShow.genres || ['TV Series'],
@@ -531,9 +531,8 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
         imdb_code: effectiveImdb || '',
         imdb_id: effectiveImdb ? effectiveImdb.replace(/^tt/i, '') : '',
         year: initialTorrent?.date_released_unix ? new Date(initialTorrent.date_released_unix * 1000).getFullYear().toString() : undefined,
-        rating: 7.9,
-        genres: ['TV Series', 'Drama'],
-        summary: `Explore and download high-speed television series releases for ${cleanInitialTitle}. Complete seasons and individual episodes verified in 1080p, 720p, and HEVC.`,
+        genres: [],
+        summary: '',
         cast: [],
         episodes: []
       };
@@ -2483,8 +2482,8 @@ export const SeriesDetailPage: React.FC<SeriesDetailPageProps> = ({
                     <span className="font-mono cv-text-accent font-semibold">{show?.imdb_code || 'N/A'}</span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="cv-text-muted">Indexer Source:</span>
-                    <span className="font-semibold cv-text">EZTV &amp; Multi-Tracker BitTorrent</span>
+                    <span className="cv-text-muted">Source:</span>
+                    <span className="font-semibold cv-text">Multi-Tracker BitTorrent</span>
                   </div>
                 </div>
               </div>

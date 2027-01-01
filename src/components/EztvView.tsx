@@ -926,11 +926,8 @@ export const EztvView: React.FC<EztvViewProps> = ({
         <div className="space-y-4 max-w-3xl">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-3xl font-black font-display cv-text tracking-tight leading-tight">
-              TV Series & Episode Releases
+              TV Series
             </h1>
-            <p className="text-xs sm:text-sm cv-text-muted">
-              Search seasons, complete packs, and episode releases by show title or IMDb ID.
-            </p>
           </div>
 
           {/* Search Form with Live Autocomplete */}
@@ -951,7 +948,7 @@ export const EztvView: React.FC<EztvViewProps> = ({
                   onFocus={() => {
                     if (suggestions.length > 0) setIsSuggestionsOpen(true);
                   }}
-                  placeholder="Search TV series (e.g. Dark, Loki, Stranger Things) or IMDb ID..."
+                  placeholder="Search TV series or IMDb ID..."
                   className="w-full pl-10 pr-10 py-2.5 text-sm rounded-lg border cv-input focus:outline-hidden transition-colors"
                 />
                 {searchInput && (
@@ -1001,10 +998,9 @@ export const EztvView: React.FC<EztvViewProps> = ({
                               referrerPolicy="no-referrer"
                               onError={(e) => {
                                 const target = e.currentTarget;
-                                const fallback = `/api/poster?imdb=${show.imdb_code}&title=${encodeURIComponent(show.name)}&type=tv&size=small`;
-                                if (target.src !== fallback) {
-                                  target.src = fallback;
-                                }
+                                if (target.dataset.fallbackTried) return;
+                                target.dataset.fallbackTried = '1';
+                                target.src = `/api/poster?imdb=${show.imdb_code}&title=${encodeURIComponent(show.name)}&type=tv&size=small`;
                               }}
                             />
                           </div>
@@ -1357,17 +1353,17 @@ export const EztvView: React.FC<EztvViewProps> = ({
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="w-full sm:w-auto cv-select border rounded-lg px-2.5 py-1.5 sm:py-1 text-xs focus:outline-hidden cursor-pointer"
               >
-                <option value="date">Newest Released</option>
-                <option value="seeds">Most Seeds (Fastest)</option>
-                <option value="size">Largest Size (High Bitrate)</option>
+                <option value="date">Newest</option>
+                <option value="seeds">Most Seeds</option>
+                <option value="size">Largest Size</option>
               </select>
             </div>
 
             <button
               onClick={() => loadTorrents(currentPage, activeImdbId, activeQuery, selectedGenre)}
               className="p-2 rounded-lg cv-btn-secondary transition-colors cursor-pointer shrink-0"
-              title="Refresh EZTV torrents"
-              aria-label="Refresh EZTV torrents"
+              title="Refresh releases"
+              aria-label="Refresh releases"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
@@ -1435,12 +1431,12 @@ export const EztvView: React.FC<EztvViewProps> = ({
           <Tv className="w-12 h-12 cv-text-muted opacity-50 mx-auto" />
           <div className="space-y-1">
             <h3 className="text-base font-bold cv-text">
-              {activeShowName ? `No Releases Found for "${activeShowName}"` : 'No EZTV Torrents Found'}
+              {activeShowName ? `No releases for "${activeShowName}"` : 'No releases found'}
             </h3>
             <p className="text-xs sm:text-sm cv-text-muted max-w-md mx-auto">
               {activeShowName
-                ? `EZTV does not currently have torrent releases matching this query or season filter. Try selecting "All Seasons" or explore another popular TV series.`
-                : 'No releases match the current filters on EZTV. Try clearing your filters or searching for another TV title.'}
+                ? 'Try selecting "All Seasons" or search another series.'
+                : 'Try clearing your filters or searching another title.'}
             </p>
           </div>
 
@@ -1497,16 +1493,12 @@ export const EztvView: React.FC<EztvViewProps> = ({
       <AdSenseSlot format="auto" responsive={true} className="my-6" />
 
       {/* Legal & Safety Helper Strip */}
-      <div className="p-4 rounded-2xl cv-card border cv-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs cv-text-muted">
-        <div className="flex items-center gap-2">
-          <Tv className="w-4 h-4 cv-text-accent shrink-0" />
-          <span>EZTV API integration • Live TV broadcasts, full seasons, and episode torrents</span>
-        </div>
+      <div className="flex justify-end text-xs">
         <button
           onClick={onOpenGuide}
           className="cv-text-accent hover:opacity-80 font-semibold underline cursor-pointer"
         >
-          How to download safely with VPN
+          Download Guide
         </button>
       </div>
     </div>

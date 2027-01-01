@@ -28,7 +28,7 @@ export const CURATED_SECTIONS: CuratedSectionConfig[] = [
   {
     id: 'trending',
     title: 'Trending Movies',
-    subtitle: 'Currently buzzing worldwide & most active seeders',
+    subtitle: '',
     badge: 'Popular Now',
     accentColor: 'from-orange-500/20 text-orange-400 border-orange-500/30',
     filterParams: { sort_by: 'download_count', order_by: 'desc' }
@@ -319,9 +319,11 @@ export const MovieSectionRow: React.FC<MovieSectionRowProps> = ({
           <h2 id={`${section.id}-heading`} className="font-display text-lg sm:text-xl font-bold cv-text tracking-tight">
             {section.title}
           </h2>
-          <p className="text-xs cv-text-muted truncate">
-            {section.subtitle}
-          </p>
+          {section.subtitle && (
+            <p className="text-xs cv-text-muted truncate">
+              {section.subtitle}
+            </p>
+          )}
         </div>
 
         <nav aria-label={`${section.title} controls`} className="flex items-center gap-1 shrink-0">

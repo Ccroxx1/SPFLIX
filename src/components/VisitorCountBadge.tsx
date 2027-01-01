@@ -11,17 +11,13 @@ export const VisitorCountBadge: React.FC<VisitorCountBadgeProps> = ({
   variant = 'full',
   className = '',
 }) => {
-  const { count, totalVisits, isLoading, isUnavailable, source, lastUpdated } = useVisitorCount();
-
-  const formattedTime = lastUpdated
-    ? new Date(lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    : '';
+  const { count, totalVisits, isLoading, isUnavailable } = useVisitorCount();
 
   const tooltip = isUnavailable
-    ? 'Visitor count service temporarily unavailable'
+    ? 'Visitor count unavailable'
     : totalVisits
-    ? `Total visits: ${totalVisits.toLocaleString()} (deduplicated sessions) • Unique visitors: ${count?.toLocaleString()} • Source: ${source || 'Redis'} • Updated at ${formattedTime}`
-    : `Unique visitors: ${count?.toLocaleString()} • Updated at ${formattedTime}`;
+    ? `${totalVisits.toLocaleString()} visits · ${count?.toLocaleString()} unique visitors`
+    : `${count?.toLocaleString()} unique visitors`;
 
   if (variant === 'compact') {
     if (isUnavailable) {

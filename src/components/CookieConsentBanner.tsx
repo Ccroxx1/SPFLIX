@@ -61,19 +61,11 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
     >
       <div className="flex items-start gap-3">
         <div className="space-y-2 flex-1">
-          <h4 className="text-xs sm:text-sm font-bold cv-text flex items-center justify-between">
-            <span>Cookie & Privacy Consent</span>
-            <button
-              type="button"
-              onClick={handleDecline}
-              className="cv-text-muted hover:text-[var(--cv-text)] p-1 text-xs font-medium cursor-pointer rounded-md hover:bg-[var(--cv-surface-muted)] transition-colors"
-              aria-label="Dismiss"
-            >
-              Dismiss
-            </button>
+          <h4 className="text-xs sm:text-sm font-bold cv-text">
+            Cookies
           </h4>
           <p className="text-[11px] cv-text-secondary leading-relaxed">
-            We use essential storage to maintain your watchlist and preferences. Optional advertising cookies are only enabled if you accept.
+            Essential storage keeps your watchlist and preferences. Optional ad cookies require consent.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button

@@ -586,7 +586,7 @@ export const Header: React.FC<HeaderProps> = ({
                   id="header-roulette-btn"
                   onClick={onOpenSpinner}
                   className="cv-btn-secondary h-8 flex items-center gap-1.5 px-2 xl:px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  title="Surprise Me - Movie Night Roulette (Hot key: R)"
+                  title="Movie Night Roulette (R)"
                   aria-label="Movie Night Roulette"
                 >
                   <Dices className="w-3.5 h-3.5 cv-rating shrink-0" />
@@ -630,12 +630,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <div className="w-7 h-7 rounded-lg cv-nav-soft-active border flex items-center justify-center transition-colors shrink-0">
                             <Sparkles className="w-3.5 h-3.5 text-[#E6B83F]" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-bold cv-text">Ask SP+</div>
-                            <div className="text-[10px] truncate cv-text-muted">
-                              Find movies and TV shows
-                            </div>
-                          </div>
+                          <div className="flex-1 min-w-0 font-bold cv-text">Ask SP+</div>
                         </button>
                       )}
 
@@ -657,12 +652,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="w-7 h-7 rounded-lg border cv-surface-muted cv-border cv-text-muted flex items-center justify-center transition-colors shrink-0">
                           <HelpCircle className="w-3.5 h-3.5" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="font-bold cv-text">Download Guide</div>
-                          <div className="text-[10px] truncate cv-text-muted">
-                            Torrents, player & tips
-                          </div>
-                        </div>
+                        <div className="flex-1 min-w-0 font-bold cv-text">Download Guide</div>
                       </button>
 
                       {/* Keyboard Shortcuts */}
@@ -679,12 +669,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <Command className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0 flex items-center justify-between">
-                            <div>
-                              <div className="font-bold cv-text">Keyboard Shortcuts</div>
-                              <div className="text-[10px] truncate cv-text-muted">
-                                Quick hotkeys & navigation
-                              </div>
-                            </div>
+                            <span className="font-bold cv-text">Keyboard Shortcuts</span>
                             <kbd className="cv-kbd px-1.5 py-0.5 text-[10px] font-mono font-bold rounded border">
                               ?
                             </kbd>
@@ -699,9 +684,6 @@ export const Header: React.FC<HeaderProps> = ({
                         <span className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 cv-text-muted">
                           <Palette className="w-3 h-3 cv-text-accent" />
                           <span>Theme</span>
-                        </span>
-                        <span className="text-[10px] font-mono cv-text-accent font-bold capitalize">
-                          {colorMode}
                         </span>
                       </div>
                       <div className="grid grid-cols-3 gap-1 px-1">
@@ -743,7 +725,6 @@ export const Header: React.FC<HeaderProps> = ({
                   title="Ask SP+"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span className="sr-only">Ask SP+</span>
                 </button>
               )}
 
@@ -830,19 +811,19 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => { onNavSelect('browse'); setIsMobileMenuOpen(false); }}
                   className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${currentNav === 'browse' ? 'cv-nav-pill-active' : 'cv-nav-pill'}`}
                 >
-                  Browse Movies
+                  Browse
                 </button>
                 <button
                   onClick={() => { onNavSelect('trending'); setIsMobileMenuOpen(false); }}
                   className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${currentNav === 'trending' ? 'cv-nav-pill-active' : 'cv-nav-pill'}`}
                 >
-                  Trending Now
+                  Trending
                 </button>
                 <button
                   onClick={() => { onNavSelect('4k'); setIsMobileMenuOpen(false); }}
                   className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${currentNav === '4k' ? 'cv-nav-pill-active' : 'cv-nav-pill'}`}
                 >
-                  4K Ultra HD
+                  4K
                 </button>
                 <button
                   onClick={() => { onNavSelect('top'); setIsMobileMenuOpen(false); }}
@@ -855,13 +836,13 @@ export const Header: React.FC<HeaderProps> = ({
                   className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer ${currentNav === 'series' ? 'cv-nav-pill-active' : 'cv-nav-pill'}`}
                 >
                   <Tv className="w-4 h-4" />
-                  <span>TV Series (EZTV)</span>
+                  <span>TV Series</span>
                 </button>
                 <button
                   onClick={() => { onNavSelect('watchlist'); setIsMobileMenuOpen(false); }}
                   className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${currentNav === 'watchlist' ? 'cv-nav-pill-active' : 'cv-nav-pill'}`}
                 >
-                  My Watchlist ({watchlistCount})
+                  Watchlist ({watchlistCount})
                 </button>
                 {onOpenCineBot && (
                   <button
@@ -935,10 +916,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div className="pt-4 border-t cv-border space-y-3">
               <VisitorCountBadge variant="compact" />
-              <div className="text-[10px] cv-text-muted">
-                <p className="font-semibold cv-text-secondary">SPflix+ — Every story has a place.</p>
-                <p>© 2026 SPflix+. Discover. Explore. Connect.</p>
-              </div>
+              <p className="text-[10px] cv-text-muted">© 2026 SPflix+</p>
             </div>
           </nav>
         </div>

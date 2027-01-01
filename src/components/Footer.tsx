@@ -125,7 +125,6 @@ export const Footer: React.FC<FooterProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[var(--cv-accent-text)] transition-colors"
-              title="Machine-readable specification for AI crawlers"
             >
               llms.txt
             </a>
@@ -190,31 +189,23 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Tier: Disclaimer, Copyright & User Agreement Notice */}
-        <div className="pt-4 border-t cv-border-subtle space-y-3 text-[11px] text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="cv-text-muted max-w-2xl">
-              SPflix+ (Sasuu Prosper Flix Plus) operates as a movie and TV series discovery directory. Discover. Explore. Connect.
-            </p>
-            <p className="cv-text-subtle whitespace-nowrap">
-              © 2026 SPflix+. All rights reserved.
-            </p>
-          </div>
-
-          <div className="pt-2 border-t cv-border-subtle cv-text-muted leading-relaxed text-center">
-            <p id="footer-user-agreement-notice">
-              By using this site you agree to and accept our User Agreement, which can be read{' '}
-              <button
-                type="button"
-                id="footer-link-user-agreement"
-                onClick={() => onOpenPolicy && onOpenPolicy('agreement')}
-                className="cv-text-accent hover:underline font-semibold cursor-pointer transition-colors"
-              >
-                here
-              </button>
-              .
-            </p>
-          </div>
+        {/* Bottom Tier: Copyright & User Agreement Notice */}
+        <div className="pt-4 border-t cv-border-subtle flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-center sm:text-left">
+          <p id="footer-user-agreement-notice" className="cv-text-muted">
+            By using this site, you agree to our{' '}
+            <button
+              type="button"
+              id="footer-link-user-agreement"
+              onClick={() => onOpenPolicy && onOpenPolicy('agreement')}
+              className="cv-text-accent hover:underline font-semibold cursor-pointer transition-colors"
+            >
+              User Agreement
+            </button>
+            .
+          </p>
+          <p className="cv-text-subtle whitespace-nowrap">
+            © 2026 SPflix+. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

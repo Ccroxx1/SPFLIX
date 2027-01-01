@@ -369,7 +369,7 @@ export const PopularEpisodesRow: React.FC<PopularEpisodesRowProps> = ({
             Popular Recent Episodes
           </h2>
           <p className="text-xs cv-text-muted truncate">
-            Most actively downloaded episodes from recent uploads
+            Most active recent uploads
           </p>
         </div>
 

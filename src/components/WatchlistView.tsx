@@ -82,7 +82,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `cinevault_watchlist_${new Date().toISOString().split('T')[0]}.json`;
+    link.download = `spflix_watchlist_${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -106,7 +106,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `cinevault_watchlist_${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `spflix_watchlist_${new Date().toISOString().split('T')[0]}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -241,14 +241,14 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                 title_long: `${rawTitle} (${rawYear || ''})`,
                 slug: rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                 year: rawYear || new Date().getFullYear(),
-                rating: rawRating || 7.0,
-                runtime: 110,
-                genres: ['Drama', 'Featured'],
-                summary: 'Imported from external watchlist.',
-                description_full: 'Imported movie record from CSV.',
+                rating: rawRating || 0,
+                runtime: 0,
+                genres: [],
+                summary: '',
+                description_full: '',
                 yt_trailer_code: '',
                 language: 'en',
-                mpa_rating: 'PG-13',
+                mpa_rating: '',
                 background_image: '',
                 background_image_original: '',
                 small_cover_image: '',
@@ -312,7 +312,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
             My Watchlist
           </h1>
           <p className="text-xs sm:text-sm cv-text-muted tabular-nums">
-            {watchlist.length} {watchlist.length === 1 ? 'film' : 'films'} saved locally · Import or export Letterboxd, CSV, or JSON
+            {watchlist.length} {watchlist.length === 1 ? 'film' : 'films'} saved
           </p>
         </div>
 
@@ -360,10 +360,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition-colors cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" style={{ color: 'var(--cv-accent-text)' }} />
-                      <div>
-                        <div className="font-semibold">Copy as Markdown</div>
-                        <div className="text-[11px] cv-text-muted">Great for Discord / Reddit</div>
-                      </div>
+                      <div className="font-semibold">Copy as Markdown</div>
                     </button>
                     <button
                       type="button"
@@ -371,10 +368,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg text-xs cv-text-secondary hover:bg-[var(--cv-surface-hover)] hover:text-[var(--cv-text)] transition-colors cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 cv-rating" />
-                      <div>
-                        <div className="font-semibold">Copy as Plain Text</div>
-                        <div className="text-[11px] cv-text-muted">Formatted text message</div>
-                      </div>
+                      <div className="font-semibold">Copy as Plain Text</div>
                     </button>
                   </div>
                 )}
@@ -467,7 +461,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
           <div className="space-y-1 max-w-sm">
             <h2 className="text-lg font-display font-bold cv-text">Your watchlist is empty</h2>
             <p className="text-xs sm:text-sm cv-text-muted">
-              Save films from the catalog for quick access, or import your saved watchlist from Letterboxd or CSV.
+              Save films here or import a CSV or JSON list.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">

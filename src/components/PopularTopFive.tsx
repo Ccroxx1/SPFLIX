@@ -120,7 +120,7 @@ const PopularCard: React.FC<PopularCardProps> = ({
         <div className="poster-badge absolute inset-0 bg-gradient-to-t from-black via-black/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3 space-y-1.5 sm:space-y-2 z-10">
           <div className="flex items-center justify-between text-xs font-bold">
             <span className="flex items-center gap-1 cv-rating-overlay">
-              {movie.rating ? movie.rating.toFixed(1) : '7.5'}
+              {movie.rating ? movie.rating.toFixed(1) : 'NR'}
             </span>
             <span className="text-neutral-200">{movie.year}</span>
           </div>
@@ -155,8 +155,8 @@ const PopularCard: React.FC<PopularCardProps> = ({
                 type="button"
                 onClick={(e) => handleCopyMagnet(e, movie)}
                 className="cv-btn-magnet h-7 sm:h-7.5 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                title={`Copy Magnet URI (${primaryTorrent.quality})`}
-                aria-label={`Copy Magnet URI (${primaryTorrent.quality})`}
+                title={`Copy Magnet link (${primaryTorrent.quality})`}
+                aria-label={`Copy Magnet link (${primaryTorrent.quality})`}
               >
                 <CopyIcon size={13} />
                 <span>{copiedId === movie.id ? 'Copied' : 'Magnet'}</span>
@@ -188,7 +188,7 @@ const PopularCard: React.FC<PopularCardProps> = ({
         <div className="flex items-center justify-between text-[10px] sm:text-[11px] cv-text-muted">
           <span>{movie.year}</span>
           <span className="flex items-center gap-1 cv-rating font-semibold">
-            {movie.rating ? movie.rating.toFixed(1) : '7.5'}
+            {movie.rating ? movie.rating.toFixed(1) : 'NR'}
           </span>
         </div>
       </div>
@@ -235,14 +235,9 @@ export const PopularTopFive: React.FC<PopularTopFiveProps> = ({
     <section id="top-5-popular-movies" className="w-full mb-8" aria-labelledby="top-5-heading">
       <div className="flex items-center justify-between gap-3 mb-3.5">
         <div className="flex items-center gap-2.5">
-          <div>
-            <h2 id="top-5-heading" className="text-lg sm:text-xl font-extrabold cv-text tracking-tight">
-              5 Latest Popular Movies ({currentYear})
-            </h2>
-            <p className="text-xs cv-text-muted">
-              Top trending box office releases & highest-seeded torrents
-            </p>
-          </div>
+          <h2 id="top-5-heading" className="text-lg sm:text-xl font-extrabold cv-text tracking-tight">
+            5 Latest Popular Movies ({currentYear})
+          </h2>
         </div>
       </div>
 

@@ -12,7 +12,7 @@ import {
   getSortOptionKey,
   getSortOptionByKey
 } from '../services/movieApi';
-import { SlidersHorizontal, RotateCcw, Search, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { SlidersHorizontal, Search, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface FilterBarProps {
   filters: FilterParams;
@@ -49,8 +49,6 @@ const ERA_FILTERS = [
 export const FilterBar: React.FC<FilterBarProps> = ({
   filters,
   onFilterChange,
-  totalResults,
-  isLoading,
   onReset,
 }) => {
   const [searchTerm, setSearchTerm] = useState(filters.query_term || '');
@@ -99,9 +97,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <label htmlFor="main-search-input" className="font-display text-sm sm:text-base font-bold cv-text tracking-tight">
               Browse Catalog
             </label>
-            <span className="text-xs cv-text-muted tabular-nums whitespace-nowrap">
-              {isLoading ? 'Loading…' : `${totalResults.toLocaleString()} titles`}
-            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -120,18 +115,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
               {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
-
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="h-8 flex items-center gap-1 text-xs font-medium cv-text-muted hover:text-[var(--cv-text)] px-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                title="Reset all filters"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -146,7 +129,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search title, IMDb, actor, or director..."
+              placeholder="Search movies..."
               className="cv-input w-full h-10 border rounded-lg pl-9 sm:pl-10 pr-8 sm:pr-9 text-xs sm:text-sm transition-colors outline-none"
             />
             {searchTerm && (
@@ -276,6 +259,62 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
               >
                 <span>{filters.language}</span>
+                <X className="w-3 h-3 cv-text-muted" />
+              </button>
+            )}
+
+            {((typeof filters.min_year === 'number' && filters.min_year > 1950) ||
+              (typeof filters.max_year === 'number' && filters.max_year < 2026)) && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ min_year: undefined, max_year: undefined, page: 1 })}
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer tabular-nums"
+              >
+                <span>{filters.min_year || 1950}–{filters.max_year || 2026}</span>
+                <X className="w-3 h-3 cv-text-muted" />
+              </button>
+            )}
+
+            {filters.decade && filters.decade !== 'All' && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ decade: 'All', page: 1 })}
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer tabular-nums"
+              >
+                <span>{filters.decade}</span>
+                <X className="w-3 h-3 cv-text-muted" />
+              </button>
+            )}
+
+            {filters.runtime_bracket && filters.runtime_bracket !== 'all' && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ runtime_bracket: 'all', page: 1 })}
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
+              >
+                <span>{RUNTIME_OPTIONS.find((r) => r.value === filters.runtime_bracket)?.label || filters.runtime_bracket}</span>
+                <X className="w-3 h-3 cv-text-muted" />
+              </button>
+            )}
+
+            {filters.codec && filters.codec !== 'all' && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ codec: 'all', page: 1 })}
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
+              >
+                <span>{CODEC_AUDIO_OPTIONS.find((c) => c.value === filters.codec)?.label || filters.codec}</span>
+                <X className="w-3 h-3 cv-text-muted" />
+              </button>
+            )}
+
+            {(filters.sort_by !== 'date_added' || filters.order_by !== 'desc') && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ sort_by: 'date_added', order_by: 'desc', page: 1 })}
+                className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer"
+              >
+                <span>Sort: {getSortOptionByKey(currentSortKey).shortLabel}</span>
                 <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}

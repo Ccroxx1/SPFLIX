@@ -146,7 +146,7 @@ export const RecentlyViewedStrip: React.FC<RecentlyViewedStripProps> = ({
     <section className="cv-card border rounded-2xl p-4 sm:p-5 space-y-3" aria-labelledby="recent-view-heading">
       <div className="flex items-center justify-between">
         <h2 id="recent-view-heading" className="text-sm sm:text-base font-bold cv-text flex items-center gap-2">
-          <span>Recently Inspected Titles</span>
+          <span>Recently Viewed</span>
           <span className="text-xs font-normal cv-text-muted font-mono">
             ({recentMovies.length})
           </span>
@@ -158,7 +158,7 @@ export const RecentlyViewedStrip: React.FC<RecentlyViewedStripProps> = ({
           className="text-xs cv-text-muted hover:text-[var(--cv-accent-text)] px-2.5 py-1 rounded-lg hover:bg-[var(--cv-surface-muted)] cursor-pointer transition-colors"
           aria-label="Clear recent browsing history"
         >
-          Clear History
+          Clear
         </button>
       </div>
 

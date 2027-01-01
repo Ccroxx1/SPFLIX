@@ -235,7 +235,7 @@ function applyHeadMetadata(baseHtmlTemplate, opts) {
     <meta property="og:locale" content="en_US" />
     ${opts.extraHeadTags || ''}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@SPflix+" />
+    <meta name="twitter:site" content="@SPflixPlus" />
     <meta name="twitter:creator" content="@Sasuu" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />

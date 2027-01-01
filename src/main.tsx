@@ -20,7 +20,7 @@ if (typeof window !== 'undefined') {
       combined.includes('solana') ||
       combined.includes('phantom') ||
       combined.includes('coinbase') ||
-      combined.includes('failed to connect') ||
+      combined.includes('failed to connect to metamask') ||
       combined.includes('websocket') ||
       combined.includes('[vite]') ||
       combined.includes('chrome-extension') ||

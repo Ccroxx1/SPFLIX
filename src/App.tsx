@@ -1025,14 +1025,14 @@ export default function App() {
                 title_long: `${show.name} (${show.year || 'Series'})`,
                 slug: show.imdb_code || show.name.toLowerCase().replace(/\s+/g, '-'),
                 year: show.year ? parseInt(show.year, 10) : new Date().getFullYear(),
-                rating: show.rating || 8.0,
-                runtime: 60,
-                genres: show.genres || ['Drama'],
+                rating: show.rating || 0,
+                runtime: 0,
+                genres: show.genres || [],
                 summary: show.summary || '',
                 description_full: show.summary || '',
                 synopsis: show.summary || '',
                 language: 'English',
-                mpa_rating: 'TV-MA',
+                mpa_rating: '',
                 background_image: show.image || '',
                 background_image_original: show.image || '',
                 small_cover_image: show.image || '',
@@ -1180,38 +1180,23 @@ export default function App() {
                       {filters.query_term
                         ? `Search: "${filters.query_term}"`
                         : filters.genre && filters.genre !== 'All'
-                        ? `Explore ${filters.genre} Cinema`
+                        ? `${filters.genre} Films`
                         : currentNav === 'trending'
-                        ? 'Trending & Popular Films'
+                        ? 'Trending Films'
                         : currentNav === '4k'
-                        ? '4K Ultra HD Cinema (2160p)'
+                        ? '4K Ultra HD'
                         : currentNav === 'top'
-                        ? 'Top Rated Masterpieces (IMDb 8+)'
+                        ? 'Top Rated (8+)'
                         : filters.sort_by === 'date_added'
                         ? 'Recently Added & Latest Films'
                         : 'Explore Films'}
                     </span>
                   </h1>
-                  <p className="text-xs sm:text-sm mt-0.5 cv-text-muted">
-                    {filters.query_term
-                      ? 'Displaying matching titles across all years from the full cinematic archive'
-                      : filters.sort_by === 'date_added' && filters.order_by === 'desc' && (!filters.genre || filters.genre === 'All') && currentNav !== 'trending' && currentNav !== 'top'
-                      ? 'Most actively downloaded movies from recent catalog uploads'
-                      : 'Stream trailers, view metadata, and download high-quality files with magnet links'}
-                  </p>
-                </div>
-
-                {/* Header Sort Dropdown */}
-                <div className="flex items-center gap-2">
-                  <MovieSortDropdown
-                    sortBy={filters.sort_by}
-                    orderBy={filters.order_by}
-                    totalResults={totalCount}
-                    isLoading={isLoading}
-                    onSortChange={(sort_by, order_by) => {
-                      handleFilterChange({ sort_by, order_by, page: 1 });
-                    }}
-                  />
+                  {filters.sort_by === 'date_added' && filters.order_by === 'desc' && !filters.query_term && (!filters.genre || filters.genre === 'All') && currentNav !== 'trending' && currentNav !== 'top' && (
+                    <p className="text-xs sm:text-sm mt-0.5 cv-text-muted">
+                      Most actively downloaded movies from recent uploads
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1226,51 +1211,29 @@ export default function App() {
               {/* Results Count & Quick Sort Status Toolbar */}
               <div className="p-3.5 rounded-2xl cv-card border flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors shadow-xs">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="cv-text-secondary">
-                    Showing <strong className="cv-text font-extrabold">{movies.length}</strong> of{' '}
+                  <span className="cv-text-secondary tabular-nums">
+                    <strong className="cv-text font-extrabold">{movies.length}</strong> of{' '}
                     <strong className="cv-text font-extrabold">{totalCount.toLocaleString()}</strong> titles
                   </span>
-                  {filters.genre && filters.genre !== 'All' && (
-                    <span className="px-2 py-0.5 rounded-md cv-nav-soft-active text-[11px] font-bold">
-                      {filters.genre}
-                    </span>
-                  )}
-                  {filters.quality && filters.quality !== 'All' && (
-                    <span className="px-2 py-0.5 rounded-md cv-badge-info border text-[11px] font-bold">
-                      {filters.quality}
-                    </span>
-                  )}
-                  {filters.minimum_rating > 0 && (
-                    <span className="px-2 py-0.5 rounded-md cv-rating-badge text-[11px] font-bold">
-                      ★ {filters.minimum_rating}+
-                    </span>
-                  )}
-                  {filters.year && filters.year !== 'All' && (
-                    <span className="px-2 py-0.5 rounded-md cv-badge-neutral border text-[11px] font-bold">
-                      Year: {filters.year}
-                    </span>
-                  )}
 
-                  {/* Live Catalog Status & Instant Refresh */}
-                  <div className="flex items-center gap-1.5 ml-auto sm:ml-1">
-                    <button
-                      type="button"
-                      onClick={() => loadMovies(true, true)}
-                      disabled={isRefreshingSilently || isLoading}
-                      title="Auto-refreshes every 5 minutes or on tab return. Click to check for new movies now."
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${
-                        isRefreshingSilently
-                          ? 'cv-badge-success shadow-xs'
-                          : 'cv-btn-secondary'
-                      }`}
-                    >
-                      <RefreshCw
-                        className={`w-3 h-3 ${isRefreshingSilently ? 'animate-spin' : ''}`}
-                        style={{ color: 'var(--cv-success-soft-fg)' }}
-                      />
-                      <span>{isRefreshingSilently ? 'Updating...' : 'Live Catalog'}</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => loadMovies(true, true)}
+                    disabled={isRefreshingSilently || isLoading}
+                    title="Refresh catalog"
+                    aria-label="Refresh catalog"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ml-auto sm:ml-1 ${
+                      isRefreshingSilently
+                        ? 'cv-badge-success shadow-xs'
+                        : 'cv-btn-secondary'
+                    }`}
+                  >
+                    <RefreshCw
+                      className={`w-3 h-3 ${isRefreshingSilently ? 'animate-spin' : ''}`}
+                      style={{ color: 'var(--cv-success-soft-fg)' }}
+                    />
+                    <span>{isRefreshingSilently ? 'Updating…' : 'Refresh'}</span>
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-2 self-start sm:self-center">
@@ -1367,7 +1330,7 @@ export default function App() {
                   <div className="space-y-1 max-w-sm">
                     <h3 className="text-lg font-bold cv-text">No movies found</h3>
                     <p className="text-xs cv-text-muted leading-relaxed">
-                      We couldn't find any films matching your active search or filters. Try adjusting your query or resetting filters.
+                      No films match your current search or filters.
                     </p>
                   </div>
                   <button

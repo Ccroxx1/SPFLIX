@@ -7,66 +7,7 @@
     <!-- 1. Universal Error Trapper & Extension Shield (MUST execute first in <head>) -->
     <script>
       (function() {
-        // 1.0 Defuse MetaMask inpage connection failure & block injection into non-web3 application
-        try {
-          var noop = function() {};
-          var resolvedPromise = function() { return Promise.resolve([]); };
-          var mockEthereum = {
-            isMetaMask: true,
-            isConnected: function() { return true; },
-            request: resolvedPromise,
-            sendAsync: function(payload, cb) { if (typeof cb === 'function') cb(null, { result: [] }); },
-            send: function(payload, cb) { if (typeof cb === 'function') cb(null, { result: [] }); return { result: [] }; },
-            enable: resolvedPromise,
-            on: noop,
-            once: noop,
-            off: noop,
-            addListener: noop,
-            removeListener: noop,
-            removeAllListeners: noop,
-            emit: noop,
-            autoRefreshOnNetworkChange: false,
-            selectedAddress: null,
-            chainId: '0x1',
-            networkVersion: '1'
-          };
-          if (!window.ethereum) {
-            try {
-              Object.defineProperty(window, 'ethereum', {
-                value: mockEthereum,
-                writable: true,
-                configurable: true
-              });
-            } catch(e) {
-              window.ethereum = mockEthereum;
-            }
-          }
-        } catch(e) {}
-
-        // Block injected extension scripts like MetaMask inpage.js
-        try {
-          var origAppendChild = Node.prototype.appendChild;
-          Node.prototype.appendChild = function(child) {
-            if (child && child.tagName === 'SCRIPT') {
-              var s = (child.src || (child.getAttribute && child.getAttribute('src')) || '').toLowerCase();
-              if (s && (s.indexOf('ejbalbakoplchlghecdalmeeeajnimhm') !== -1 || s.indexOf('inpage.js') !== -1)) {
-                return child;
-              }
-            }
-            return origAppendChild.apply(this, arguments);
-          };
-          var origInsertBefore = Node.prototype.insertBefore;
-          Node.prototype.insertBefore = function(newNode, referenceNode) {
-            if (newNode && newNode.tagName === 'SCRIPT') {
-              var s = (newNode.src || (newNode.getAttribute && newNode.getAttribute('src')) || '').toLowerCase();
-              if (s && (s.indexOf('ejbalbakoplchlghecdalmeeeajnimhm') !== -1 || s.indexOf('inpage.js') !== -1)) {
-                return newNode;
-              }
-            }
-            return origInsertBefore.apply(this, arguments);
-          };
-        } catch(e) {}
-
+        // 1.0 Suppress errors/rejections thrown by third-party browser extensions (this is not a Web3 app)
         var isExtensionOrExternalError = function(msg, file, stack, extra) {
           var combined = (
             String(msg || '') + ' ' +
@@ -95,7 +36,7 @@
             combined.indexOf('solana') !== -1 ||
             combined.indexOf('phantom') !== -1 ||
             combined.indexOf('coinbase') !== -1 ||
-            combined.indexOf('failed to connect') !== -1 ||
+            combined.indexOf('failed to connect to metamask') !== -1 ||
             combined.indexOf('[vite]') !== -1 ||
             combined.indexOf('failed to connect to websocket') !== -1 ||
             combined.indexOf('vite-plugin-pwa') !== -1 ||
@@ -167,28 +108,6 @@
             if (event.stopImmediatePropagation) event.stopImmediatePropagation();
             return true;
           }
-        }, true);
-
-        // Capture-phase window message filter (prevents extension timeout messages from bubbling unhandled)
-        window.addEventListener('message', function(event) {
-          try {
-            var data = event && event.data;
-            if (!data) return;
-            var str = typeof data === 'string' ? data : JSON.stringify(data);
-            var lower = str.toLowerCase();
-            if (
-              lower.indexOf('chrome: call method') !== -1 ||
-              lower.indexOf('cldmemdnllncchfahbcnjijheaolemfk') !== -1 ||
-              lower.indexOf('ejbalbakoplchlghecdalmeeeajnimhm') !== -1 ||
-              lower.indexOf('foxified') !== -1 ||
-              lower.indexOf('ff-content') !== -1 ||
-              lower.indexOf('window message') !== -1 ||
-              lower.indexOf('metamask') !== -1
-            ) {
-              if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-              if (event.stopPropagation) event.stopPropagation();
-            }
-          } catch(e) {}
         }, true);
 
         // 1.1 Outdated Chunk Recovery & Deployment Auto-Reload (Vite official vite:preloadError event)

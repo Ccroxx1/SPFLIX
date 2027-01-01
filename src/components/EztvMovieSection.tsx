@@ -87,14 +87,14 @@ export const EztvMovieSection: React.FC<EztvMovieSectionProps> = ({
       <div className="p-4 rounded-2xl cv-card border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5 cv-text-muted">
           <Tv className="w-4 h-4 shrink-0" style={{ color: 'var(--cv-info-soft-fg)' }} />
-          <span>EZTV TV releases: No TV broadcast feeds recorded for this standalone film.</span>
+          <span>No TV episode releases for this film.</span>
         </div>
         {onNavigateToSeries && (
           <button
             onClick={() => onNavigateToSeries()}
             className="cv-text-accent hover:underline font-semibold flex items-center gap-1 cursor-pointer"
           >
-            <span>Browse TV Series Catalog</span>
+            <span>Browse TV Series</span>
             <ExternalLink className="w-3 h-3" />
           </button>
         )}
@@ -116,15 +116,12 @@ export const EztvMovieSection: React.FC<EztvMovieSectionProps> = ({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold cv-text">
-                EZTV Series & Episode Torrents
+                Series &amp; Episode Releases
               </span>
               <span className="px-2 py-0.5 text-[11px] font-mono font-bold rounded-full cv-badge-info border">
                 {torrents.length} {torrents.length === 1 ? 'Release' : 'Releases'}
               </span>
             </div>
-            <p className="text-xs cv-text-muted mt-0.5">
-              Matched from EZTV database via IMDb ID ({imdbCode})
-            </p>
           </div>
         </div>
 
@@ -235,8 +232,8 @@ export const EztvMovieSection: React.FC<EztvMovieSectionProps> = ({
                         ? 'cv-btn-primary'
                         : 'cv-btn-secondary'
                     }`}
-                    title={isCopied ? 'Copied' : 'Copy Magnet URI'}
-                    aria-label="Copy Magnet URI"
+                    title={isCopied ? 'Copied' : 'Copy Magnet link'}
+                    aria-label="Copy Magnet link"
                   >
                     {isCopied ? <Check className="w-3.5 h-3.5 text-white" /> : <CopyIcon size={14} />}
                   </button>

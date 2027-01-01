@@ -747,9 +747,6 @@ export const MovieDetailPage: React.FC<MovieDetailPageProps> = ({
                 <EztvMovieSection
                   imdbCode={movie.imdb_code}
                   movieTitle={movie.title}
-                  onShowToast={(_msg, _type) => {
-                    // Feedback handled within or passed
-                  }}
                   onNavigateToSeries={onNavigateToSeries}
                   onSelectSeries={onSelectSeries}
                 />
