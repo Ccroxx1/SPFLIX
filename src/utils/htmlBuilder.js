@@ -317,7 +317,7 @@ function baseWebsiteGraph(canonicalUrl, pageTitle, pageDesc, breadcrumbs) {
  */
 export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], featuredSeries = [], totalCount = 0) {
   const canonicalUrl = `${SITE_BASE_URL}/`;
-  const pageTitle = 'SPflix+ — HD Movie & TV Series Library';
+  const pageTitle = 'SPflix+ HD Movie & TV Series Library';
   const metaDescription = DEFAULT_DESCRIPTION;
 
   const moviesSlice = Array.isArray(featuredMovies) ? featuredMovies.slice(0, 24) : [];
@@ -402,7 +402,7 @@ export function buildHomepageHtml(baseHtmlTemplate, featuredMovies = [], feature
         </header>
         <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-10">
           <section class="space-y-3 border-b border-white/10 pb-6">
-            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">SPflix+ — HD Movie &amp; TV Series Library</h1>
+            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">SPflix+ HD Movie &amp; TV Series Library</h1>
             <p class="text-sm text-neutral-300 max-w-3xl">Explore ${escapeHtml(catalogLabel)} and complete TV season packs with trailers, IMDb ratings, cast info, subtitles, and verified magnet downloads.</p>
           </section>
           <section class="space-y-4">
@@ -1113,7 +1113,7 @@ export function buildTimeoutFallbackHtml(baseHtmlTemplate, pathname, fallbackTit
   const canonicalUrl = `${SITE_BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
   const title = fallbackTitle
     ? formatPageTitle(fallbackTitle.replace(/\s*[—–|]\s*SPflix\+$/i, '').trim(), { suffix: SITE_NAME })
-    : 'SPflix+ — HD Movie & TV Series Library';
+    : 'SPflix+ HD Movie & TV Series Library';
   return applyHeadMetadata(baseHtmlTemplate, {
     title,
     description: DEFAULT_DESCRIPTION,
