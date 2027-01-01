@@ -1,7 +1,16 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Movie, FilterParams } from './types';
-import { fetchMovies, fetchActiveRecentMovies, fetchMovieBySlug, validateAndCleanMovies, filterMoviesByParams } from './services/movieApi';
+import {
+  fetchMovies,
+  fetchActiveRecentMovies,
+  fetchMovieBySlug,
+  fetchMovieDetails,
+  cacheMovieForSlug,
+  getCachedMovieBySlug,
+  validateAndCleanMovies,
+  filterMoviesByParams
+} from './services/movieApi';
 import { FALLBACK_FEATURED_MOVIES } from './data/fallbackMovies';
 import { Header } from './components/Header';
 import { FeaturedHero } from './components/FeaturedHero';
@@ -22,7 +31,7 @@ import { CineBotLauncher } from './components/CineBotLauncher';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { TvShowDetails, TvShowInfo, EztvTorrent } from './types';
 import { getSeriesSlug, extractShowTitleFromRelease } from './services/eztvApi';
-import { getMoviePath, getMovieSlug, updateDocumentSeo, formatPageTitle } from './utils/seo';
+import { getMoviePath, getMovieSlug, slugify, updateDocumentSeo, formatPageTitle } from './utils/seo';
 import { refreshEzoicAds } from './utils/ezoic';
 import { ensureConsentGatedGlobalAds, onConsentChange } from './utils/consent';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
@@ -305,37 +314,114 @@ export default function App() {
     }
   }, [recentlyViewed]);
 
+  // Keep fresh refs of loaded movie pools for instant back/forward resolution
+  const moviesRef = useRef<Movie[]>(movies);
+  const featuredMoviesRef = useRef<Movie[]>(featuredMovies);
+  const recentlyViewedRef = useRef<Movie[]>(recentlyViewed);
+  const watchlistRef = useRef<Movie[]>(watchlist);
+  const sectionMoviesRef = useRef<Record<string, Movie[]>>(sectionMovies);
+  const resolveSeqRef = useRef<number>(0);
+
+  useEffect(() => { moviesRef.current = movies; }, [movies]);
+  useEffect(() => { featuredMoviesRef.current = featuredMovies; }, [featuredMovies]);
+  useEffect(() => { recentlyViewedRef.current = recentlyViewed; }, [recentlyViewed]);
+  useEffect(() => { watchlistRef.current = watchlist; }, [watchlist]);
+  useEffect(() => { sectionMoviesRef.current = sectionMovies; }, [sectionMovies]);
+
+  const findLocalMovie = useCallback((slug: string, movieId?: number | string | null): Movie | null => {
+    const normalizedSlug = slugify(slug);
+    const cached = getCachedMovieBySlug(normalizedSlug);
+    if (cached) return cached;
+
+    const pools: Movie[][] = [
+      recentlyViewedRef.current,
+      moviesRef.current,
+      featuredMoviesRef.current,
+      watchlistRef.current,
+      ...Object.values(sectionMoviesRef.current),
+      FALLBACK_FEATURED_MOVIES
+    ];
+
+    for (const pool of pools) {
+      if (!Array.isArray(pool) || pool.length === 0) continue;
+      if (movieId !== undefined && movieId !== null && movieId !== '') {
+        const byId = pool.find((m) => String(m.id) === String(movieId));
+        if (byId) return byId;
+      }
+      const bySlug = pool.find((m) => {
+        const mSlug = slugify(m.slug || '');
+        const computed = slugify(getMovieSlug(m));
+        const englishSlug = slugify(m.title_english ? `${m.title_english}-${m.year || ''}` : '');
+        return mSlug === normalizedSlug || computed === normalizedSlug || (englishSlug && englishSlug === normalizedSlug);
+      });
+      if (bySlug) return bySlug;
+    }
+
+    return null;
+  }, []);
+
   // Initial Route Parser & Browser History Listener
   useEffect(() => {
     const resolveLocation = async () => {
+      const seq = ++resolveSeqRef.current;
       const parsed = parseCurrentUrl();
 
       // Check if URL matches /movies/:slug
       if (parsed.route.type === 'movie' && parsed.route.slug) {
+        const targetSlug = parsed.route.slug;
+        const historyMovieId =
+          window.history.state && typeof window.history.state === 'object'
+            ? (window.history.state as { movieId?: number | string }).movieId
+            : undefined;
+
+        const localMatch = findLocalMovie(targetSlug, historyMovieId);
+        if (localMatch) {
+          cacheMovieForSlug(localMatch, targetSlug);
+          setRoute({ type: 'movie', slug: targetSlug, movie: localMatch });
+          setMovieSlugError(null);
+          setIsMovieSlugLoading(false);
+          return;
+        }
+
         setRoute((prev) => {
-          if (prev.type === 'movie' && prev.slug === parsed.route.slug && prev.movie) {
+          if (prev.type === 'movie' && prev.slug === targetSlug && prev.movie) {
             return prev;
           }
-          return { type: 'movie', slug: parsed.route.slug, movie: null };
+          return { type: 'movie', slug: targetSlug, movie: null };
         });
 
         setIsMovieSlugLoading(true);
         setMovieSlugError(null);
 
         try {
-          const found = await fetchMovieBySlug(parsed.route.slug);
+          let found: Movie | null = null;
+          if (historyMovieId !== undefined && historyMovieId !== null && historyMovieId !== '') {
+            found = await fetchMovieDetails(historyMovieId);
+          }
+          if (!found && resolveSeqRef.current === seq) {
+            found = await fetchMovieBySlug(targetSlug);
+          }
+          if (resolveSeqRef.current !== seq) return;
+
           if (found) {
-            setRoute({ type: 'movie', slug: parsed.route.slug, movie: found });
+            cacheMovieForSlug(found, targetSlug);
+            setRoute({ type: 'movie', slug: targetSlug, movie: found });
           } else {
-            setMovieSlugError(`Movie "${parsed.route.slug}" could not be located in the catalog.`);
+            setMovieSlugError(`Movie "${targetSlug}" could not be located in the catalog.`);
           }
         } catch (err: any) {
+          if (resolveSeqRef.current !== seq) return;
           setMovieSlugError('Failed to load movie details. Please check your internet connection.');
         } finally {
-          setIsMovieSlugLoading(false);
+          if (resolveSeqRef.current === seq) {
+            setIsMovieSlugLoading(false);
+          }
         }
         return;
       }
+
+      setIsMovieSlugLoading(false);
+      setMovieSlugError(null);
 
       if (parsed.route.type === 'watchlist') {
         setRoute({ type: 'watchlist' });
@@ -406,7 +492,7 @@ export default function App() {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [findLocalMovie]);
 
   // Refresh Ezoic ads on dynamic route changes (SPA navigation)
   useEffect(() => {
@@ -425,8 +511,11 @@ export default function App() {
 
   // Navigation Handlers
   const handleSelectMovie = (movie: Movie) => {
+    resolveSeqRef.current++;
     const movieSlug = getMovieSlug(movie);
     const moviePath = getMoviePath(movie);
+
+    cacheMovieForSlug(movie, movieSlug);
 
     // Track recently viewed
     setRecentlyViewed((prev) => {
@@ -439,18 +528,21 @@ export default function App() {
       slug: movieSlug,
       movie: movie
     });
+    setIsMovieSlugLoading(false);
     setMovieSlugError(null);
 
     // Push URL without page reload
     if (window.location.pathname !== moviePath) {
-      window.history.pushState({ type: 'movie', slug: movieSlug }, '', moviePath);
+      window.history.pushState({ type: 'movie', slug: movieSlug, movieId: movie.id }, '', moviePath);
     }
   };
 
   const handleNavigateHome = () => {
+    resolveSeqRef.current++;
     React.startTransition(() => {
       setRoute({ type: 'browse' });
       setCurrentNav('browse');
+      setIsMovieSlugLoading(false);
       setMovieSlugError(null);
     });
 
@@ -468,8 +560,10 @@ export default function App() {
   };
 
   const handleNavigateWatchlist = () => {
+    resolveSeqRef.current++;
     setRoute({ type: 'watchlist' });
     setCurrentNav('watchlist');
+    setIsMovieSlugLoading(false);
     setMovieSlugError(null);
 
     if (window.location.pathname !== '/watchlist') {
@@ -490,11 +584,13 @@ export default function App() {
   };
 
   const handleNavigateSeries = (query?: unknown, imdbId?: unknown, genre?: unknown) => {
+    resolveSeqRef.current++;
     const safeQuery = typeof query === 'string' ? query : undefined;
     const safeImdb = typeof imdbId === 'string' ? imdbId : undefined;
     const safeGenre = typeof genre === 'string' ? genre : undefined;
     setRoute({ type: 'series', seriesQuery: safeQuery, seriesImdb: safeImdb, seriesGenre: safeGenre });
     setCurrentNav('series');
+    setIsMovieSlugLoading(false);
     setMovieSlugError(null);
 
     const params = new URLSearchParams();
@@ -523,6 +619,7 @@ export default function App() {
   };
 
   const handleSelectSeries = (params: { imdb?: string; title?: string; torrent?: EztvTorrent; show?: TvShowDetails | TvShowInfo }) => {
+    resolveSeqRef.current++;
     const title = params.title || params.show?.name || (params.torrent ? extractShowTitleFromRelease(params.torrent.title) : '');
     const imdb = params.imdb || params.show?.imdb_code || params.show?.imdb_id || (params.torrent?.imdb_id && params.torrent.imdb_id !== '0' ? `tt${params.torrent.imdb_id}` : undefined);
     const seriesSlug = getSeriesSlug(title, imdb);
@@ -537,6 +634,7 @@ export default function App() {
       seriesTorrent: params.torrent || null
     });
     setCurrentNav('series');
+    setIsMovieSlugLoading(false);
     setMovieSlugError(null);
 
     if (window.location.pathname !== seriesPath) {
@@ -592,8 +690,10 @@ export default function App() {
   });
 
   // Fetch a rich, diverse pool of Featured Movies from multiple streams
+  const featuredLoadedRef = useRef<boolean>(false);
   const loadFeatured = useCallback(async () => {
-    if (route.type !== 'browse') return;
+    if (route.type !== 'browse' || featuredLoadedRef.current) return;
+    featuredLoadedRef.current = true;
     setIsFeaturedLoading(true);
     try {
       // Parallel fetch across different high-quality dimensions
@@ -631,7 +731,7 @@ export default function App() {
     } finally {
       setIsFeaturedLoading(false);
     }
-  }, []);
+  }, [route.type]);
 
   useEffect(() => {
     loadFeatured();
@@ -710,10 +810,17 @@ export default function App() {
     }
 
     try {
+      const hasYearFilter =
+        (filters.year && filters.year !== 'All') ||
+        (filters.decade && filters.decade !== 'All') ||
+        typeof filters.min_year === 'number' ||
+        typeof filters.max_year === 'number';
+
       const isActiveRecentMode =
         filters.sort_by === 'date_added' &&
         filters.order_by === 'desc' &&
-        !filters.query_term;
+        !filters.query_term &&
+        !hasYearFilter;
 
       const data = isActiveRecentMode
         ? await fetchActiveRecentMovies(filters, { bypassCache })

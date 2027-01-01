@@ -5,6 +5,7 @@ import {
   QUALITIES,
   RATING_OPTIONS,
   YEAR_OPTIONS,
+  MAX_CATALOG_YEAR,
   RUNTIME_OPTIONS,
   CODEC_AUDIO_OPTIONS,
   LANGUAGE_OPTIONS,
@@ -37,13 +38,15 @@ const POPULAR_QUICK_FILTERS = [
 
 const ERA_FILTERS = [
   { label: 'All', value: 'All' },
+  { label: '2027', value: '2027' },
   { label: '2026', value: '2026' },
   { label: '2025', value: '2025' },
   { label: '2024', value: '2024' },
+  { label: '2020s', value: `2020-${MAX_CATALOG_YEAR}` },
   { label: '2010s', value: '2010-2019' },
   { label: '2000s', value: '2000-2009' },
-  { label: '90s', value: '1990-1999' },
-  { label: '80s', value: '1980-1989' },
+  { label: '1990s', value: '1990-1999' },
+  { label: '1980s', value: '1980-1989' },
 ];
 
 export const FilterBar: React.FC<FilterBarProps> = ({
@@ -80,7 +83,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     filters.quality !== 'All',
     filters.minimum_rating > 0,
     filters.year && filters.year !== 'All',
-    (typeof filters.min_year === 'number' && filters.min_year > 1950) || (typeof filters.max_year === 'number' && filters.max_year < 2026),
+    (typeof filters.min_year === 'number' && filters.min_year > 1950) || (typeof filters.max_year === 'number' && filters.max_year < MAX_CATALOG_YEAR),
     filters.decade && filters.decade !== 'All',
     filters.runtime_bracket && filters.runtime_bracket !== 'all',
     filters.codec && filters.codec !== 'all',
@@ -264,13 +267,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             )}
 
             {((typeof filters.min_year === 'number' && filters.min_year > 1950) ||
-              (typeof filters.max_year === 'number' && filters.max_year < 2026)) && (
+              (typeof filters.max_year === 'number' && filters.max_year < MAX_CATALOG_YEAR)) && (
               <button
                 type="button"
                 onClick={() => onFilterChange({ min_year: undefined, max_year: undefined, page: 1 })}
                 className="inline-flex items-center gap-1 cv-text hover:underline cursor-pointer tabular-nums"
               >
-                <span>{filters.min_year || 1950}–{filters.max_year || 2026}</span>
+                <span>{filters.min_year || 1950}–{filters.max_year || MAX_CATALOG_YEAR}</span>
                 <X className="w-3 h-3 cv-text-muted" />
               </button>
             )}
@@ -353,12 +356,23 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     id={`filter-${field.key}`}
                     name={field.key}
                     value={field.value}
-                    onChange={(e) =>
-                      onFilterChange({
-                        [field.key]: field.key === 'minimum_rating' ? Number(e.target.value) : e.target.value,
-                        page: 1,
-                      })
-                    }
+                    onChange={(e) => {
+                      const nextValue = field.key === 'minimum_rating' ? Number(e.target.value) : e.target.value;
+                      if (field.key === 'year') {
+                        onFilterChange({
+                          year: nextValue as string,
+                          min_year: undefined,
+                          max_year: undefined,
+                          decade: 'All',
+                          page: 1,
+                        });
+                      } else {
+                        onFilterChange({
+                          [field.key]: nextValue,
+                          page: 1,
+                        });
+                      }
+                    }}
                     className="cv-select w-full h-9 border rounded-lg px-2.5 text-xs focus:border-[var(--cv-input-border-focus)] cursor-pointer"
                   >
                     {field.options.map((opt: any) => (
@@ -399,12 +413,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 <span className="font-semibold cv-text-secondary">Year range</span>
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs cv-text tabular-nums">
-                    {filters.min_year || 1950} – {filters.max_year || 2026}
+                    {filters.min_year || 1950} – {filters.max_year || MAX_CATALOG_YEAR}
                   </span>
                   {(filters.min_year || filters.max_year) && (
                     <button
                       type="button"
-                      onClick={() => onFilterChange({ min_year: undefined, max_year: undefined, decade: 'All', page: 1 })}
+                      onClick={() => onFilterChange({ year: 'All', min_year: undefined, max_year: undefined, decade: 'All', page: 1 })}
                       className="text-xs cv-text-muted hover:text-[var(--cv-text)] underline underline-offset-4 cursor-pointer"
                     >
                       Clear
@@ -424,13 +438,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     name="min_year"
                     type="range"
                     min="1950"
-                    max="2026"
+                    max={MAX_CATALOG_YEAR}
                     step="1"
                     value={filters.min_year || 1950}
                     onChange={(e) => {
                       const val = Number(e.target.value);
-                      const currentMax = filters.max_year || 2026;
+                      const currentMax = filters.max_year || MAX_CATALOG_YEAR;
                       onFilterChange({
+                        year: 'All',
                         min_year: val > currentMax ? currentMax : val,
                         decade: 'All',
                         page: 1,
@@ -443,20 +458,21 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] cv-text-muted tabular-nums">
                     <label htmlFor="filter-max-year">To</label>
-                    <span>{filters.max_year || 2026}</span>
+                    <span>{filters.max_year || MAX_CATALOG_YEAR}</span>
                   </div>
                   <input
                     id="filter-max-year"
                     name="max_year"
                     type="range"
                     min="1950"
-                    max="2026"
+                    max={MAX_CATALOG_YEAR}
                     step="1"
-                    value={filters.max_year || 2026}
+                    value={filters.max_year || MAX_CATALOG_YEAR}
                     onChange={(e) => {
                       const val = Number(e.target.value);
                       const currentMin = filters.min_year || 1950;
                       onFilterChange({
+                        year: 'All',
                         max_year: val < currentMin ? currentMin : val,
                         decade: 'All',
                         page: 1,
@@ -472,14 +488,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   { label: '1950–1969', min: 1950, max: 1969 },
                   { label: '1970–1999', min: 1970, max: 1999 },
                   { label: '2000–2019', min: 2000, max: 2019 },
-                  { label: '2020–2026', min: 2020, max: 2026 },
+                  { label: `2020–${MAX_CATALOG_YEAR}`, min: 2020, max: MAX_CATALOG_YEAR },
                 ].map((preset) => {
                   const isActive = filters.min_year === preset.min && filters.max_year === preset.max;
                   return (
                     <button
                       key={preset.label}
                       type="button"
-                      onClick={() => onFilterChange({ min_year: preset.min, max_year: preset.max, decade: 'All', page: 1 })}
+                      onClick={() => onFilterChange({ year: 'All', min_year: preset.min, max_year: preset.max, decade: 'All', page: 1 })}
                       className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
                         isActive ? 'cv-nav-soft-active' : 'cv-btn-secondary'
                       }`}
@@ -565,7 +581,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <button
               key={era.label}
               type="button"
-              onClick={() => onFilterChange({ year: era.value, page: 1 })}
+              onClick={() =>
+                onFilterChange({
+                  year: era.value,
+                  min_year: undefined,
+                  max_year: undefined,
+                  decade: 'All',
+                  page: 1,
+                })
+              }
               className={`h-7 px-2.5 rounded-lg text-xs font-medium tabular-nums whitespace-nowrap transition-colors shrink-0 cursor-pointer border ${
                 (filters.year || 'All') === era.value
                   ? 'cv-nav-soft-active'

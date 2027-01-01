@@ -52,8 +52,11 @@ export const RATING_OPTIONS = [
   { label: '1+', value: 1 }
 ] as const;
 
+export const MAX_CATALOG_YEAR = Math.max(2027, new Date().getFullYear());
+
 export const YEAR_OPTIONS = [
   { label: 'All', value: 'All' },
+  { label: '2027', value: '2027' },
   { label: '2026', value: '2026' },
   { label: '2025', value: '2025' },
   { label: '2024', value: '2024' },
@@ -61,9 +64,8 @@ export const YEAR_OPTIONS = [
   { label: '2022', value: '2022' },
   { label: '2021', value: '2021' },
   { label: '2020', value: '2020' },
-  { label: '2019', value: '2019' },
-  { label: '2015-2018', value: '2015-2018' },
-  { label: '2010-2014', value: '2010-2014' },
+  { label: `2020-${MAX_CATALOG_YEAR}`, value: `2020-${MAX_CATALOG_YEAR}` },
+  { label: '2010-2019', value: '2010-2019' },
   { label: '2000-2009', value: '2000-2009' },
   { label: '1990-1999', value: '1990-1999' },
   { label: '1980-1989', value: '1980-1989' },
@@ -74,7 +76,7 @@ export const YEAR_OPTIONS = [
 
 export const DECADE_OPTIONS = [
   { label: 'All Eras', value: 'All' },
-  { label: '2020s', value: '2020-2026' },
+  { label: '2020s', value: `2020-${MAX_CATALOG_YEAR}` },
   { label: '2010s', value: '2010-2019' },
   { label: '2000s', value: '2000-2009' },
   { label: '1990s', value: '1990-1999' },
@@ -144,7 +146,7 @@ export const MOVIE_SORT_OPTIONS: SortOptionItem[] = [
     shortLabel: 'Release Date ↓',
     sortBy: 'year',
     orderBy: 'desc',
-    badge: '2026→1900',
+    badge: `${MAX_CATALOG_YEAR}→1900`,
     description: 'Latest theatrical and cinematic releases'
   },
   {
@@ -153,7 +155,7 @@ export const MOVIE_SORT_OPTIONS: SortOptionItem[] = [
     shortLabel: 'Release Date ↑',
     sortBy: 'year',
     orderBy: 'asc',
-    badge: '1900→2026',
+    badge: `1900→${MAX_CATALOG_YEAR}`,
     description: 'Vintage and golden era classic cinema'
   },
   {
@@ -616,6 +618,163 @@ export function filterMoviesByParams(movies: Movie[], params: Partial<FilterPara
   return list;
 }
 
+function resolveYearBounds(params: Partial<FilterParams>): {
+  exactYear: number | null;
+  minYear: number | null;
+  maxYear: number | null;
+} {
+  let minYear: number | null = null;
+  let maxYear: number | null = null;
+  const maxDefaultYear = MAX_CATALOG_YEAR;
+
+  const applyRange = (start: number, end: number) => {
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+    const lo = Math.min(start, end);
+    const hi = Math.max(start, end);
+    minYear = minYear === null ? lo : Math.max(minYear, lo);
+    maxYear = maxYear === null ? hi : Math.min(maxYear, hi);
+  };
+
+  if (typeof params.min_year === 'number' && params.min_year > 0) {
+    minYear = minYear === null ? params.min_year : Math.max(minYear, params.min_year);
+  }
+  if (typeof params.max_year === 'number' && params.max_year > 0) {
+    maxYear = maxYear === null ? params.max_year : Math.min(maxYear, params.max_year);
+  }
+
+  if (params.decade && params.decade !== 'All' && params.decade.includes('-')) {
+    const [start, end] = params.decade.split('-').map(Number);
+    applyRange(start, end);
+  }
+
+  if (params.year && params.year !== 'All') {
+    if (params.year.includes('-')) {
+      const [start, end] = params.year.split('-').map(Number);
+      applyRange(start, end);
+    } else {
+      const targetYear = Number(params.year);
+      if (Number.isFinite(targetYear) && targetYear > 0) {
+        applyRange(targetYear, targetYear);
+      }
+    }
+  }
+
+  if (minYear !== null && maxYear === null) maxYear = maxDefaultYear;
+  if (maxYear !== null && minYear === null) minYear = 1900;
+
+  if (minYear !== null && maxYear !== null && minYear === maxYear) {
+    return { exactYear: minYear, minYear, maxYear };
+  }
+  return { exactYear: null, minYear, maxYear };
+}
+
+function sampleYearsInRange(minYear: number, maxYear: number, maxSamples = 10): number[] {
+  const span = maxYear - minYear + 1;
+  if (span <= 0) return [];
+  if (span <= maxSamples) {
+    const all: number[] = [];
+    for (let y = maxYear; y >= minYear; y--) {
+      all.push(y);
+    }
+    return all;
+  }
+  const picked = new Set<number>();
+  for (let i = 0; i < maxSamples; i++) {
+    const y = Math.round(maxYear - (i * (span - 1)) / (maxSamples - 1));
+    picked.add(y);
+  }
+  return Array.from(picked).sort((a, b) => b - a);
+}
+
+function applyClientSideRefinements(movies: Movie[], params: Partial<FilterParams>): Movie[] {
+  let result = movies;
+
+  if (typeof params.min_year === 'number' && params.min_year > 0) {
+    result = result.filter(m => (m.year || 0) >= params.min_year!);
+  }
+  if (typeof params.max_year === 'number' && params.max_year > 0) {
+    result = result.filter(m => (m.year || 0) <= params.max_year!);
+  }
+  if (params.year && params.year !== 'All') {
+    if (params.year.includes('-')) {
+      const [start, end] = params.year.split('-').map(Number);
+      result = result.filter(m => m.year && m.year >= start && m.year <= end);
+    } else {
+      const targetYear = Number(params.year);
+      if (!isNaN(targetYear)) {
+        result = result.filter(m => m.year === targetYear);
+      }
+    }
+  }
+
+  if (params.decade && params.decade !== 'All' && params.decade.includes('-')) {
+    const [start, end] = params.decade.split('-').map(Number);
+    result = result.filter(m => m.year && m.year >= start && m.year <= end);
+  }
+
+  if (params.runtime_bracket && params.runtime_bracket !== 'all') {
+    if (params.runtime_bracket === 'short') {
+      result = result.filter(m => (m.runtime || 0) > 0 && (m.runtime || 0) < 90);
+    } else if (params.runtime_bracket === 'medium') {
+      result = result.filter(m => (m.runtime || 0) >= 90 && (m.runtime || 0) <= 120);
+    } else if (params.runtime_bracket === 'long') {
+      result = result.filter(m => (m.runtime || 0) > 120 && (m.runtime || 0) <= 150);
+    } else if (params.runtime_bracket === 'epic') {
+      result = result.filter(m => (m.runtime || 0) > 150);
+    }
+  }
+
+  if (params.codec && params.codec !== 'all') {
+    if (params.codec === 'x265') {
+      result = result.filter(m => m.torrents?.some(t => t.video_codec?.includes('x265') || t.quality?.includes('x265')));
+    } else if (params.codec === 'surround') {
+      result = result.filter(m => m.torrents?.some(t => t.audio_channels === '5.1' || t.audio_channels === '7.1'));
+    } else if (params.codec === '4k') {
+      result = result.filter(m => m.torrents?.some(t => t.quality === '2160p'));
+    }
+  }
+
+  if (params.language && params.language !== 'All') {
+    result = result.filter(m => m.language?.toLowerCase() === params.language?.toLowerCase());
+  }
+
+  return result;
+}
+
+function sortMovieList(movies: Movie[], sortBy?: string, orderBy?: string): Movie[] {
+  const sortField = sortBy || 'date_added';
+  const isAsc = orderBy === 'asc';
+  return [...movies].sort((a, b) => {
+    if (sortField === 'title') {
+      const valA = (a.title || '').toLowerCase();
+      const valB = (b.title || '').toLowerCase();
+      return isAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    }
+    let valA = 0;
+    let valB = 0;
+    if (sortField === 'rating') {
+      valA = a.rating || 0;
+      valB = b.rating || 0;
+    } else if (sortField === 'year') {
+      valA = a.year || 0;
+      valB = b.year || 0;
+    } else if (sortField === 'download_count') {
+      valA = a.download_count || 0;
+      valB = b.download_count || 0;
+    } else if (sortField === 'like_count') {
+      valA = a.like_count || 0;
+      valB = b.like_count || 0;
+    } else if (sortField === 'seeds') {
+      valA = Math.max(0, ...(a.torrents?.map(t => Number(t.seeds) || 0) || [0]));
+      valB = Math.max(0, ...(b.torrents?.map(t => Number(t.seeds) || 0) || [0]));
+    } else {
+      valA = a.date_uploaded_unix || a.id || 0;
+      valB = b.date_uploaded_unix || b.id || 0;
+    }
+    return isAsc ? valA - valB : valB - valA;
+  });
+}
+
 export async function fetchMovies(
   params: Partial<FilterParams> = {},
   options: { bypassCache?: boolean } = {}
@@ -625,97 +784,117 @@ export async function fetchMovies(
   limit: number;
   page: number;
 }> {
-  const queryParams: Record<string, string> = {};
+  const page = Math.max(1, params.page || 1);
+  const limit = Math.max(1, params.limit || 20);
+  const hasTextQuery = Boolean(params.query_term && params.query_term.trim());
+  const { exactYear, minYear, maxYear } = resolveYearBounds(params);
 
-  if (params.page) queryParams.page = params.page.toString();
-  if (params.limit) queryParams.limit = params.limit.toString();
-  
-  if (params.query_term && params.query_term.trim()) {
-    queryParams.query_term = params.query_term.trim();
-  } else if (params.year && params.year !== 'All' && !params.year.includes('-')) {
-    queryParams.query_term = params.year;
+  // Conflicting year bounds (e.g. exact year outside selected range)
+  if (minYear !== null && maxYear !== null && minYear > maxYear) {
+    return { movies: [], totalCount: 0, limit, page };
   }
 
+  const baseQueryParams: Record<string, string> = {};
   if (params.genre && params.genre !== 'All') {
-    queryParams.genre = params.genre.toLowerCase();
+    baseQueryParams.genre = params.genre.toLowerCase();
   }
   if (params.quality && params.quality !== 'All') {
-    queryParams.quality = params.quality;
+    baseQueryParams.quality = params.quality;
   }
   if (params.minimum_rating && params.minimum_rating > 0) {
-    queryParams.minimum_rating = params.minimum_rating.toString();
+    baseQueryParams.minimum_rating = params.minimum_rating.toString();
   }
   if (params.sort_by) {
-    queryParams.sort_by = params.sort_by;
+    baseQueryParams.sort_by = params.sort_by;
   }
   if (params.order_by) {
-    queryParams.order_by = params.order_by;
+    baseQueryParams.order_by = params.order_by;
   }
-
-  queryParams.with_rt_ratings = 'true';
+  baseQueryParams.with_rt_ratings = 'true';
 
   try {
-    const json = await fetchFromMirrors('list', queryParams, Boolean(options.bypassCache));
-    const data = json?.data || {};
-    let rawMovies = data.movies || [];
-    let movies: Movie[] = validateAndCleanMovies(rawMovies);
+    // Year range / decade / slider fetch without a text query:
+    // YTS API ignores `year=` param, so query representative years in parallel via `query_term`.
+    if (!hasTextQuery && exactYear === null && minYear !== null && maxYear !== null) {
+      const sampledYears = sampleYearsInRange(minYear, maxYear, 10);
+      const totalSpan = maxYear - minYear + 1;
+      const perYearLimit = Math.min(50, Math.max(8, Math.ceil((limit * page) / Math.max(1, sampledYears.length)) + 6));
 
-    // Optional client-side refinements if year range, runtime, codec, or language were selected
+      const responses = await Promise.allSettled(
+        sampledYears.map((y) =>
+          fetchFromMirrors(
+            'list',
+            {
+              ...baseQueryParams,
+              query_term: String(y),
+              limit: String(perYearLimit),
+              page: '1'
+            },
+            Boolean(options.bypassCache)
+          ).then((json) => ({ year: y, json }))
+        )
+      );
 
-    if (typeof params.min_year === 'number' && params.min_year > 0) {
-      movies = movies.filter(m => (m.year || 0) >= params.min_year!);
-    }
-    if (typeof params.max_year === 'number' && params.max_year > 0) {
-      movies = movies.filter(m => (m.year || 0) <= params.max_year!);
-    }
-    if (params.year && params.year !== 'All') {
-      if (params.year.includes('-')) {
-        const [start, end] = params.year.split('-').map(Number);
-        movies = movies.filter(m => m.year && m.year >= start && m.year <= end);
-      } else {
-        const targetYear = Number(params.year);
-        if (!isNaN(targetYear)) {
-          movies = movies.filter(m => m.year === targetYear);
+      const deduped = new Map<number, Movie>();
+      let sampledTotalCount = 0;
+      let fulfilledCount = 0;
+
+      for (const r of responses) {
+        if (r.status !== 'fulfilled') continue;
+        fulfilledCount++;
+        const data = r.value.json?.data || {};
+        sampledTotalCount += Number(data.movie_count) || 0;
+        const cleaned = validateAndCleanMovies(data.movies || []).filter(
+          (m) => m.year === r.value.year
+        );
+        for (const m of cleaned) {
+          if (!deduped.has(m.id)) {
+            deduped.set(m.id, m);
+          }
         }
       }
-    }
 
-    if (params.decade && params.decade !== 'All' && params.decade.includes('-')) {
-      const [start, end] = params.decade.split('-').map(Number);
-      movies = movies.filter(m => m.year && m.year >= start && m.year <= end);
-    }
+      if (fulfilledCount > 0) {
+        const refined = applyClientSideRefinements(Array.from(deduped.values()), params);
+        const sorted = sortMovieList(refined, params.sort_by, params.order_by);
+        const startIndex = (page - 1) * limit;
+        const paginated = sorted.slice(startIndex, startIndex + limit);
+        const scaledTotal =
+          sampledYears.length > 0 && sampledYears.length < totalSpan
+            ? Math.round((sampledTotalCount * totalSpan) / sampledYears.length)
+            : sampledTotalCount;
 
-    if (params.runtime_bracket && params.runtime_bracket !== 'all') {
-      if (params.runtime_bracket === 'short') {
-        movies = movies.filter(m => (m.runtime || 0) > 0 && (m.runtime || 0) < 90);
-      } else if (params.runtime_bracket === 'medium') {
-        movies = movies.filter(m => (m.runtime || 0) >= 90 && (m.runtime || 0) <= 120);
-      } else if (params.runtime_bracket === 'long') {
-        movies = movies.filter(m => (m.runtime || 0) > 120 && (m.runtime || 0) <= 150);
-      } else if (params.runtime_bracket === 'epic') {
-        movies = movies.filter(m => (m.runtime || 0) > 150);
+        return {
+          movies: paginated,
+          totalCount: Math.max(sorted.length, scaledTotal),
+          limit,
+          page
+        };
       }
     }
 
-    if (params.codec && params.codec !== 'all') {
-      if (params.codec === 'x265') {
-        movies = movies.filter(m => m.torrents?.some(t => t.video_codec?.includes('x265') || t.quality?.includes('x265')));
-      } else if (params.codec === 'surround') {
-        movies = movies.filter(m => m.torrents?.some(t => t.audio_channels === '5.1' || t.audio_channels === '7.1'));
-      } else if (params.codec === '4k') {
-        movies = movies.filter(m => m.torrents?.some(t => t.quality === '2160p'));
-      }
+    const queryParams: Record<string, string> = {
+      ...baseQueryParams,
+      page: page.toString(),
+      limit: limit.toString()
+    };
+
+    if (hasTextQuery) {
+      queryParams.query_term = params.query_term!.trim();
+    } else if (exactYear !== null) {
+      queryParams.query_term = String(exactYear);
     }
 
-    if (params.language && params.language !== 'All') {
-      movies = movies.filter(m => m.language?.toLowerCase() === params.language?.toLowerCase());
-    }
+    const json = await fetchFromMirrors('list', queryParams, Boolean(options.bypassCache));
+    const data = json?.data || {};
+    const rawMovies = data.movies || [];
+    const movies = applyClientSideRefinements(validateAndCleanMovies(rawMovies), params);
 
     return {
       movies,
       totalCount: data.movie_count || movies.length,
-      limit: data.limit || 20,
-      page: data.page_number || 1
+      limit: data.limit || limit,
+      page: data.page_number || page
     };
   } catch (err) {
     console.warn('Live API list fetch failed, utilizing resilient fallback dataset:', err);
@@ -724,8 +903,6 @@ export async function fetchMovies(
 
     // Pagination
     const totalCount = filteredFallback.length;
-    const limit = params.limit || 20;
-    const page = params.page || 1;
     const startIndex = (page - 1) * limit;
     const paginatedMovies = filteredFallback.slice(startIndex, startIndex + limit);
 
@@ -852,7 +1029,11 @@ export async function fetchMovieDetails(movieId: number | string): Promise<Movie
     const movie = json?.data?.movie;
     if (!movie || typeof movie !== 'object') return null;
     const validated = validateAndCleanMovies([movie]);
-    return validated[0] || null;
+    const resolved = validated[0] || null;
+    if (resolved) {
+      cacheMovieForSlug(resolved);
+    }
+    return resolved;
   } catch (err) {
     console.warn(`Movie details could not be retrieved for ID ${movieId}:`, err);
     return null;
@@ -876,7 +1057,7 @@ export async function fetchParentalGuides(movieId: number | string): Promise<Par
     const json = await fetchFromMirrors('parental_guides', {
       movie_id: movieId.toString()
     });
-    return json?.data?.parent_guides || [];
+    return json?.data?.parental_guides || [];
   } catch {
     return [];
   }
@@ -885,70 +1066,147 @@ export async function fetchParentalGuides(movieId: number | string): Promise<Par
 // In-memory cache for slug to movie resolution
 const slugCache = new Map<string, Movie>();
 
+export function cacheMovieForSlug(movie: Movie, explicitSlug?: string): void {
+  if (!movie || typeof movie !== 'object') return;
+  const keys = new Set<string>();
+  if (explicitSlug) keys.add(slugify(explicitSlug));
+  if (movie.slug) keys.add(slugify(movie.slug));
+  if (movie.title) {
+    keys.add(slugify(movie.year ? `${movie.title}-${movie.year}` : movie.title));
+  }
+  if (movie.title_english) {
+    keys.add(slugify(movie.year ? `${movie.title_english}-${movie.year}` : movie.title_english));
+  }
+  keys.forEach((key) => {
+    if (key) slugCache.set(key, movie);
+  });
+}
+
+export function getCachedMovieBySlug(slug: string): Movie | null {
+  const normalizedSlug = slugify(slug);
+  if (!normalizedSlug) return null;
+  return slugCache.get(normalizedSlug) || null;
+}
+
+function findVerifiedMovieMatch(
+  movies: Movie[],
+  normalizedSlug: string,
+  titleQuery: string,
+  year: number | null
+): Movie | undefined {
+  if (!movies.length) return undefined;
+  const normalizedTitleQuery = slugify(titleQuery);
+
+  // Closest exact slug match
+  let matched = movies.find((m) => {
+    const mSlug = slugify(m.slug || '');
+    const computedSlug = slugify(`${m.title}-${m.year}`);
+    const computedEnglishSlug = slugify(`${m.title_english || ''}-${m.year}`);
+    return (
+      mSlug === normalizedSlug ||
+      computedSlug === normalizedSlug ||
+      computedEnglishSlug === normalizedSlug
+    );
+  });
+
+  // Fallback: match by title and year
+  if (!matched && year) {
+    matched = movies.find((m) => {
+      const titleMatch =
+        slugify(m.title) === normalizedTitleQuery ||
+        slugify(m.title_english || '') === normalizedTitleQuery;
+      return titleMatch && Number(m.year) === year;
+    });
+  }
+
+  // Fallback: match by title alone
+  if (!matched) {
+    matched = movies.find(
+      (m) =>
+        slugify(m.title) === normalizedTitleQuery ||
+        slugify(m.title_english || '') === normalizedTitleQuery
+    );
+  }
+
+  return matched;
+}
+
 export async function fetchMovieBySlug(slug: string): Promise<Movie | null> {
   const normalizedSlug = slugify(slug);
   if (!normalizedSlug) return null;
 
-  if (slugCache.has(normalizedSlug)) {
-    return slugCache.get(normalizedSlug)!;
+  const cached = getCachedMovieBySlug(normalizedSlug);
+  if (cached) {
+    return cached;
   }
 
   try {
     const { titleQuery, year } = parseMovieSlug(normalizedSlug);
     if (!titleQuery) return null;
 
-    // First attempt: search by parsed title query + year
-    let searchRes = await fetchMovies({
-      query_term: titleQuery,
-      year: year ? String(year) : undefined,
-      limit: 15
-    });
+    let matchedMovie: Movie | undefined;
 
-    let movies = searchRes.movies || [];
-
-    // If not found with year filter, try searching without year constraint
-    if (movies.length === 0 && year) {
-      searchRes = await fetchMovies({
+    // 1. Search by parsed title query + year
+    if (year) {
+      const res = await fetchMovies({
         query_term: titleQuery,
-        limit: 20
+        year: String(year),
+        limit: 25
       });
-      movies = searchRes.movies || [];
+      matchedMovie = findVerifiedMovieMatch(res.movies || [], normalizedSlug, titleQuery, year);
     }
 
-    if (movies.length === 0) {
-      // Direct search using full slug
-      searchRes = await fetchMovies({
-        query_term: normalizedSlug.replace(/-/g, ' '),
-        limit: 20
-      });
-      movies = searchRes.movies || [];
-    }
-
-    if (movies.length === 0) return null;
-
-    // Find closest exact match
-    let matchedMovie = movies.find(m => {
-      const mSlug = slugify(m.slug || '');
-      const computedSlug = slugify(`${m.title}-${m.year}`);
-      const computedEnglishSlug = slugify(`${m.title_english || ''}-${m.year}`);
-      return (
-        mSlug === normalizedSlug ||
-        computedSlug === normalizedSlug ||
-        computedEnglishSlug === normalizedSlug
-      );
-    });
-
-    // Fallback: match by title and year
-    if (!matchedMovie && year) {
-      matchedMovie = movies.find(m => {
-        const titleMatch = slugify(m.title) === slugify(titleQuery) || slugify(m.title_english || '') === slugify(titleQuery);
-        return titleMatch && m.year === year;
-      });
-    }
-
-    // Fallback: match by title alone
+    // 2. Search by parsed title query without year constraint
     if (!matchedMovie) {
-      matchedMovie = movies.find(m => slugify(m.title) === slugify(titleQuery));
+      const res = await fetchMovies({
+        query_term: titleQuery,
+        limit: 30
+      });
+      matchedMovie = findVerifiedMovieMatch(res.movies || [], normalizedSlug, titleQuery, year);
+    }
+
+    // 3. Fallback: try distinctive phrase chunks for titles with punctuation/commas
+    if (!matchedMovie) {
+      const words = titleQuery.split(/\s+/).filter(Boolean);
+      const fallbackTerms = new Set<string>();
+      if (words.length >= 3) {
+        fallbackTerms.add(words.slice(0, 2).join(' '));
+        fallbackTerms.add(words.slice(-2).join(' '));
+      }
+      const longestWords = [...words]
+        .filter((w) => w.length >= 4 && !['with', 'from', 'that', 'this', 'your', 'into', 'over', 'when'].includes(w))
+        .sort((a, b) => b.length - a.length)
+        .slice(0, 2);
+      longestWords.forEach((w) => fallbackTerms.add(w));
+
+      for (const term of fallbackTerms) {
+        const res = await fetchMovies({
+          query_term: term,
+          limit: 50
+        });
+        matchedMovie = findVerifiedMovieMatch(res.movies || [], normalizedSlug, titleQuery, year);
+        if (matchedMovie) break;
+      }
+    }
+
+    // 4. Fallback: scan recent uploads when year is recent (YTS search index can lag behind date_added)
+    const currentYear = new Date().getFullYear();
+    if (!matchedMovie && (!year || year >= currentYear - 1)) {
+      for (let page = 1; page <= 3; page++) {
+        const recentRes = await fetchMovies({
+          sort_by: 'date_added',
+          order_by: 'desc',
+          limit: 50,
+          page
+        });
+        matchedMovie = findVerifiedMovieMatch(recentRes.movies || [], normalizedSlug, titleQuery, year);
+        if (matchedMovie || (recentRes.movies || []).length === 0) break;
+      }
+    }
+
+    // 5. Fallback: check built-in featured catalog
+    if (!matchedMovie) {
+      matchedMovie = findVerifiedMovieMatch(FALLBACK_FEATURED_MOVIES, normalizedSlug, titleQuery, year);
     }
 
     // If no verified match found by slug or title, do not display an unrelated movie
@@ -960,7 +1218,7 @@ export async function fetchMovieBySlug(slug: string): Promise<Movie | null> {
     const fullMovie = await fetchMovieDetails(matchedMovie.id);
     const finalMovie = fullMovie || matchedMovie;
 
-    slugCache.set(normalizedSlug, finalMovie);
+    cacheMovieForSlug(finalMovie, normalizedSlug);
     return finalMovie;
   } catch (err) {
     console.error(`Failed to fetch movie for slug ${slug}:`, err);
