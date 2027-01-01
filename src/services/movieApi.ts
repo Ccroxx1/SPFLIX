@@ -931,8 +931,8 @@ export function getMovieActiveDownloadScore(movie: Movie): number {
 }
 
 /**
- * Ranks movies by most active download demand first, breaking ties by total download count
- * and upload recency.
+ * Ranks movies by most active download demand first, breaking ties by total download count,
+ * upload recency, and movie ID for deterministic ordering.
  */
 export function rankMoviesByActiveDownloads(movies: Movie[]): Movie[] {
   return [...movies].sort((a, b) => {
@@ -944,14 +944,128 @@ export function rankMoviesByActiveDownloads(movies: Movie[]): Movie[] {
 
     const dateA = Number(a.date_uploaded_unix) || Number(a.id) || 0;
     const dateB = Number(b.date_uploaded_unix) || Number(b.id) || 0;
-    return dateB - dateA;
+    if (dateB !== dateA) return dateB - dateA;
+
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
   });
+}
+
+// Stable snapshot cache for "Recently Added & Latest Films" so pagination slices
+// from one consistent ranked pool instead of re-shuffling items between page clicks.
+interface ActiveRecentPoolSnapshot {
+  timestamp: number;
+  rankedPool: Movie[];
+  poolIds: Set<number>;
+  totalCount: number;
+}
+
+const ACTIVE_RECENT_POOL_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const activeRecentPoolCache = new Map<string, ActiveRecentPoolSnapshot>();
+const activeRecentPoolInFlight = new Map<string, Promise<ActiveRecentPoolSnapshot | null>>();
+
+function getActiveRecentPoolKey(params: Partial<FilterParams>): string {
+  return JSON.stringify({
+    genre: params.genre || 'All',
+    quality: params.quality || 'All',
+    minimum_rating: params.minimum_rating || 0,
+    language: params.language || 'All',
+    runtime_bracket: params.runtime_bracket || 'all',
+    codec: params.codec || 'all'
+  });
+}
+
+async function getOrBuildActiveRecentPool(
+  params: Partial<FilterParams>,
+  bypassCache: boolean
+): Promise<ActiveRecentPoolSnapshot | null> {
+  const poolKey = getActiveRecentPoolKey(params);
+
+  if (!bypassCache) {
+    const cached = activeRecentPoolCache.get(poolKey);
+    if (cached && Date.now() - cached.timestamp < ACTIVE_RECENT_POOL_TTL_MS) {
+      return cached;
+    }
+    const existing = activeRecentPoolInFlight.get(poolKey);
+    if (existing) {
+      return existing;
+    }
+  }
+
+  const baseParams: Partial<FilterParams> = {
+    ...params,
+    sort_by: 'date_added',
+    order_by: 'desc',
+    limit: 50
+  };
+
+  const fetchPoolPage = async (poolPage: number) => {
+    try {
+      return await fetchMovies({ ...baseParams, page: poolPage }, { bypassCache });
+    } catch {
+      // Retry once on transient failure so we don't produce a partial overlapping pool
+      return await fetchMovies({ ...baseParams, page: poolPage }, { bypassCache: true });
+    }
+  };
+
+  const promise = (async (): Promise<ActiveRecentPoolSnapshot | null> => {
+    try {
+      const [firstRes, secondRes] = await Promise.allSettled([
+        fetchPoolPage(1),
+        fetchPoolPage(2)
+      ]);
+
+      // Require BOTH pool pages so the ranked snapshot exactly covers YTS indices [0..99]
+      // and never overlaps with raw page 3+ / page 6+ requests.
+      if (firstRes.status !== 'fulfilled' || secondRes.status !== 'fulfilled') {
+        return null;
+      }
+
+      const poolMap = new Map<number, Movie>();
+      let totalCount = 0;
+
+      for (const res of [firstRes, secondRes]) {
+        totalCount = Math.max(totalCount, res.value.totalCount || 0);
+        for (const m of res.value.movies || []) {
+          if (m?.id && !poolMap.has(m.id)) {
+            poolMap.set(m.id, m);
+          }
+        }
+      }
+
+      if (poolMap.size === 0) {
+        return null;
+      }
+
+      const rankedPool = rankMoviesByActiveDownloads(Array.from(poolMap.values()));
+      const poolIds = new Set<number>(rankedPool.map((m) => m.id));
+      const snapshot: ActiveRecentPoolSnapshot = {
+        timestamp: Date.now(),
+        rankedPool,
+        poolIds,
+        totalCount: totalCount || rankedPool.length
+      };
+
+      if (activeRecentPoolCache.size > 24) {
+        const oldestKey = activeRecentPoolCache.keys().next().value;
+        if (oldestKey) activeRecentPoolCache.delete(oldestKey);
+      }
+      activeRecentPoolCache.set(poolKey, snapshot);
+      return snapshot;
+    } finally {
+      if (activeRecentPoolInFlight.get(poolKey) === promise) {
+        activeRecentPoolInFlight.delete(poolKey);
+      }
+    }
+  })();
+
+  activeRecentPoolInFlight.set(poolKey, promise);
+  return promise;
 }
 
 /**
  * Fetches recent catalog uploads and ranks them by live download activity
  * (active peers + seeders) so "Recently Added & Latest Films" surfaces the
- * most actively downloaded movies from recent uploads.
+ * most actively downloaded movies from recent uploads without repeating titles across pages.
  */
 export async function fetchActiveRecentMovies(
   params: Partial<FilterParams> = {},
@@ -962,61 +1076,67 @@ export async function fetchActiveRecentMovies(
   limit: number;
   page: number;
 }> {
-  const limit = params.limit || 20;
-  const page = params.page || 1;
+  const limit = Math.max(1, params.limit || 20);
+  const page = Math.max(1, params.page || 1);
   const startIndex = (page - 1) * limit;
-  const poolLimit = 50;
-  const maxPooledItems = poolLimit * 2;
+  const bypassCache = Boolean(options.bypassCache);
 
-  if (startIndex < maxPooledItems) {
-    const baseParams: Partial<FilterParams> = {
-      ...params,
-      sort_by: 'date_added',
-      order_by: 'desc',
-      limit: poolLimit
-    };
+  const pool = await getOrBuildActiveRecentPool(params, bypassCache);
 
-    const [firstRes, secondRes] = await Promise.allSettled([
-      fetchMovies({ ...baseParams, page: 1 }, options),
-      fetchMovies({ ...baseParams, page: 2 }, options)
-    ]);
+  if (pool && pool.rankedPool.length > 0) {
+    // Pages fully contained within the pinned ranked snapshot (e.g. pages 1–5 at limit 20, pages 1–2 at limit 50)
+    if (startIndex + limit <= pool.rankedPool.length) {
+      return {
+        movies: pool.rankedPool.slice(startIndex, startIndex + limit),
+        totalCount: pool.totalCount,
+        limit,
+        page
+      };
+    }
 
-    const poolMap = new Map<number, Movie>();
-    let totalCount = 0;
-
-    for (const res of [firstRes, secondRes]) {
-      if (res.status === 'fulfilled' && res.value) {
-        totalCount = Math.max(totalCount, res.value.totalCount || 0);
-        for (const m of res.value.movies || []) {
-          if (m?.id && !poolMap.has(m.id)) {
-            poolMap.set(m.id, m);
-          }
+    // Boundary page straddling the end of the snapshot (e.g. page 4 at limit 30: [90..119])
+    if (startIndex < pool.rankedPool.length) {
+      const head = pool.rankedPool.slice(startIndex);
+      const needed = limit - head.length;
+      const tailRes = await fetchMovies(
+        { ...params, sort_by: 'date_added', order_by: 'desc', limit: 50, page: 3 },
+        options
+      );
+      const seenIds = new Set<number>(pool.poolIds);
+      const tail: Movie[] = [];
+      for (const m of tailRes.movies || []) {
+        if (m?.id && !seenIds.has(m.id)) {
+          seenIds.add(m.id);
+          tail.push(m);
+          if (tail.length >= needed) break;
         }
       }
+      return {
+        movies: [...head, ...tail],
+        totalCount: Math.max(pool.totalCount, tailRes.totalCount || 0),
+        limit,
+        page
+      };
     }
 
-    if (poolMap.size > 0) {
-      const rankedPool = rankMoviesByActiveDownloads(Array.from(poolMap.values()));
-      const pagedMovies = rankedPool.slice(startIndex, startIndex + limit);
-      if (pagedMovies.length > 0 || startIndex === 0) {
-        return {
-          movies: pagedMovies,
-          totalCount: totalCount || rankedPool.length,
-          limit,
-          page
-        };
-      }
-    }
+    // Pages strictly after the pinned snapshot: fetch raw catalog page and exclude any pooled IDs
+    const fallbackRes = await fetchMovies(
+      { ...params, sort_by: 'date_added', order_by: 'desc', limit, page },
+      options
+    );
+    const deduped = (fallbackRes.movies || []).filter((m) => m?.id && !pool.poolIds.has(m.id));
+    return {
+      ...fallbackRes,
+      totalCount: Math.max(pool.totalCount, fallbackRes.totalCount || 0),
+      movies: deduped
+    };
   }
 
-  const fallbackRes = await fetchMovies(
+  // Clean non-overlapping fallback when the 2-page pool could not be loaded completely
+  return await fetchMovies(
     { ...params, sort_by: 'date_added', order_by: 'desc', limit, page },
     options
   );
-  return {
-    ...fallbackRes,
-    movies: rankMoviesByActiveDownloads(fallbackRes.movies || [])
-  };
 }
 
 export async function fetchMovieDetails(movieId: number | string): Promise<Movie | null> {
